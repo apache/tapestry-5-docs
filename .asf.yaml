@@ -1,0 +1,30 @@
+github:
+  description: "API documentation (Javadoc and CoffeeScript docs) of Apache Tapestry releases, served at https://tapestry.apache.org/docs/."
+  homepage: "https://tapestry.apache.org"
+  labels:
+    - apache
+    - javadoc
+    - documentation
+
+  features:
+    wiki: false
+    issues: false
+    projects: false
+
+  autolink_jira:
+    - TAP5
+
+  pull_requests:
+    del_branch_on_merge: true
+
+  rulesets:
+    - name: "Default Branch Protection"
+      type: branch
+      branches:
+        includes:
+          - "~DEFAULT_BRANCH"
+        excludes: []
+      bypass_teams:
+        - root
+      restrict_deletion: true
+      restrict_force_push: true
