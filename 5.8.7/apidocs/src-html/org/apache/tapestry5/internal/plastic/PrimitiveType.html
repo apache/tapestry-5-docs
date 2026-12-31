@@ -1,0 +1,208 @@
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+<title>Source code</title>
+<link rel="stylesheet" type="text/css" href="../../../../../../stylesheet7.css" title="Style">
+</head>
+<body>
+<main role="main">
+<div class="sourceContainer">
+<pre><span class="sourceLineNo">001</span><a id="line.1">// Copyright 2011 The Apache Software Foundation</a>
+<span class="sourceLineNo">002</span><a id="line.2">//</a>
+<span class="sourceLineNo">003</span><a id="line.3">// Licensed under the Apache License, Version 2.0 (the "License");</a>
+<span class="sourceLineNo">004</span><a id="line.4">// you may not use this file except in compliance with the License.</a>
+<span class="sourceLineNo">005</span><a id="line.5">// You may obtain a copy of the License at</a>
+<span class="sourceLineNo">006</span><a id="line.6">//</a>
+<span class="sourceLineNo">007</span><a id="line.7">// http://www.apache.org/licenses/LICENSE-2.0</a>
+<span class="sourceLineNo">008</span><a id="line.8">//</a>
+<span class="sourceLineNo">009</span><a id="line.9">// Unless required by applicable law or agreed to in writing, software</a>
+<span class="sourceLineNo">010</span><a id="line.10">// distributed under the License is distributed on an "AS IS" BASIS,</a>
+<span class="sourceLineNo">011</span><a id="line.11">// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</a>
+<span class="sourceLineNo">012</span><a id="line.12">// See the License for the specific language governing permissions and</a>
+<span class="sourceLineNo">013</span><a id="line.13">// limitations under the License.</a>
+<span class="sourceLineNo">014</span><a id="line.14"></a>
+<span class="sourceLineNo">015</span><a id="line.15">package org.apache.tapestry5.internal.plastic;</a>
+<span class="sourceLineNo">016</span><a id="line.16"></a>
+<span class="sourceLineNo">017</span><a id="line.17">import java.util.HashMap;</a>
+<span class="sourceLineNo">018</span><a id="line.18">import java.util.Map;</a>
+<span class="sourceLineNo">019</span><a id="line.19"></a>
+<span class="sourceLineNo">020</span><a id="line.20">import org.apache.tapestry5.internal.plastic.asm.Opcodes;</a>
+<span class="sourceLineNo">021</span><a id="line.21"></a>
+<span class="sourceLineNo">022</span><a id="line.22">/**</a>
+<span class="sourceLineNo">023</span><a id="line.23"> * Collects together information needed to write code that involves primitive types, including</a>
+<span class="sourceLineNo">024</span><a id="line.24"> * moving between wrapper types and primitive values, or extracting a primitive value from</a>
+<span class="sourceLineNo">025</span><a id="line.25"> * the {@link StaticContext}.</a>
+<span class="sourceLineNo">026</span><a id="line.26"> */</a>
+<span class="sourceLineNo">027</span><a id="line.27">@SuppressWarnings("rawtypes")</a>
+<span class="sourceLineNo">028</span><a id="line.28">public enum PrimitiveType implements Opcodes</a>
+<span class="sourceLineNo">029</span><a id="line.29">{</a>
+<span class="sourceLineNo">030</span><a id="line.30">    VOID("void", "V", void.class, Void.class, null, null, ILOAD, ISTORE, RETURN),</a>
+<span class="sourceLineNo">031</span><a id="line.31"></a>
+<span class="sourceLineNo">032</span><a id="line.32">    BOOLEAN("boolean", "Z", boolean.class, Boolean.class, "booleanValue", "getBoolean", ILOAD, ISTORE, IRETURN),</a>
+<span class="sourceLineNo">033</span><a id="line.33"></a>
+<span class="sourceLineNo">034</span><a id="line.34">    CHAR("char", "C", char.class, Character.class, "charValue", "getChar", ILOAD, ISTORE, IRETURN),</a>
+<span class="sourceLineNo">035</span><a id="line.35"></a>
+<span class="sourceLineNo">036</span><a id="line.36">    BYTE("byte", "B", byte.class, Byte.class, "byteValue", "getByte", ILOAD, ISTORE, IRETURN),</a>
+<span class="sourceLineNo">037</span><a id="line.37"></a>
+<span class="sourceLineNo">038</span><a id="line.38">    SHORT("short", "S", short.class, Short.class, "shortValue", "getShort", ILOAD, ISTORE, IRETURN),</a>
+<span class="sourceLineNo">039</span><a id="line.39"></a>
+<span class="sourceLineNo">040</span><a id="line.40">    INT("int", "I", int.class, Integer.class, "intValue", "getInt", ILOAD, ISTORE, IRETURN),</a>
+<span class="sourceLineNo">041</span><a id="line.41"></a>
+<span class="sourceLineNo">042</span><a id="line.42">    FLOAT("float", "F", float.class, Float.class, "floatValue", "getFloat", FLOAD, FSTORE, FRETURN),</a>
+<span class="sourceLineNo">043</span><a id="line.43"></a>
+<span class="sourceLineNo">044</span><a id="line.44">    LONG("long", "J", long.class, Long.class, "longValue", "getLong", LLOAD, LSTORE, LRETURN),</a>
+<span class="sourceLineNo">045</span><a id="line.45"></a>
+<span class="sourceLineNo">046</span><a id="line.46">    DOUBLE("double", "D", double.class, Double.class, "doubleValue", "getDouble", DLOAD, DSTORE, DRETURN);</a>
+<span class="sourceLineNo">047</span><a id="line.47"></a>
+<span class="sourceLineNo">048</span><a id="line.48">    /**</a>
+<span class="sourceLineNo">049</span><a id="line.49">     * @param name</a>
+<span class="sourceLineNo">050</span><a id="line.50">     *            the Java source name for the type</a>
+<span class="sourceLineNo">051</span><a id="line.51">     * @param descriptor</a>
+<span class="sourceLineNo">052</span><a id="line.52">     *            Java descriptor for the type ('Z', 'I', etc.)</a>
+<span class="sourceLineNo">053</span><a id="line.53">     * @param primitiveType</a>
+<span class="sourceLineNo">054</span><a id="line.54">     *            TODO</a>
+<span class="sourceLineNo">055</span><a id="line.55">     * @param wrapperType</a>
+<span class="sourceLineNo">056</span><a id="line.56">     *            wrapper type, e.g., java.lang.Integer</a>
+<span class="sourceLineNo">057</span><a id="line.57">     * @param toValueMethodName</a>
+<span class="sourceLineNo">058</span><a id="line.58">     *            name of method of wrapper class to extract primitive value</a>
+<span class="sourceLineNo">059</span><a id="line.59">     * @param getFromStaticContextMethodName</a>
+<span class="sourceLineNo">060</span><a id="line.60">     *            name of method of {@link StaticContext} used to extract primitive context value</a>
+<span class="sourceLineNo">061</span><a id="line.61">     * @param loadOpcode</a>
+<span class="sourceLineNo">062</span><a id="line.62">     *            Correct opcode for loading an argument or local variable onto the stack (ILOAD, LLOAD, FLOAD or</a>
+<span class="sourceLineNo">063</span><a id="line.63">     *            DLOAD)</a>
+<span class="sourceLineNo">064</span><a id="line.64">     * @param storeOpcode</a>
+<span class="sourceLineNo">065</span><a id="line.65">     *            matching opcode for storing a value to a local variable (ISTORE, LSTORE, FSTORE or DSTORE)</a>
+<span class="sourceLineNo">066</span><a id="line.66">     * @param returnOpcode</a>
+<span class="sourceLineNo">067</span><a id="line.67">     *            Correct opcode for returning the top value on the stack (IRETURN, LRETURN, FRETURN</a>
+<span class="sourceLineNo">068</span><a id="line.68">     *            or DRETURN)</a>
+<span class="sourceLineNo">069</span><a id="line.69">     */</a>
+<span class="sourceLineNo">070</span><a id="line.70">    private PrimitiveType(String name, String descriptor, Class primitiveType, Class wrapperType,</a>
+<span class="sourceLineNo">071</span><a id="line.71">            String toValueMethodName, String getFromStaticContextMethodName, int loadOpcode, int storeOpcode,</a>
+<span class="sourceLineNo">072</span><a id="line.72">            int returnOpcode)</a>
+<span class="sourceLineNo">073</span><a id="line.73">    {</a>
+<span class="sourceLineNo">074</span><a id="line.74">        this.name = name;</a>
+<span class="sourceLineNo">075</span><a id="line.75">        this.descriptor = descriptor;</a>
+<span class="sourceLineNo">076</span><a id="line.76">        this.primitiveType = primitiveType;</a>
+<span class="sourceLineNo">077</span><a id="line.77">        this.wrapperType = wrapperType;</a>
+<span class="sourceLineNo">078</span><a id="line.78">        this.wrapperInternalName = wrapperType == null ? null : PlasticInternalUtils.toInternalName(wrapperType</a>
+<span class="sourceLineNo">079</span><a id="line.79">                .getName());</a>
+<span class="sourceLineNo">080</span><a id="line.80">        this.toValueMethodName = toValueMethodName;</a>
+<span class="sourceLineNo">081</span><a id="line.81">        this.getFromStaticContextMethodName = getFromStaticContextMethodName;</a>
+<span class="sourceLineNo">082</span><a id="line.82">        this.loadOpcode = loadOpcode;</a>
+<span class="sourceLineNo">083</span><a id="line.83">        this.storeOpcode = storeOpcode;</a>
+<span class="sourceLineNo">084</span><a id="line.84">        this.returnOpcode = returnOpcode;</a>
+<span class="sourceLineNo">085</span><a id="line.85"></a>
+<span class="sourceLineNo">086</span><a id="line.86">        this.valueOfMethodDescriptor = String.format("(%s)L%s;", descriptor, wrapperInternalName);</a>
+<span class="sourceLineNo">087</span><a id="line.87">        this.toValueMethodDescriptor = "()" + descriptor;</a>
+<span class="sourceLineNo">088</span><a id="line.88">        this.getFromStaticContextMethodDescriptor = "(I)" + descriptor;</a>
+<span class="sourceLineNo">089</span><a id="line.89">    }</a>
+<span class="sourceLineNo">090</span><a id="line.90"></a>
+<span class="sourceLineNo">091</span><a id="line.91">    public final String name, descriptor, wrapperInternalName, valueOfMethodDescriptor, toValueMethodName,</a>
+<span class="sourceLineNo">092</span><a id="line.92">            getFromStaticContextMethodName, toValueMethodDescriptor, getFromStaticContextMethodDescriptor;</a>
+<span class="sourceLineNo">093</span><a id="line.93"></a>
+<span class="sourceLineNo">094</span><a id="line.94">    public final Class primitiveType, wrapperType;</a>
+<span class="sourceLineNo">095</span><a id="line.95"></a>
+<span class="sourceLineNo">096</span><a id="line.96">    public final int loadOpcode, storeOpcode, returnOpcode;</a>
+<span class="sourceLineNo">097</span><a id="line.97"></a>
+<span class="sourceLineNo">098</span><a id="line.98">    private static final Map&lt;String, PrimitiveType&gt; BY_NAME = new HashMap&lt;String, PrimitiveType&gt;();</a>
+<span class="sourceLineNo">099</span><a id="line.99">    private static final Map&lt;String, PrimitiveType&gt; BY_DESC = new HashMap&lt;String, PrimitiveType&gt;();</a>
+<span class="sourceLineNo">100</span><a id="line.100">    private static final Map&lt;Class, PrimitiveType&gt; BY_PRIMITIVE_TYPE = new HashMap&lt;Class, PrimitiveType&gt;();</a>
+<span class="sourceLineNo">101</span><a id="line.101"></a>
+<span class="sourceLineNo">102</span><a id="line.102">    static</a>
+<span class="sourceLineNo">103</span><a id="line.103">    {</a>
+<span class="sourceLineNo">104</span><a id="line.104">        for (PrimitiveType type : values())</a>
+<span class="sourceLineNo">105</span><a id="line.105">        {</a>
+<span class="sourceLineNo">106</span><a id="line.106">            BY_NAME.put(type.name, type);</a>
+<span class="sourceLineNo">107</span><a id="line.107">            BY_DESC.put(type.descriptor, type);</a>
+<span class="sourceLineNo">108</span><a id="line.108">            BY_PRIMITIVE_TYPE.put(type.primitiveType, type);</a>
+<span class="sourceLineNo">109</span><a id="line.109">        }</a>
+<span class="sourceLineNo">110</span><a id="line.110">    }</a>
+<span class="sourceLineNo">111</span><a id="line.111"></a>
+<span class="sourceLineNo">112</span><a id="line.112">    public boolean isWide()</a>
+<span class="sourceLineNo">113</span><a id="line.113">    {</a>
+<span class="sourceLineNo">114</span><a id="line.114">        return this == LONG || this == DOUBLE;</a>
+<span class="sourceLineNo">115</span><a id="line.115">    }</a>
+<span class="sourceLineNo">116</span><a id="line.116"></a>
+<span class="sourceLineNo">117</span><a id="line.117">    /**</a>
+<span class="sourceLineNo">118</span><a id="line.118">     * Returns the primitive type matching the given type name or null for a non-primitive type (an array type,</a>
+<span class="sourceLineNo">119</span><a id="line.119">     * or an class name).</a>
+<span class="sourceLineNo">120</span><a id="line.120">     * </a>
+<span class="sourceLineNo">121</span><a id="line.121">     * @param name</a>
+<span class="sourceLineNo">122</span><a id="line.122">     *            possible primitive name</a>
+<span class="sourceLineNo">123</span><a id="line.123">     * @return the type or null</a>
+<span class="sourceLineNo">124</span><a id="line.124">     */</a>
+<span class="sourceLineNo">125</span><a id="line.125">    public static PrimitiveType getByName(String name)</a>
+<span class="sourceLineNo">126</span><a id="line.126">    {</a>
+<span class="sourceLineNo">127</span><a id="line.127">        return BY_NAME.get(name);</a>
+<span class="sourceLineNo">128</span><a id="line.128">    }</a>
+<span class="sourceLineNo">129</span><a id="line.129"></a>
+<span class="sourceLineNo">130</span><a id="line.130">    public static PrimitiveType getByPrimitiveType(Class primitiveType)</a>
+<span class="sourceLineNo">131</span><a id="line.131">    {</a>
+<span class="sourceLineNo">132</span><a id="line.132">        return BY_PRIMITIVE_TYPE.get(primitiveType);</a>
+<span class="sourceLineNo">133</span><a id="line.133">    }</a>
+<span class="sourceLineNo">134</span><a id="line.134">}</a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</pre>
+</div>
+</main>
+</body>
+</html>

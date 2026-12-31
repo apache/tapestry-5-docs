@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+  <title>validation.coffee</title>
+  <meta http-equiv="content-type" content="text/html; charset=UTF-8">
+  <meta name="viewport" content="width=device-width, target-densitydpi=160dpi, initial-scale=1.0; maximum-scale=1.0; user-scalable=0;">
+  <link rel="stylesheet" media="all" href="../../../../../../../../../../../../docco.css" />
+</head>
+<body>
+  <div id="container">
+    <div id="background"></div>
+    
+      <ul id="jump_to">
+        <li>
+          <a class="large" href="javascript:void(0);">Jump To &hellip;</a>
+          <a class="small" href="javascript:void(0);">+</a>
+          <div id="jump_wrapper">
+          <div id="jump_page_wrapper">
+            <div id="jump_page">
+              
+                
+                <a class="source" href="beanvalidator-validation.html">beanvalidator-validation.coffee</a>
+              
+                
+                <a class="source" href="t5-core-dom-jquery.html">
+                  t5-core-dom-jquery.coffee
+                </a>
+              
+                
+                <a class="source" href="t5-core-dom-prototype.html">
+                  t5-core-dom-prototype.coffee
+                </a>
+              
+                
+                <a class="source" href="ajax.html">
+                  ajax.coffee
+                </a>
+              
+                
+                <a class="source" href="ajaxformloop.html">
+                  ajaxformloop.coffee
+                </a>
+              
+                
+                <a class="source" href="alert.html">
+                  alert.coffee
+                </a>
+              
+                
+                <a class="source" href="autocomplete.html">
+                  autocomplete.coffee
+                </a>
+              
+                
+                <a class="source" href="bootstrap.html">
+                  bootstrap.coffee
+                </a>
+              
+                
+                <a class="source" href="confirm-click.html">
+                  confirm-click.coffee
+                </a>
+              
+                
+                <a class="source" href="console.html">
+                  console.coffee
+                </a>
+              
+                
+                <a class="source" href="datefield.html">
+                  datefield.coffee
+                </a>
+              
+                
+                <a class="source" href="events.html">
+                  events.coffee
+                </a>
+              
+                
+                <a class="source" href="exception-display.html">
+                  exception-display.coffee
+                </a>
+              
+                
+                <a class="source" href="exception-frame.html">
+                  exception-frame.coffee
+                </a>
+              
+                
+                <a class="source" href="fields.html">
+                  fields.coffee
+                </a>
+              
+                
+                <a class="source" href="form-fragment.html">
+                  form-fragment.coffee
+                </a>
+              
+                
+                <a class="source" href="forms.html">
+                  forms.coffee
+                </a>
+              
+                
+                <a class="source" href="init.html">
+                  init.coffee
+                </a>
+              
+                
+                <a class="source" href="localdate.html">
+                  localdate.coffee
+                </a>
+              
+                
+                <a class="source" href="messages.html">
+                  messages.coffee
+                </a>
+              
+                
+                <a class="source" href="moment.html">
+                  moment.coffee
+                </a>
+              
+                
+                <a class="source" href="pageinit.html">
+                  pageinit.coffee
+                </a>
+              
+                
+                <a class="source" href="palette.html">
+                  palette.coffee
+                </a>
+              
+                
+                <a class="source" href="select.html">
+                  select.coffee
+                </a>
+              
+                
+                <a class="source" href="time-interval.html">
+                  time-interval.coffee
+                </a>
+              
+                
+                <a class="source" href="tree.html">
+                  tree.coffee
+                </a>
+              
+                
+                <a class="source" href="utils.html">
+                  utils.coffee
+                </a>
+              
+                
+                <a class="source" href="validation.html">
+                  validation.coffee
+                </a>
+              
+                
+                <a class="source" href="zone-refresh.html">
+                  zone-refresh.coffee
+                </a>
+              
+                
+                <a class="source" href="zone.html">
+                  zone.coffee
+                </a>
+              
+            </div>
+          </div>
+        </li>
+      </ul>
+    
+    <ul class="sections">
+        
+          <li id="title">
+              <div class="annotation">
+                  <h1>validation.coffee</h1>
+              </div>
+          </li>
+        
+        
+        
+        <li id="section-1">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-1">&#182;</a>
+              </div>
+              <p>Licensed under the Apache License, Version 2.0 (the “License”);
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at</p>
+<pre><code>http:<span class="hljs-comment">#www.apache.org/licenses/LICENSE-2.0</span></code></pre><p>Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an “AS IS” BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.</p>
+
+            </div>
+            
+        </li>
+        
+        
+        <li id="section-2">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-2">&#182;</a>
+              </div>
+              <h2 id="t5-core-validation">t5/core/validation</h2>
+<p>Support for Tapestry’s built-in set of translators and validators.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>define [<span class="hljs-string">"underscore"</span>, <span class="hljs-string">"./dom"</span>, <span class="hljs-string">"./events"</span>, <span class="hljs-string">"./utils"</span>, <span class="hljs-string">"./messages"</span>, <span class="hljs-string">"./fields"</span>],
+  <span class="hljs-function"><span class="hljs-params">(_, dom, events, utils, messages)</span> -&gt;</span>
+
+    REGEXP_META = <span class="hljs-string">"t5:regular-expression"</span>
+
+    minus = messages <span class="hljs-string">"decimal-symbols.minus"</span>
+    grouping = messages <span class="hljs-string">"decimal-symbols.group"</span>
+    decimal = messages <span class="hljs-string">"decimal-symbols.decimal"</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-3">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-3">&#182;</a>
+              </div>
+              <p>Formats a string for a localized number into a simple number. This uses localization
+information provided by <code>t5/core/messages</code> to remove grouping seperators and convert the
+minus sign and decimal seperator into english norms (“-“ and “.”) that are compatible
+with the <code>Number</code> constructor. May throw <code>Error</code> if the input can not be parsed.</p>
+<p>A little state machine does the parsing; the input may have a leading minus sign.
+It then consists primarily of numeric digits. At least one digit must occur
+between each grouping character. Grouping characters are not allowed
+after the decimal point.</p>
+<ul>
+<li>input - input string to be converted</li>
+<li>isInteger - restrict to integer values (decimal point not allowed)</li>
+</ul>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre><span class="hljs-function">    <span class="hljs-title">parseNumber</span> = <span class="hljs-params">(input, isInteger)</span> -&gt;</span>
+
+      canonical = <span class="hljs-string">""</span>
+<span class="hljs-function">
+      <span class="hljs-title">accept</span> = <span class="hljs-params">(ch)</span> -&gt;</span> canonical += ch
+<span class="hljs-function">
+      <span class="hljs-title">acceptDigitOnly</span> = <span class="hljs-params">(ch)</span> -&gt;</span>
+        <span class="hljs-keyword">if</span> ch &lt; <span class="hljs-string">"0"</span> <span class="hljs-keyword">or</span> ch &gt; <span class="hljs-string">"9"</span>
+          <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> Error messages <span class="hljs-string">"core-input-not-numeric"</span>
+
+        accept ch
+        <span class="hljs-keyword">return</span>
+<span class="hljs-function">
+      <span class="hljs-title">mustBeDigit</span> = <span class="hljs-params">(ch)</span> -&gt;</span>
+        acceptDigitOnly ch
+        <span class="hljs-keyword">return</span> any
+<span class="hljs-function">
+      <span class="hljs-title">decimalPortion</span> = <span class="hljs-params">(ch)</span> -&gt;</span>
+        acceptDigitOnly ch
+        <span class="hljs-keyword">return</span> decimalPortion
+<span class="hljs-function">
+      <span class="hljs-title">any</span> = <span class="hljs-params">(ch)</span> -&gt;</span>
+        <span class="hljs-keyword">switch</span> ch
+          <span class="hljs-keyword">when</span> grouping <span class="hljs-keyword">then</span> <span class="hljs-keyword">return</span> mustBeDigit
+          <span class="hljs-keyword">when</span> decimal
+            <span class="hljs-keyword">if</span> isInteger
+              <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> Error messages <span class="hljs-string">"core-input-not-integer"</span>
+
+            accept <span class="hljs-string">"."</span>
+            <span class="hljs-keyword">return</span> decimalPortion
+          <span class="hljs-keyword">else</span>
+            mustBeDigit ch
+<span class="hljs-function">
+      <span class="hljs-title">leadingMinus</span> = <span class="hljs-params">(ch)</span> -&gt;</span>
+        <span class="hljs-keyword">if</span> ch <span class="hljs-keyword">is</span> minus
+          accept <span class="hljs-string">"-"</span>
+          <span class="hljs-keyword">return</span> mustBeDigit
+        <span class="hljs-keyword">else</span>
+          any ch
+
+      state = leadingMinus
+
+      <span class="hljs-keyword">for</span> ch <span class="hljs-keyword">in</span> utils.trim input
+        state = (state ch)
+
+      <span class="hljs-keyword">return</span> Number canonical
+<span class="hljs-function">
+    <span class="hljs-title">matches</span> = <span class="hljs-params">(input, re)</span> -&gt;</span>
+      groups = input.match re</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-4">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-4">&#182;</a>
+              </div>
+              <p>Unlike Java, there isn’t an easy way to match the entire string. This
+gets the job done.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>
+      <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span> <span class="hljs-keyword">if</span> groups <span class="hljs-keyword">is</span> <span class="hljs-literal">null</span>
+
+      groups[<span class="hljs-number">0</span>] <span class="hljs-keyword">is</span> input
+
+    emailRE = <span class="hljs-keyword">new</span> RegExp(<span class="hljs-string">"[A-Za-z0-9!#$%&amp;'*+/=?^_`{|}~-]+(?:\\.[A-Za-z0-9!#$%&amp;'*+/=?^_`{|}~-]+)*@(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\\.)+[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?"</span>)
+<span class="hljs-function">
+    <span class="hljs-title">translate</span> = <span class="hljs-params">(field, memo, isInteger)</span> -&gt;</span>
+      <span class="hljs-keyword">try</span>
+        result = parseNumber memo.value, isInteger
+
+        <span class="hljs-keyword">if</span> _.isNaN result
+          <span class="hljs-keyword">throw</span> messages <span class="hljs-string">"core-input-not-numeric"</span>
+
+        memo.translated = result
+      <span class="hljs-keyword">catch</span> e
+        memo.error = (field.attr <span class="hljs-string">"data-translation-message"</span>) <span class="hljs-keyword">or</span> e.message <span class="hljs-keyword">or</span> <span class="hljs-string">"ERROR"</span>
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>
+
+    dom.onDocument events.field.optional, <span class="hljs-string">"[data-optionality=required]"</span>, <span class="hljs-function"><span class="hljs-params">(event, memo)</span> -&gt;</span>
+
+      <span class="hljs-keyword">if</span> utils.isBlank memo.value
+        memo.error =  (@attr <span class="hljs-string">"data-required-message"</span>) <span class="hljs-keyword">or</span> <span class="hljs-string">"REQUIRED"</span>
+
+    dom.onDocument events.field.translate, <span class="hljs-string">"[data-translation=numeric]"</span>, <span class="hljs-function"><span class="hljs-params">(event, memo)</span> -&gt;</span>
+      translate <span class="hljs-keyword">this</span>, memo, <span class="hljs-literal">false</span>
+
+    dom.onDocument events.field.translate, <span class="hljs-string">"[data-translation=integer]"</span>, <span class="hljs-function"><span class="hljs-params">(event, memo)</span> -&gt;</span>
+      translate <span class="hljs-keyword">this</span>, memo, <span class="hljs-literal">true</span>
+
+    dom.onDocument events.field.validate, <span class="hljs-string">"[data-validate-min-length]"</span>, <span class="hljs-function"><span class="hljs-params">(event, memo)</span> -&gt;</span>
+      min = parseInt @attr <span class="hljs-string">"data-validate-min-length"</span>
+
+      <span class="hljs-keyword">if</span> memo.translated.length &lt; min
+        memo.error = (@attr <span class="hljs-string">"data-min-length-message"</span>) <span class="hljs-keyword">or</span> <span class="hljs-string">"TOO SHORT"</span>
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>
+
+    dom.onDocument events.field.validate, <span class="hljs-string">"[data-validate-max-length]"</span>, <span class="hljs-function"><span class="hljs-params">(event, memo)</span> -&gt;</span>
+      max = parseInt @attr <span class="hljs-string">"data-validate-max-length"</span>
+
+      <span class="hljs-keyword">if</span> memo.translated.length &gt; max
+        memo.error = (@attr <span class="hljs-string">"data-max-length-message"</span>) <span class="hljs-keyword">or</span> <span class="hljs-string">"TOO LONG"</span>
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>
+
+    dom.onDocument events.field.validate, <span class="hljs-string">"[data-validate-max]"</span>, <span class="hljs-function"><span class="hljs-params">(event, memo)</span> -&gt;</span>
+      max = parseInt @attr <span class="hljs-string">"data-validate-max"</span>
+
+      <span class="hljs-keyword">if</span> memo.translated &gt; max
+        memo.error = (@attr <span class="hljs-string">"data-max-message"</span>) <span class="hljs-keyword">or</span> <span class="hljs-string">"TOO LARGE"</span>
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>
+
+    dom.onDocument events.field.validate, <span class="hljs-string">"[data-validate-min]"</span>, <span class="hljs-function"><span class="hljs-params">(event, memo)</span> -&gt;</span>
+      min = parseInt @attr <span class="hljs-string">"data-validate-min"</span>
+
+      <span class="hljs-keyword">if</span> memo.translated &lt; min
+        memo.error = (@attr <span class="hljs-string">"data-min-message"</span>) <span class="hljs-keyword">or</span> <span class="hljs-string">"TOO SMALL"</span>
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>
+
+    dom.onDocument events.field.validate, <span class="hljs-string">"[data-validate-email]"</span>, <span class="hljs-function"><span class="hljs-params">(event, memo)</span> -&gt;</span>
+
+      <span class="hljs-keyword">unless</span> (matches memo.translated, emailRE)
+        memo.error = (@attr <span class="hljs-string">"data-email-message"</span>) <span class="hljs-keyword">or</span> <span class="hljs-string">"INVALID EMAIL"</span>
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>
+
+    dom.onDocument events.field.validate, <span class="hljs-string">"[data-validate-regexp]"</span>, <span class="hljs-function"><span class="hljs-params">(event, memo)</span> -&gt;</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-5">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-5">&#182;</a>
+              </div>
+              <p>Cache the compiled regular expression.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>      re = @meta REGEXP_META
+
+      <span class="hljs-keyword">unless</span> re
+        re = <span class="hljs-keyword">new</span> RegExp(@attr <span class="hljs-string">"data-validate-regexp"</span>)
+        @meta REGEXP_META, re
+
+      <span class="hljs-keyword">unless</span> (matches memo.translated, re)
+        memo.error = (@attr <span class="hljs-string">"data-regexp-message"</span>) <span class="hljs-keyword">or</span> <span class="hljs-string">"INVALID"</span>
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>
+
+    dom.onDocument events.field.validate, <span class="hljs-string">"[data-expected-status=checked]"</span>, <span class="hljs-function"><span class="hljs-params">(event, memo)</span> -&gt;</span>
+
+      <span class="hljs-keyword">unless</span> memo.value
+        memo.error =  (@attr <span class="hljs-string">"data-checked-message"</span>) <span class="hljs-keyword">or</span> <span class="hljs-string">"MUST BE CHECKED"</span>
+
+    dom.onDocument events.field.validate, <span class="hljs-string">"[data-expected-status=unchecked]"</span>, <span class="hljs-function"><span class="hljs-params">(event, memo)</span> -&gt;</span>
+
+      <span class="hljs-keyword">if</span> memo.value
+        memo.error =  (@attr <span class="hljs-string">"data-checked-message"</span>) <span class="hljs-keyword">or</span> <span class="hljs-string">"MUST NOT BE CHECKED"</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-6">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-6">&#182;</a>
+              </div>
+              <p>Export the number parser, just to be nice (and to support some testing).</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-keyword">return</span> { parseNumber }</pre></div></div>
+            
+        </li>
+        
+    </ul>
+  </div>
+</body>
+</html>

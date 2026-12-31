@@ -1,0 +1,113 @@
+<HTML>
+<BODY BGCOLOR="white">
+<PRE>
+<FONT color="green">001</FONT>    // Copyright 2010, 2011 The Apache Software Foundation<a name="line.1"></a>
+<FONT color="green">002</FONT>    //<a name="line.2"></a>
+<FONT color="green">003</FONT>    // Licensed under the Apache License, Version 2.0 (the "License");<a name="line.3"></a>
+<FONT color="green">004</FONT>    // you may not use this file except in compliance with the License.<a name="line.4"></a>
+<FONT color="green">005</FONT>    // You may obtain a copy of the License at<a name="line.5"></a>
+<FONT color="green">006</FONT>    //<a name="line.6"></a>
+<FONT color="green">007</FONT>    // http://www.apache.org/licenses/LICENSE-2.0<a name="line.7"></a>
+<FONT color="green">008</FONT>    //<a name="line.8"></a>
+<FONT color="green">009</FONT>    // Unless required by applicable law or agreed to in writing, software<a name="line.9"></a>
+<FONT color="green">010</FONT>    // distributed under the License is distributed on an "AS IS" BASIS,<a name="line.10"></a>
+<FONT color="green">011</FONT>    // WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.<a name="line.11"></a>
+<FONT color="green">012</FONT>    // See the License for the specific language governing permissions and<a name="line.12"></a>
+<FONT color="green">013</FONT>    // limitations under the License.<a name="line.13"></a>
+<FONT color="green">014</FONT>    <a name="line.14"></a>
+<FONT color="green">015</FONT>    package org.apache.tapestry5.ioc.internal;<a name="line.15"></a>
+<FONT color="green">016</FONT>    <a name="line.16"></a>
+<FONT color="green">017</FONT>    import org.apache.tapestry5.ioc.ObjectLocator;<a name="line.17"></a>
+<FONT color="green">018</FONT>    import org.apache.tapestry5.ioc.internal.util.InternalUtils;<a name="line.18"></a>
+<FONT color="green">019</FONT>    <a name="line.19"></a>
+<FONT color="green">020</FONT>    public abstract class AbstractConfigurationImpl&lt;T&gt;<a name="line.20"></a>
+<FONT color="green">021</FONT>    {<a name="line.21"></a>
+<FONT color="green">022</FONT>        private final Class&lt;T&gt; contributionType;<a name="line.22"></a>
+<FONT color="green">023</FONT>    <a name="line.23"></a>
+<FONT color="green">024</FONT>        private final ObjectLocator locator;<a name="line.24"></a>
+<FONT color="green">025</FONT>    <a name="line.25"></a>
+<FONT color="green">026</FONT>        public AbstractConfigurationImpl(Class&lt;T&gt; contributionType, ObjectLocator locator)<a name="line.26"></a>
+<FONT color="green">027</FONT>        {<a name="line.27"></a>
+<FONT color="green">028</FONT>            this.contributionType = contributionType;<a name="line.28"></a>
+<FONT color="green">029</FONT>            this.locator = locator;<a name="line.29"></a>
+<FONT color="green">030</FONT>        }<a name="line.30"></a>
+<FONT color="green">031</FONT>    <a name="line.31"></a>
+<FONT color="green">032</FONT>        protected T instantiate(Class&lt;? extends T&gt; clazz)<a name="line.32"></a>
+<FONT color="green">033</FONT>        {<a name="line.33"></a>
+<FONT color="green">034</FONT>            assert clazz != null;<a name="line.34"></a>
+<FONT color="green">035</FONT>    <a name="line.35"></a>
+<FONT color="green">036</FONT>            // Only attempt to proxy the class if it is the right type for the contribution. Starting<a name="line.36"></a>
+<FONT color="green">037</FONT>            // in 5.3, it is allowed to make contributions of different types (as long as they can be<a name="line.37"></a>
+<FONT color="green">038</FONT>            // coerced to the right type) ... but this means that sometimes, a class is passed that isn't<a name="line.38"></a>
+<FONT color="green">039</FONT>            // assignable to the actual contribution type.<a name="line.39"></a>
+<FONT color="green">040</FONT>    <a name="line.40"></a>
+<FONT color="green">041</FONT>            if (contributionType.isInterface() &amp;&amp; InternalUtils.isLocalFile(clazz)<a name="line.41"></a>
+<FONT color="green">042</FONT>                    &amp;&amp; contributionType.isAssignableFrom(clazz))<a name="line.42"></a>
+<FONT color="green">043</FONT>                return locator.proxy(contributionType, clazz);<a name="line.43"></a>
+<FONT color="green">044</FONT>    <a name="line.44"></a>
+<FONT color="green">045</FONT>            return locator.autobuild(clazz);<a name="line.45"></a>
+<FONT color="green">046</FONT>        }<a name="line.46"></a>
+<FONT color="green">047</FONT>    }<a name="line.47"></a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,109 @@
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+<title>Source code</title>
+<link rel="stylesheet" type="text/css" href="../../../../stylesheet7.css" title="Style">
+</head>
+<body>
+<main role="main">
+<div class="sourceContainer">
+<pre><span class="sourceLineNo">001</span><a id="line.1">// Licensed under the Apache License, Version 2.0 (the "License");</a>
+<span class="sourceLineNo">002</span><a id="line.2">// you may not use this file except in compliance with the License.</a>
+<span class="sourceLineNo">003</span><a id="line.3">// You may obtain a copy of the License at</a>
+<span class="sourceLineNo">004</span><a id="line.4">//</a>
+<span class="sourceLineNo">005</span><a id="line.5">// http://www.apache.org/licenses/LICENSE-2.0</a>
+<span class="sourceLineNo">006</span><a id="line.6">//</a>
+<span class="sourceLineNo">007</span><a id="line.7">// Unless required by applicable law or agreed to in writing, software</a>
+<span class="sourceLineNo">008</span><a id="line.8">// distributed under the License is distributed on an "AS IS" BASIS,</a>
+<span class="sourceLineNo">009</span><a id="line.9">// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</a>
+<span class="sourceLineNo">010</span><a id="line.10">// See the License for the specific language governing permissions and</a>
+<span class="sourceLineNo">011</span><a id="line.11">// limitations under the License.</a>
+<span class="sourceLineNo">012</span><a id="line.12"></a>
+<span class="sourceLineNo">013</span><a id="line.13">package org.apache.tapestry5;</a>
+<span class="sourceLineNo">014</span><a id="line.14"></a>
+<span class="sourceLineNo">015</span><a id="line.15">import org.apache.tapestry5.services.javascript.JavaScriptSupport;</a>
+<span class="sourceLineNo">016</span><a id="line.16"></a>
+<span class="sourceLineNo">017</span><a id="line.17">/**</a>
+<span class="sourceLineNo">018</span><a id="line.18"> * Interface for any kind of object (typically, a component) that can provide a {@linkplain #getClientId() client-side</a>
+<span class="sourceLineNo">019</span><a id="line.19"> * id}, typically used in the generation of client-side (JavaScript) logic. For components, the client id will be null</a>
+<span class="sourceLineNo">020</span><a id="line.20"> * or inaccurate until after the component has rendered itself. Inside of any kind of loop, the clientId property is</a>
+<span class="sourceLineNo">021</span><a id="line.21"> * only accurate just after the component has rendered, and before it renders again.</a>
+<span class="sourceLineNo">022</span><a id="line.22"> *</a>
+<span class="sourceLineNo">023</span><a id="line.23"> * Some components must be configured to provide a client id. In many cases, the client id matches the component's</a>
+<span class="sourceLineNo">024</span><a id="line.24"> * {@linkplain ComponentResourcesCommon#getId() component id}, typically passed through</a>
+<span class="sourceLineNo">025</span><a id="line.25"> * {@link JavaScriptSupport#allocateClientId(String)} to ensure uniqueness.</a>
+<span class="sourceLineNo">026</span><a id="line.26"> */</a>
+<span class="sourceLineNo">027</span><a id="line.27">public interface ClientElement</a>
+<span class="sourceLineNo">028</span><a id="line.28">{</a>
+<span class="sourceLineNo">029</span><a id="line.29">    /**</a>
+<span class="sourceLineNo">030</span><a id="line.30">     * @return a unique id for the element. This value will be unique for any given rendering of a page. This value is</a>
+<span class="sourceLineNo">031</span><a id="line.31">     * intended for use as the id attribute of the client-side element, and will be used with any DHTML/Ajax related</a>
+<span class="sourceLineNo">032</span><a id="line.32">     * JavaScript.</a>
+<span class="sourceLineNo">033</span><a id="line.33">     */</a>
+<span class="sourceLineNo">034</span><a id="line.34">    String getClientId();</a>
+<span class="sourceLineNo">035</span><a id="line.35">}</a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</pre>
+</div>
+</main>
+</body>
+</html>

@@ -1,0 +1,173 @@
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+<title>Source code</title>
+<link rel="stylesheet" type="text/css" href="../../../../../stylesheet7.css" title="Style">
+</head>
+<body>
+<main role="main">
+<div class="sourceContainer">
+<pre><span class="sourceLineNo">001</span><a id="line.1">// Licensed under the Apache License, Version 2.0 (the "License");</a>
+<span class="sourceLineNo">002</span><a id="line.2">// you may not use this file except in compliance with the License.</a>
+<span class="sourceLineNo">003</span><a id="line.3">// You may obtain a copy of the License at</a>
+<span class="sourceLineNo">004</span><a id="line.4">//</a>
+<span class="sourceLineNo">005</span><a id="line.5">// http://www.apache.org/licenses/LICENSE-2.0</a>
+<span class="sourceLineNo">006</span><a id="line.6">//</a>
+<span class="sourceLineNo">007</span><a id="line.7">// Unless required by applicable law or agreed to in writing, software</a>
+<span class="sourceLineNo">008</span><a id="line.8">// distributed under the License is distributed on an "AS IS" BASIS,</a>
+<span class="sourceLineNo">009</span><a id="line.9">// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</a>
+<span class="sourceLineNo">010</span><a id="line.10">// See the License for the specific language governing permissions and</a>
+<span class="sourceLineNo">011</span><a id="line.11">// limitations under the License.</a>
+<span class="sourceLineNo">012</span><a id="line.12"></a>
+<span class="sourceLineNo">013</span><a id="line.13">package org.apache.tapestry5.services;</a>
+<span class="sourceLineNo">014</span><a id="line.14"></a>
+<span class="sourceLineNo">015</span><a id="line.15">import java.util.List;</a>
+<span class="sourceLineNo">016</span><a id="line.16">import java.util.Locale;</a>
+<span class="sourceLineNo">017</span><a id="line.17"></a>
+<span class="sourceLineNo">018</span><a id="line.18">import org.apache.tapestry5.SelectModel;</a>
+<span class="sourceLineNo">019</span><a id="line.19">import org.apache.tapestry5.http.services.Request;</a>
+<span class="sourceLineNo">020</span><a id="line.20">import org.apache.tapestry5.ioc.annotations.IncompatibleChange;</a>
+<span class="sourceLineNo">021</span><a id="line.21"></a>
+<span class="sourceLineNo">022</span><a id="line.22">/**</a>
+<span class="sourceLineNo">023</span><a id="line.23"> * Sets the thread's locale given a desired locale. Note that the desired locale is just a hint. It will try to honor it</a>
+<span class="sourceLineNo">024</span><a id="line.24"> * but there is no guarantee that it will be used as is.</a>
+<span class="sourceLineNo">025</span><a id="line.25"> *</a>
+<span class="sourceLineNo">026</span><a id="line.26"> * Localization is controlled by the {@link org.apache.tapestry5.SymbolConstants#SUPPORTED_LOCALES} symbol.</a>
+<span class="sourceLineNo">027</span><a id="line.27"> */</a>
+<span class="sourceLineNo">028</span><a id="line.28">public interface LocalizationSetter</a>
+<span class="sourceLineNo">029</span><a id="line.29">{</a>
+<span class="sourceLineNo">030</span><a id="line.30">    /**</a>
+<span class="sourceLineNo">031</span><a id="line.31">     * Determines if the provided potential locale name (presumably, extracted from a request URL) is a supported locale</a>
+<span class="sourceLineNo">032</span><a id="line.32">     * name. A call to this method will always set the {@link org.apache.tapestry5.ioc.services.ThreadLocale} (either</a>
+<span class="sourceLineNo">033</span><a id="line.33">     * to the provided locale, if supported, or to the default locale). If the locale name is supported, it will also</a>
+<span class="sourceLineNo">034</span><a id="line.34">     * set the {@link org.apache.tapestry5.services.PersistentLocale} (which may affect how page and event links are</a>
+<span class="sourceLineNo">035</span><a id="line.35">     * generated, to persist the selected locale across requests).</a>
+<span class="sourceLineNo">036</span><a id="line.36">     *</a>
+<span class="sourceLineNo">037</span><a id="line.37">     * Note that locale names &lt;strong&gt;are&lt;/strong&gt; case sensitive.</a>
+<span class="sourceLineNo">038</span><a id="line.38">     * </a>
+<span class="sourceLineNo">039</span><a id="line.39">     * @param localeName</a>
+<span class="sourceLineNo">040</span><a id="line.40">     *            name of locale to check (which may be blank or not a locale name)</a>
+<span class="sourceLineNo">041</span><a id="line.41">     * @return true if the locale name is supported and the {@link org.apache.tapestry5.services.PersistentLocale} was</a>
+<span class="sourceLineNo">042</span><a id="line.42">     *         set</a>
+<span class="sourceLineNo">043</span><a id="line.43">     * @since 5.1.0.0</a>
+<span class="sourceLineNo">044</span><a id="line.44">     */</a>
+<span class="sourceLineNo">045</span><a id="line.45">    boolean setLocaleFromLocaleName(String localeName);</a>
+<span class="sourceLineNo">046</span><a id="line.46"></a>
+<span class="sourceLineNo">047</span><a id="line.47">    /**</a>
+<span class="sourceLineNo">048</span><a id="line.48">     * Allows the locale to be set from a specified locale name (which may be narrowed or defaulted to a support</a>
+<span class="sourceLineNo">049</span><a id="line.49">     * locale). Does not set the persistent locale.</a>
+<span class="sourceLineNo">050</span><a id="line.50">     * </a>
+<span class="sourceLineNo">051</span><a id="line.51">     * @param localeName</a>
+<span class="sourceLineNo">052</span><a id="line.52">     *            locale in effect for this request</a>
+<span class="sourceLineNo">053</span><a id="line.53">     * @since 5.1.0.0</a>
+<span class="sourceLineNo">054</span><a id="line.54">     */</a>
+<span class="sourceLineNo">055</span><a id="line.55">    @IncompatibleChange(release = "5.4", details = "typo is method name corrected")</a>
+<span class="sourceLineNo">056</span><a id="line.56">    void setNonPersistentLocaleFromLocaleName(String localeName);</a>
+<span class="sourceLineNo">057</span><a id="line.57"></a>
+<span class="sourceLineNo">058</span><a id="line.58">    /**</a>
+<span class="sourceLineNo">059</span><a id="line.59">     * Allows the locale to be set from the locale of the client as determined from the request headers (which may</a>
+<span class="sourceLineNo">060</span><a id="line.60">     * be narrowed or defaulted to a supported locale). Does not set the persistent locale.</a>
+<span class="sourceLineNo">061</span><a id="line.61">     * </a>
+<span class="sourceLineNo">062</span><a id="line.62">     * @param request</a>
+<span class="sourceLineNo">063</span><a id="line.63">     *            incoming request</a>
+<span class="sourceLineNo">064</span><a id="line.64">     * @since 5.8.3</a>
+<span class="sourceLineNo">065</span><a id="line.65">     */</a>
+<span class="sourceLineNo">066</span><a id="line.66">    void setNonPersistentLocaleFromRequest(Request request);</a>
+<span class="sourceLineNo">067</span><a id="line.67"></a>
+<span class="sourceLineNo">068</span><a id="line.68">    /**</a>
+<span class="sourceLineNo">069</span><a id="line.69">     * Returns a list of supported locales, as per the {@link org.apache.tapestry5.SymbolConstants#SUPPORTED_LOCALES}</a>
+<span class="sourceLineNo">070</span><a id="line.70">     * symbol.</a>
+<span class="sourceLineNo">071</span><a id="line.71">     * </a>
+<span class="sourceLineNo">072</span><a id="line.72">     * @since 5.2.0</a>
+<span class="sourceLineNo">073</span><a id="line.73">     */</a>
+<span class="sourceLineNo">074</span><a id="line.74">    List&lt;Locale&gt; getSupportedLocales();</a>
+<span class="sourceLineNo">075</span><a id="line.75"></a>
+<span class="sourceLineNo">076</span><a id="line.76">    /**</a>
+<span class="sourceLineNo">077</span><a id="line.77">     * Checks to see if the indicated locale name is a supported locale name (that may have been</a>
+<span class="sourceLineNo">078</span><a id="line.78">     * incorporated into a request path). This is an important part of</a>
+<span class="sourceLineNo">079</span><a id="line.79">     * {@linkplain ComponentEventLinkEncoder#decodePageRenderRequest(Request) decoding a request}.</a>
+<span class="sourceLineNo">080</span><a id="line.80">     * </a>
+<span class="sourceLineNo">081</span><a id="line.81">     * @since 5.2.0</a>
+<span class="sourceLineNo">082</span><a id="line.82">     */</a>
+<span class="sourceLineNo">083</span><a id="line.83">    boolean isSupportedLocaleName(String localeName);</a>
+<span class="sourceLineNo">084</span><a id="line.84"></a>
+<span class="sourceLineNo">085</span><a id="line.85">    /**</a>
+<span class="sourceLineNo">086</span><a id="line.86">     * Returns the supported locales packaged as a model. The label for each locale comes from</a>
+<span class="sourceLineNo">087</span><a id="line.87">     * {@link Locale#getDisplayName(Locale)} (in that locale).</a>
+<span class="sourceLineNo">088</span><a id="line.88">     * </a>
+<span class="sourceLineNo">089</span><a id="line.89">     * @since 5.2.0</a>
+<span class="sourceLineNo">090</span><a id="line.90">     */</a>
+<span class="sourceLineNo">091</span><a id="line.91">    SelectModel getSupportedLocalesModel();</a>
+<span class="sourceLineNo">092</span><a id="line.92"></a>
+<span class="sourceLineNo">093</span><a id="line.93">    /**</a>
+<span class="sourceLineNo">094</span><a id="line.94">     * Converts a locale name into a Locale. The result is cached.</a>
+<span class="sourceLineNo">095</span><a id="line.95">     * </a>
+<span class="sourceLineNo">096</span><a id="line.96">     * @since 5.2.0</a>
+<span class="sourceLineNo">097</span><a id="line.97">     */</a>
+<span class="sourceLineNo">098</span><a id="line.98">    Locale toLocale(String localeName);</a>
+<span class="sourceLineNo">099</span><a id="line.99">}</a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</pre>
+</div>
+</main>
+</body>
+</html>

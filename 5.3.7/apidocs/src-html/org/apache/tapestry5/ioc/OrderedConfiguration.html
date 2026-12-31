@@ -1,0 +1,150 @@
+<HTML>
+<BODY BGCOLOR="white">
+<PRE>
+<FONT color="green">001</FONT>    // Copyright 2006, 2008, 2009, 2010, 2011 The Apache Software Foundation<a name="line.1"></a>
+<FONT color="green">002</FONT>    //<a name="line.2"></a>
+<FONT color="green">003</FONT>    // Licensed under the Apache License, Version 2.0 (the "License");<a name="line.3"></a>
+<FONT color="green">004</FONT>    // you may not use this file except in compliance with the License.<a name="line.4"></a>
+<FONT color="green">005</FONT>    // You may obtain a copy of the License at<a name="line.5"></a>
+<FONT color="green">006</FONT>    //<a name="line.6"></a>
+<FONT color="green">007</FONT>    // http://www.apache.org/licenses/LICENSE-2.0<a name="line.7"></a>
+<FONT color="green">008</FONT>    //<a name="line.8"></a>
+<FONT color="green">009</FONT>    // Unless required by applicable law or agreed to in writing, software<a name="line.9"></a>
+<FONT color="green">010</FONT>    // distributed under the License is distributed on an "AS IS" BASIS,<a name="line.10"></a>
+<FONT color="green">011</FONT>    // WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.<a name="line.11"></a>
+<FONT color="green">012</FONT>    // See the License for the specific language governing permissions and<a name="line.12"></a>
+<FONT color="green">013</FONT>    // limitations under the License.<a name="line.13"></a>
+<FONT color="green">014</FONT>    <a name="line.14"></a>
+<FONT color="green">015</FONT>    package org.apache.tapestry5.ioc;<a name="line.15"></a>
+<FONT color="green">016</FONT>    <a name="line.16"></a>
+<FONT color="green">017</FONT>    /**<a name="line.17"></a>
+<FONT color="green">018</FONT>     * Object passed into a service contributor method that allows the method provide contributed values to the service's<a name="line.18"></a>
+<FONT color="green">019</FONT>     * configuration.<a name="line.19"></a>
+<FONT color="green">020</FONT>     * &lt;p/&gt;<a name="line.20"></a>
+<FONT color="green">021</FONT>     * A service can &lt;em&gt;collect&lt;/em&gt; contributions in three different ways:<a name="line.21"></a>
+<FONT color="green">022</FONT>     * &lt;ul&gt;<a name="line.22"></a>
+<FONT color="green">023</FONT>     * &lt;li&gt;As an un-ordered collection of values&lt;/li&gt;<a name="line.23"></a>
+<FONT color="green">024</FONT>     * &lt;li&gt;As an ordered list of values (where each value has a unique id, pre-requisites and post-requisites)&lt;/li&gt;<a name="line.24"></a>
+<FONT color="green">025</FONT>     * &lt;li&gt;As a map of keys and values<a name="line.25"></a>
+<FONT color="green">026</FONT>     * &lt;/ul&gt;<a name="line.26"></a>
+<FONT color="green">027</FONT>     * &lt;p/&gt;<a name="line.27"></a>
+<FONT color="green">028</FONT>     * The service defines the &lt;em&gt;type&lt;/em&gt; of contribution, in terms of a base class or service interface. Contributions<a name="line.28"></a>
+<FONT color="green">029</FONT>     * must be compatible with the type, or be {@linkplain org.apache.tapestry5.ioc.services.TypeCoercer coercable} to the type.<a name="line.29"></a>
+<FONT color="green">030</FONT>     *<a name="line.30"></a>
+<FONT color="green">031</FONT>     * @see org.apache.tapestry5.ioc.annotations.Contribute<a name="line.31"></a>
+<FONT color="green">032</FONT>     * @see org.apache.tapestry5.ioc.annotations.UsesConfiguration<a name="line.32"></a>
+<FONT color="green">033</FONT>     */<a name="line.33"></a>
+<FONT color="green">034</FONT>    public interface OrderedConfiguration&lt;T&gt;<a name="line.34"></a>
+<FONT color="green">035</FONT>    {<a name="line.35"></a>
+<FONT color="green">036</FONT>        /**<a name="line.36"></a>
+<FONT color="green">037</FONT>         * Adds an ordered object to a service's contribution. Each object has an id (which must be unique). Optionally,<a name="line.37"></a>
+<FONT color="green">038</FONT>         * pre-requisites (a list of ids that must precede this object) and post-requisites (ids that must follow) can be<a name="line.38"></a>
+<FONT color="green">039</FONT>         * provided.<a name="line.39"></a>
+<FONT color="green">040</FONT>         * &lt;p/&gt;<a name="line.40"></a>
+<FONT color="green">041</FONT>         * &lt;p&gt;If no constraints are supplied, then an implicit constraint is supplied: after the previously<a name="line.41"></a>
+<FONT color="green">042</FONT>         * contributed id &lt;em&gt;within the same contribution method&lt;/em&gt;.<a name="line.42"></a>
+<FONT color="green">043</FONT>         *<a name="line.43"></a>
+<FONT color="green">044</FONT>         * @param id          a unique id for the object; the id will be fully qualified with the contributing module's id<a name="line.44"></a>
+<FONT color="green">045</FONT>         * @param constraints used to order the object relative to other contributed objects<a name="line.45"></a>
+<FONT color="green">046</FONT>         * @param object      to add to the service's configuration<a name="line.46"></a>
+<FONT color="green">047</FONT>         */<a name="line.47"></a>
+<FONT color="green">048</FONT>        void add(String id, T object, String... constraints);<a name="line.48"></a>
+<FONT color="green">049</FONT>    <a name="line.49"></a>
+<FONT color="green">050</FONT>        /**<a name="line.50"></a>
+<FONT color="green">051</FONT>         * Overrides a normally contributed object. Each override must match a single normally contributed object.<a name="line.51"></a>
+<FONT color="green">052</FONT>         *<a name="line.52"></a>
+<FONT color="green">053</FONT>         * @param id          identifies object to override<a name="line.53"></a>
+<FONT color="green">054</FONT>         * @param object      overriding object (may be null)<a name="line.54"></a>
+<FONT color="green">055</FONT>         * @param constraints constraints for the overridden object, replacing constraints for the original object (even if<a name="line.55"></a>
+<FONT color="green">056</FONT>         *                    omitted, in which case the override object will have no ordering constraints)<a name="line.56"></a>
+<FONT color="green">057</FONT>         * @since 5.1.0.0<a name="line.57"></a>
+<FONT color="green">058</FONT>         */<a name="line.58"></a>
+<FONT color="green">059</FONT>        void override(String id, T object, String... constraints);<a name="line.59"></a>
+<FONT color="green">060</FONT>    <a name="line.60"></a>
+<FONT color="green">061</FONT>        /**<a name="line.61"></a>
+<FONT color="green">062</FONT>         * Adds an ordered object by instantiating (with dependencies) the indicated class. When the configuration type is<a name="line.62"></a>
+<FONT color="green">063</FONT>         * an interface and the class to be contributed is a local file,<a name="line.63"></a>
+<FONT color="green">064</FONT>         * then a reloadable proxy for the class will be created and contributed.<a name="line.64"></a>
+<FONT color="green">065</FONT>         *<a name="line.65"></a>
+<FONT color="green">066</FONT>         * @param id          of contribution (used for ordering)<a name="line.66"></a>
+<FONT color="green">067</FONT>         * @param clazz       class to instantiate<a name="line.67"></a>
+<FONT color="green">068</FONT>         * @param constraints used to order the object relative to other contributed objects<a name="line.68"></a>
+<FONT color="green">069</FONT>         * @since 5.1.0.0<a name="line.69"></a>
+<FONT color="green">070</FONT>         */<a name="line.70"></a>
+<FONT color="green">071</FONT>        void addInstance(String id, Class&lt;? extends T&gt; clazz, String... constraints);<a name="line.71"></a>
+<FONT color="green">072</FONT>    <a name="line.72"></a>
+<FONT color="green">073</FONT>        /**<a name="line.73"></a>
+<FONT color="green">074</FONT>         * Instantiates an object and adds it as an override. When the configuration type is an interface and the class to<a name="line.74"></a>
+<FONT color="green">075</FONT>         * be contributed is a local file, then a reloadable proxy for the class will be created and contributed.<a name="line.75"></a>
+<FONT color="green">076</FONT>         *<a name="line.76"></a>
+<FONT color="green">077</FONT>         * @param id          of object to override<a name="line.77"></a>
+<FONT color="green">078</FONT>         * @param clazz       to instantiate<a name="line.78"></a>
+<FONT color="green">079</FONT>         * @param constraints constraints for the overridden object, replacing constraints for the original object (even if<a name="line.79"></a>
+<FONT color="green">080</FONT>         *                    omitted, in which case the override object will have no ordering constraints)<a name="line.80"></a>
+<FONT color="green">081</FONT>         * @since 5.1.0.0<a name="line.81"></a>
+<FONT color="green">082</FONT>         */<a name="line.82"></a>
+<FONT color="green">083</FONT>        void overrideInstance(String id, Class&lt;? extends T&gt; clazz, String... constraints);<a name="line.83"></a>
+<FONT color="green">084</FONT>    }<a name="line.84"></a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</PRE>
+</BODY>
+</HTML>

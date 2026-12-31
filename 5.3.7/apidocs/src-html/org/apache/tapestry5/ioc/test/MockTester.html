@@ -1,0 +1,156 @@
+<HTML>
+<BODY BGCOLOR="white">
+<PRE>
+<FONT color="green">001</FONT>    // Copyright 2007, 2011 The Apache Software Foundation<a name="line.1"></a>
+<FONT color="green">002</FONT>    //<a name="line.2"></a>
+<FONT color="green">003</FONT>    // Licensed under the Apache License, Version 2.0 (the "License");<a name="line.3"></a>
+<FONT color="green">004</FONT>    // you may not use this file except in compliance with the License.<a name="line.4"></a>
+<FONT color="green">005</FONT>    // You may obtain a copy of the License at<a name="line.5"></a>
+<FONT color="green">006</FONT>    //<a name="line.6"></a>
+<FONT color="green">007</FONT>    // http://www.apache.org/licenses/LICENSE-2.0<a name="line.7"></a>
+<FONT color="green">008</FONT>    //<a name="line.8"></a>
+<FONT color="green">009</FONT>    // Unless required by applicable law or agreed to in writing, software<a name="line.9"></a>
+<FONT color="green">010</FONT>    // distributed under the License is distributed on an "AS IS" BASIS,<a name="line.10"></a>
+<FONT color="green">011</FONT>    // WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.<a name="line.11"></a>
+<FONT color="green">012</FONT>    // See the License for the specific language governing permissions and<a name="line.12"></a>
+<FONT color="green">013</FONT>    // limitations under the License.<a name="line.13"></a>
+<FONT color="green">014</FONT>    <a name="line.14"></a>
+<FONT color="green">015</FONT>    package org.apache.tapestry5.ioc.test;<a name="line.15"></a>
+<FONT color="green">016</FONT>    <a name="line.16"></a>
+<FONT color="green">017</FONT>    import org.easymock.EasyMock;<a name="line.17"></a>
+<FONT color="green">018</FONT>    import org.easymock.IMocksControl;<a name="line.18"></a>
+<FONT color="green">019</FONT>    <a name="line.19"></a>
+<FONT color="green">020</FONT>    /**<a name="line.20"></a>
+<FONT color="green">021</FONT>     * Contains core logic used by {@link TestBase}, allowing for mock objects to be used outside of a TestNG-based test<a name="line.21"></a>
+<FONT color="green">022</FONT>     * suite. A &lt;em&gt;single&lt;/em&gt; standard mock control is used for all mock instances. The control does not care about<a name="line.22"></a>
+<FONT color="green">023</FONT>     * execution order, but will balk at any unexpected method invocations. This class is thread safe (it used a thread<a name="line.23"></a>
+<FONT color="green">024</FONT>     * local to store the mock control).<a name="line.24"></a>
+<FONT color="green">025</FONT>     * &lt;p&gt;<a name="line.25"></a>
+<FONT color="green">026</FONT>     * This class was originally in the tapestry-ioc module as was moved to tapestry-test; the package name was not changed<a name="line.26"></a>
+<FONT color="green">027</FONT>     * to ensure backwards compatibility.<a name="line.27"></a>
+<FONT color="green">028</FONT>     */<a name="line.28"></a>
+<FONT color="green">029</FONT>    public final class MockTester<a name="line.29"></a>
+<FONT color="green">030</FONT>    {<a name="line.30"></a>
+<FONT color="green">031</FONT>        private static class ThreadLocalControl extends ThreadLocal&lt;IMocksControl&gt;<a name="line.31"></a>
+<FONT color="green">032</FONT>        {<a name="line.32"></a>
+<FONT color="green">033</FONT>            @Override<a name="line.33"></a>
+<FONT color="green">034</FONT>            protected IMocksControl initialValue()<a name="line.34"></a>
+<FONT color="green">035</FONT>            {<a name="line.35"></a>
+<FONT color="green">036</FONT>                return EasyMock.createControl();<a name="line.36"></a>
+<FONT color="green">037</FONT>            }<a name="line.37"></a>
+<FONT color="green">038</FONT>        }<a name="line.38"></a>
+<FONT color="green">039</FONT>    <a name="line.39"></a>
+<FONT color="green">040</FONT>        private final ThreadLocalControl localControl = new ThreadLocalControl();<a name="line.40"></a>
+<FONT color="green">041</FONT>    <a name="line.41"></a>
+<FONT color="green">042</FONT>        /**<a name="line.42"></a>
+<FONT color="green">043</FONT>         * Invoked after an individual unit test (i.e., a test method invocation) to discard the mock control.<a name="line.43"></a>
+<FONT color="green">044</FONT>         */<a name="line.44"></a>
+<FONT color="green">045</FONT>        public synchronized void cleanup()<a name="line.45"></a>
+<FONT color="green">046</FONT>        {<a name="line.46"></a>
+<FONT color="green">047</FONT>            localControl.remove();<a name="line.47"></a>
+<FONT color="green">048</FONT>        }<a name="line.48"></a>
+<FONT color="green">049</FONT>    <a name="line.49"></a>
+<FONT color="green">050</FONT>        public synchronized IMocksControl getMocksControl()<a name="line.50"></a>
+<FONT color="green">051</FONT>        {<a name="line.51"></a>
+<FONT color="green">052</FONT>            return localControl.get();<a name="line.52"></a>
+<FONT color="green">053</FONT>        }<a name="line.53"></a>
+<FONT color="green">054</FONT>    <a name="line.54"></a>
+<FONT color="green">055</FONT>        /**<a name="line.55"></a>
+<FONT color="green">056</FONT>         * Creates a new mock object of the indicated type. The shared mock control does &lt;strong&gt;not&lt;/strong&gt; check order,<a name="line.56"></a>
+<FONT color="green">057</FONT>         * but does fail on any unexpected method invocations.<a name="line.57"></a>
+<FONT color="green">058</FONT>         * <a name="line.58"></a>
+<FONT color="green">059</FONT>         * @param &lt;T&gt;<a name="line.59"></a>
+<FONT color="green">060</FONT>         *            the type of the mock object<a name="line.60"></a>
+<FONT color="green">061</FONT>         * @param mockClass<a name="line.61"></a>
+<FONT color="green">062</FONT>         *            the class to mock<a name="line.62"></a>
+<FONT color="green">063</FONT>         * @return the mock object, ready for training<a name="line.63"></a>
+<FONT color="green">064</FONT>         */<a name="line.64"></a>
+<FONT color="green">065</FONT>        public &lt;T&gt; T newMock(Class&lt;T&gt; mockClass)<a name="line.65"></a>
+<FONT color="green">066</FONT>        {<a name="line.66"></a>
+<FONT color="green">067</FONT>            return getMocksControl().createMock(mockClass.getSimpleName(), mockClass);<a name="line.67"></a>
+<FONT color="green">068</FONT>        }<a name="line.68"></a>
+<FONT color="green">069</FONT>    <a name="line.69"></a>
+<FONT color="green">070</FONT>        /**<a name="line.70"></a>
+<FONT color="green">071</FONT>         * Switches each mock object created by {@link #newMock(Class)} into replay mode (out of the initial training<a name="line.71"></a>
+<FONT color="green">072</FONT>         * mode).<a name="line.72"></a>
+<FONT color="green">073</FONT>         */<a name="line.73"></a>
+<FONT color="green">074</FONT>        public void replay()<a name="line.74"></a>
+<FONT color="green">075</FONT>        {<a name="line.75"></a>
+<FONT color="green">076</FONT>            getMocksControl().replay();<a name="line.76"></a>
+<FONT color="green">077</FONT>        }<a name="line.77"></a>
+<FONT color="green">078</FONT>    <a name="line.78"></a>
+<FONT color="green">079</FONT>        /**<a name="line.79"></a>
+<FONT color="green">080</FONT>         * Verifies that all trained methods have been invoked on all mock objects (created by {@link #newMock(Class)}, then<a name="line.80"></a>
+<FONT color="green">081</FONT>         * switches each mock object back to training mode.<a name="line.81"></a>
+<FONT color="green">082</FONT>         */<a name="line.82"></a>
+<FONT color="green">083</FONT>        public void verify()<a name="line.83"></a>
+<FONT color="green">084</FONT>        {<a name="line.84"></a>
+<FONT color="green">085</FONT>            IMocksControl control = getMocksControl();<a name="line.85"></a>
+<FONT color="green">086</FONT>    <a name="line.86"></a>
+<FONT color="green">087</FONT>            control.verify();<a name="line.87"></a>
+<FONT color="green">088</FONT>            control.reset();<a name="line.88"></a>
+<FONT color="green">089</FONT>        }<a name="line.89"></a>
+<FONT color="green">090</FONT>    }<a name="line.90"></a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</PRE>
+</BODY>
+</HTML>

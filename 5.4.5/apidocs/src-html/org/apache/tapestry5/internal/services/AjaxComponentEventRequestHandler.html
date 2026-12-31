@@ -1,0 +1,214 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html lang="en">
+<head>
+<title>Source code</title>
+<link rel="stylesheet" type="text/css" href="../../../../../../stylesheet7.css" title="Style">
+</head>
+<body>
+<div class="sourceContainer">
+<pre><span class="sourceLineNo">001</span>// Copyright 2007-2013 The Apache Software Foundation<a name="line.1"></a>
+<span class="sourceLineNo">002</span>//<a name="line.2"></a>
+<span class="sourceLineNo">003</span>// Licensed under the Apache License, Version 2.0 (the "License");<a name="line.3"></a>
+<span class="sourceLineNo">004</span>// you may not use this file except in compliance with the License.<a name="line.4"></a>
+<span class="sourceLineNo">005</span>// You may obtain a copy of the License at<a name="line.5"></a>
+<span class="sourceLineNo">006</span>//<a name="line.6"></a>
+<span class="sourceLineNo">007</span>// http://www.apache.org/licenses/LICENSE-2.0<a name="line.7"></a>
+<span class="sourceLineNo">008</span>//<a name="line.8"></a>
+<span class="sourceLineNo">009</span>// Unless required by applicable law or agreed to in writing, software<a name="line.9"></a>
+<span class="sourceLineNo">010</span>// distributed under the License is distributed on an "AS IS" BASIS,<a name="line.10"></a>
+<span class="sourceLineNo">011</span>// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.<a name="line.11"></a>
+<span class="sourceLineNo">012</span>// See the License for the specific language governing permissions and<a name="line.12"></a>
+<span class="sourceLineNo">013</span>// limitations under the License.<a name="line.13"></a>
+<span class="sourceLineNo">014</span><a name="line.14"></a>
+<span class="sourceLineNo">015</span>package org.apache.tapestry5.internal.services;<a name="line.15"></a>
+<span class="sourceLineNo">016</span><a name="line.16"></a>
+<span class="sourceLineNo">017</span>import java.io.IOException;<a name="line.17"></a>
+<span class="sourceLineNo">018</span><a name="line.18"></a>
+<span class="sourceLineNo">019</span>import org.apache.tapestry5.TrackableComponentEventCallback;<a name="line.19"></a>
+<span class="sourceLineNo">020</span>import org.apache.tapestry5.internal.InternalConstants;<a name="line.20"></a>
+<span class="sourceLineNo">021</span>import org.apache.tapestry5.internal.structure.ComponentPageElement;<a name="line.21"></a>
+<span class="sourceLineNo">022</span>import org.apache.tapestry5.internal.structure.Page;<a name="line.22"></a>
+<span class="sourceLineNo">023</span>import org.apache.tapestry5.internal.util.Holder;<a name="line.23"></a>
+<span class="sourceLineNo">024</span>import org.apache.tapestry5.ioc.internal.util.TapestryException;<a name="line.24"></a>
+<span class="sourceLineNo">025</span>import org.apache.tapestry5.json.JSONObject;<a name="line.25"></a>
+<span class="sourceLineNo">026</span>import org.apache.tapestry5.services.Ajax;<a name="line.26"></a>
+<span class="sourceLineNo">027</span>import org.apache.tapestry5.services.ComponentEventRequestHandler;<a name="line.27"></a>
+<span class="sourceLineNo">028</span>import org.apache.tapestry5.services.ComponentEventRequestParameters;<a name="line.28"></a>
+<span class="sourceLineNo">029</span>import org.apache.tapestry5.services.ComponentEventResultProcessor;<a name="line.29"></a>
+<span class="sourceLineNo">030</span>import org.apache.tapestry5.services.Environment;<a name="line.30"></a>
+<span class="sourceLineNo">031</span>import org.apache.tapestry5.services.Request;<a name="line.31"></a>
+<span class="sourceLineNo">032</span><a name="line.32"></a>
+<span class="sourceLineNo">033</span>/**<a name="line.33"></a>
+<span class="sourceLineNo">034</span> * Similar to {@link ComponentEventRequestHandlerImpl}, but built around the Ajax request cycle, where the action<a name="line.34"></a>
+<span class="sourceLineNo">035</span> * request sends back an immediate JSON response containing the new content.<a name="line.35"></a>
+<span class="sourceLineNo">036</span> */<a name="line.36"></a>
+<span class="sourceLineNo">037</span>@SuppressWarnings({"unchecked", "rawtypes"})<a name="line.37"></a>
+<span class="sourceLineNo">038</span>public class AjaxComponentEventRequestHandler implements ComponentEventRequestHandler<a name="line.38"></a>
+<span class="sourceLineNo">039</span>{<a name="line.39"></a>
+<span class="sourceLineNo">040</span>    private final RequestPageCache cache;<a name="line.40"></a>
+<span class="sourceLineNo">041</span><a name="line.41"></a>
+<span class="sourceLineNo">042</span>    private final Request request;<a name="line.42"></a>
+<span class="sourceLineNo">043</span><a name="line.43"></a>
+<span class="sourceLineNo">044</span>    private final PageRenderQueue queue;<a name="line.44"></a>
+<span class="sourceLineNo">045</span><a name="line.45"></a>
+<span class="sourceLineNo">046</span>    private final ComponentEventResultProcessor resultProcessor;<a name="line.46"></a>
+<span class="sourceLineNo">047</span><a name="line.47"></a>
+<span class="sourceLineNo">048</span>    private final Environment environment;<a name="line.48"></a>
+<span class="sourceLineNo">049</span><a name="line.49"></a>
+<span class="sourceLineNo">050</span>    private final AjaxPartialResponseRenderer partialRenderer;<a name="line.50"></a>
+<span class="sourceLineNo">051</span><a name="line.51"></a>
+<span class="sourceLineNo">052</span>    private final PageActivator pageActivator;<a name="line.52"></a>
+<span class="sourceLineNo">053</span><a name="line.53"></a>
+<span class="sourceLineNo">054</span>    public AjaxComponentEventRequestHandler(RequestPageCache cache, Request request, PageRenderQueue queue, @Ajax<a name="line.54"></a>
+<span class="sourceLineNo">055</span>    ComponentEventResultProcessor resultProcessor, PageActivator pageActivator,<a name="line.55"></a>
+<span class="sourceLineNo">056</span>                                            Environment environment,<a name="line.56"></a>
+<span class="sourceLineNo">057</span>                                            AjaxPartialResponseRenderer partialRenderer)<a name="line.57"></a>
+<span class="sourceLineNo">058</span>    {<a name="line.58"></a>
+<span class="sourceLineNo">059</span>        this.cache = cache;<a name="line.59"></a>
+<span class="sourceLineNo">060</span>        this.queue = queue;<a name="line.60"></a>
+<span class="sourceLineNo">061</span>        this.resultProcessor = resultProcessor;<a name="line.61"></a>
+<span class="sourceLineNo">062</span>        this.pageActivator = pageActivator;<a name="line.62"></a>
+<span class="sourceLineNo">063</span>        this.request = request;<a name="line.63"></a>
+<span class="sourceLineNo">064</span>        this.environment = environment;<a name="line.64"></a>
+<span class="sourceLineNo">065</span>        this.partialRenderer = partialRenderer;<a name="line.65"></a>
+<span class="sourceLineNo">066</span>    }<a name="line.66"></a>
+<span class="sourceLineNo">067</span><a name="line.67"></a>
+<span class="sourceLineNo">068</span>    public void handle(ComponentEventRequestParameters parameters) throws IOException<a name="line.68"></a>
+<span class="sourceLineNo">069</span>    {<a name="line.69"></a>
+<span class="sourceLineNo">070</span>        Page activePage = cache.get(parameters.getActivePageName());<a name="line.70"></a>
+<span class="sourceLineNo">071</span><a name="line.71"></a>
+<span class="sourceLineNo">072</span>        final Holder&lt;Boolean&gt; resultProcessorInvoked = Holder.create();<a name="line.72"></a>
+<span class="sourceLineNo">073</span>        resultProcessorInvoked.put(false);<a name="line.73"></a>
+<span class="sourceLineNo">074</span><a name="line.74"></a>
+<span class="sourceLineNo">075</span>        ComponentEventResultProcessor interceptor = new ComponentEventResultProcessor()<a name="line.75"></a>
+<span class="sourceLineNo">076</span>        {<a name="line.76"></a>
+<span class="sourceLineNo">077</span>            public void processResultValue(Object value) throws IOException<a name="line.77"></a>
+<span class="sourceLineNo">078</span>            {<a name="line.78"></a>
+<span class="sourceLineNo">079</span>                resultProcessorInvoked.put(true);<a name="line.79"></a>
+<span class="sourceLineNo">080</span><a name="line.80"></a>
+<span class="sourceLineNo">081</span>                resultProcessor.processResultValue(value);<a name="line.81"></a>
+<span class="sourceLineNo">082</span>            }<a name="line.82"></a>
+<span class="sourceLineNo">083</span>        };<a name="line.83"></a>
+<span class="sourceLineNo">084</span><a name="line.84"></a>
+<span class="sourceLineNo">085</span>        // If we end up doing a partial render, the page render queue service needs to know the<a name="line.85"></a>
+<span class="sourceLineNo">086</span>        // page that will be rendered (for logging purposes, if nothing else).<a name="line.86"></a>
+<span class="sourceLineNo">087</span><a name="line.87"></a>
+<span class="sourceLineNo">088</span>        queue.setRenderingPage(activePage);<a name="line.88"></a>
+<span class="sourceLineNo">089</span><a name="line.89"></a>
+<span class="sourceLineNo">090</span>        request.setAttribute(InternalConstants.PAGE_NAME_ATTRIBUTE_NAME, parameters.getActivePageName());<a name="line.90"></a>
+<span class="sourceLineNo">091</span><a name="line.91"></a>
+<span class="sourceLineNo">092</span>        if (pageActivator.activatePage(activePage.getRootElement().getComponentResources(), parameters<a name="line.92"></a>
+<span class="sourceLineNo">093</span>                .getPageActivationContext(), interceptor))<a name="line.93"></a>
+<span class="sourceLineNo">094</span>            return;<a name="line.94"></a>
+<span class="sourceLineNo">095</span><a name="line.95"></a>
+<span class="sourceLineNo">096</span>        Page containerPage = cache.get(parameters.getContainingPageName());<a name="line.96"></a>
+<span class="sourceLineNo">097</span><a name="line.97"></a>
+<span class="sourceLineNo">098</span>        ComponentPageElement element = containerPage.getComponentElementByNestedId(parameters.getNestedComponentId());<a name="line.98"></a>
+<span class="sourceLineNo">099</span><a name="line.99"></a>
+<span class="sourceLineNo">100</span>        // In many cases, the triggered element is a Form that needs to be able to<a name="line.100"></a>
+<span class="sourceLineNo">101</span>        // pass its event handler return values to the correct result processor.<a name="line.101"></a>
+<span class="sourceLineNo">102</span>        // This is certainly the case for forms.<a name="line.102"></a>
+<span class="sourceLineNo">103</span><a name="line.103"></a>
+<span class="sourceLineNo">104</span>        TrackableComponentEventCallback callback = new ComponentResultProcessorWrapper(interceptor);<a name="line.104"></a>
+<span class="sourceLineNo">105</span><a name="line.105"></a>
+<span class="sourceLineNo">106</span>        environment.push(ComponentEventResultProcessor.class, interceptor);<a name="line.106"></a>
+<span class="sourceLineNo">107</span>        environment.push(TrackableComponentEventCallback.class, callback);<a name="line.107"></a>
+<span class="sourceLineNo">108</span><a name="line.108"></a>
+<span class="sourceLineNo">109</span>        boolean handled = element<a name="line.109"></a>
+<span class="sourceLineNo">110</span>                .triggerContextEvent(parameters.getEventType(), parameters.getEventContext(), callback);<a name="line.110"></a>
+<span class="sourceLineNo">111</span><a name="line.111"></a>
+<span class="sourceLineNo">112</span>        if (!handled)<a name="line.112"></a>
+<span class="sourceLineNo">113</span>            throw new TapestryException(String.format("Request event '%s' (on component %s) was not handled; you must provide a matching event handler method in the component or in one of its containers.", parameters.getEventType(), element.getCompleteId()), element,<a name="line.113"></a>
+<span class="sourceLineNo">114</span>                    null);<a name="line.114"></a>
+<span class="sourceLineNo">115</span><a name="line.115"></a>
+<span class="sourceLineNo">116</span>        environment.pop(TrackableComponentEventCallback.class);<a name="line.116"></a>
+<span class="sourceLineNo">117</span>        environment.pop(ComponentEventResultProcessor.class);<a name="line.117"></a>
+<span class="sourceLineNo">118</span><a name="line.118"></a>
+<span class="sourceLineNo">119</span><a name="line.119"></a>
+<span class="sourceLineNo">120</span>        // If the result processor was passed a value, then it will already have rendered. Otherwise it was not passed a value,<a name="line.120"></a>
+<span class="sourceLineNo">121</span>        // but it's still possible that we still want to do a partial page render ... if filters were added to the render queue.<a name="line.121"></a>
+<span class="sourceLineNo">122</span>        // In that event, run the partial page render now and return.<a name="line.122"></a>
+<span class="sourceLineNo">123</span><a name="line.123"></a>
+<span class="sourceLineNo">124</span>        boolean wasInvoked = resultProcessorInvoked.get();<a name="line.124"></a>
+<span class="sourceLineNo">125</span><a name="line.125"></a>
+<span class="sourceLineNo">126</span>        if ((!wasInvoked) &amp;&amp; queue.isPartialRenderInitialized())<a name="line.126"></a>
+<span class="sourceLineNo">127</span>        {<a name="line.127"></a>
+<span class="sourceLineNo">128</span>            partialRenderer.renderPartialPageMarkup();<a name="line.128"></a>
+<span class="sourceLineNo">129</span>            return;<a name="line.129"></a>
+<span class="sourceLineNo">130</span>        }<a name="line.130"></a>
+<span class="sourceLineNo">131</span><a name="line.131"></a>
+<span class="sourceLineNo">132</span>        // If the result processor was passed a value, then it will already have rendered, and there is nothing more to do.<a name="line.132"></a>
+<span class="sourceLineNo">133</span><a name="line.133"></a>
+<span class="sourceLineNo">134</span>        if (wasInvoked) { return; }<a name="line.134"></a>
+<span class="sourceLineNo">135</span><a name="line.135"></a>
+<span class="sourceLineNo">136</span>        // Send an empty JSON reply if no value was returned from the component event handler method.<a name="line.136"></a>
+<span class="sourceLineNo">137</span>        // This is the typical behavior when an Ajax component event handler returns null. It still<a name="line.137"></a>
+<span class="sourceLineNo">138</span>        // will go through a pipeline that will add information related to partial page rendering.<a name="line.138"></a>
+<span class="sourceLineNo">139</span><a name="line.139"></a>
+<span class="sourceLineNo">140</span>        resultProcessor.processResultValue(new JSONObject());<a name="line.140"></a>
+<span class="sourceLineNo">141</span>    }<a name="line.141"></a>
+<span class="sourceLineNo">142</span>}<a name="line.142"></a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</pre>
+</div>
+</body>
+</html>

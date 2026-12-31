@@ -1,0 +1,348 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html lang="en">
+<head>
+<title>Source code</title>
+<link rel="stylesheet" type="text/css" href="../../../../../../stylesheet7.css" title="Style">
+</head>
+<body>
+<div class="sourceContainer">
+<pre><span class="sourceLineNo">001</span>// Licensed under the Apache License, Version 2.0 (the "License");<a name="line.1"></a>
+<span class="sourceLineNo">002</span>// you may not use this file except in compliance with the License.<a name="line.2"></a>
+<span class="sourceLineNo">003</span>// You may obtain a copy of the License at<a name="line.3"></a>
+<span class="sourceLineNo">004</span>//<a name="line.4"></a>
+<span class="sourceLineNo">005</span>// http://www.apache.org/licenses/LICENSE-2.0<a name="line.5"></a>
+<span class="sourceLineNo">006</span>//<a name="line.6"></a>
+<span class="sourceLineNo">007</span>// Unless required by applicable law or agreed to in writing, software<a name="line.7"></a>
+<span class="sourceLineNo">008</span>// distributed under the License is distributed on an "AS IS" BASIS,<a name="line.8"></a>
+<span class="sourceLineNo">009</span>// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.<a name="line.9"></a>
+<span class="sourceLineNo">010</span>// See the License for the specific language governing permissions and<a name="line.10"></a>
+<span class="sourceLineNo">011</span>// limitations under the License.<a name="line.11"></a>
+<span class="sourceLineNo">012</span><a name="line.12"></a>
+<span class="sourceLineNo">013</span>package org.apache.tapestry5.services.javascript;<a name="line.13"></a>
+<span class="sourceLineNo">014</span><a name="line.14"></a>
+<span class="sourceLineNo">015</span>import org.apache.tapestry5.Asset;<a name="line.15"></a>
+<span class="sourceLineNo">016</span>import org.apache.tapestry5.ComponentResources;<a name="line.16"></a>
+<span class="sourceLineNo">017</span>import org.apache.tapestry5.FieldFocusPriority;<a name="line.17"></a>
+<span class="sourceLineNo">018</span>import org.apache.tapestry5.SymbolConstants;<a name="line.18"></a>
+<span class="sourceLineNo">019</span>import org.apache.tapestry5.annotations.Environmental;<a name="line.19"></a>
+<span class="sourceLineNo">020</span>import org.apache.tapestry5.internal.services.DocumentLinker;<a name="line.20"></a>
+<span class="sourceLineNo">021</span>import org.apache.tapestry5.json.JSONArray;<a name="line.21"></a>
+<span class="sourceLineNo">022</span>import org.apache.tapestry5.json.JSONObject;<a name="line.22"></a>
+<span class="sourceLineNo">023</span>import org.apache.tapestry5.services.EnvironmentalShadowBuilder;<a name="line.23"></a>
+<span class="sourceLineNo">024</span><a name="line.24"></a>
+<span class="sourceLineNo">025</span>/**<a name="line.25"></a>
+<span class="sourceLineNo">026</span> * The JavaScriptSupport environmental is very stateful, accumulating JavaScript stacks, libraries and initialization<a name="line.26"></a>
+<span class="sourceLineNo">027</span> * code until the end of the main page render; it then updates the rendered DOM (adding &amp;lt;script&amp;gt; tags to the<a name="line.27"></a>
+<span class="sourceLineNo">028</span> * &amp;lt;head&amp;gt; and &amp;lt;body&amp;gt;) before the document is streamed to the client.<a name="line.28"></a>
+<span class="sourceLineNo">029</span> *<a name="line.29"></a>
+<span class="sourceLineNo">030</span> * JavaScriptSupport is normally accessed within a component by using the {@link Environmental} annotation on a<a name="line.30"></a>
+<span class="sourceLineNo">031</span> * component field. In addition, JavaScriptSupport may also be accessed as a service (the service<a name="line.31"></a>
+<span class="sourceLineNo">032</span> * {@linkplain EnvironmentalShadowBuilder internally delegates to the current environmental instance}), which is useful<a name="line.32"></a>
+<span class="sourceLineNo">033</span> * for service-layer objects.<a name="line.33"></a>
+<span class="sourceLineNo">034</span> *<a name="line.34"></a>
+<span class="sourceLineNo">035</span> * The term "import" is used on many methods to indicate that the indicated resource (stack, library or stylesheet) will<a name="line.35"></a>
+<span class="sourceLineNo">036</span> * only be added to the final cocument once, even when there are repeated calls.<a name="line.36"></a>
+<span class="sourceLineNo">037</span> *<a name="line.37"></a>
+<span class="sourceLineNo">038</span> * The name is slightly a misnomer, since there's a side-line of {@linkplain #importStylesheet(StylesheetLink)} as well.<a name="line.38"></a>
+<span class="sourceLineNo">039</span> *<a name="line.39"></a>
+<span class="sourceLineNo">040</span> * JavaScriptSupport works equally well inside an Ajax request that produces a JSON-formatted partial page update response.<a name="line.40"></a>
+<span class="sourceLineNo">041</span> *<a name="line.41"></a>
+<span class="sourceLineNo">042</span> * @see org.apache.tapestry5.internal.services.DocumentLinker<a name="line.42"></a>
+<span class="sourceLineNo">043</span> * @since 5.2.0<a name="line.43"></a>
+<span class="sourceLineNo">044</span> */<a name="line.44"></a>
+<span class="sourceLineNo">045</span>public interface JavaScriptSupport<a name="line.45"></a>
+<span class="sourceLineNo">046</span>{<a name="line.46"></a>
+<span class="sourceLineNo">047</span>    /**<a name="line.47"></a>
+<span class="sourceLineNo">048</span>     * Allocates a unique id based on the component's id. In some cases, the return value will not precisely match the<a name="line.48"></a>
+<span class="sourceLineNo">049</span>     * input value (an underscore and a unique index value may be appended).<a name="line.49"></a>
+<span class="sourceLineNo">050</span>     *<a name="line.50"></a>
+<span class="sourceLineNo">051</span>     * @param id<a name="line.51"></a>
+<span class="sourceLineNo">052</span>     *         the component id from which a unique id will be generated<a name="line.52"></a>
+<span class="sourceLineNo">053</span>     * @return a unique id for this rendering of the page<a name="line.53"></a>
+<span class="sourceLineNo">054</span>     * @see org.apache.tapestry5.ioc.util.IdAllocator<a name="line.54"></a>
+<span class="sourceLineNo">055</span>     */<a name="line.55"></a>
+<span class="sourceLineNo">056</span>    String allocateClientId(String id);<a name="line.56"></a>
+<span class="sourceLineNo">057</span><a name="line.57"></a>
+<span class="sourceLineNo">058</span>    /**<a name="line.58"></a>
+<span class="sourceLineNo">059</span>     * As with {@link #allocateClientId(String)} but uses the id of the component extracted from the resources.<a name="line.59"></a>
+<span class="sourceLineNo">060</span>     *<a name="line.60"></a>
+<span class="sourceLineNo">061</span>     * @param resources<a name="line.61"></a>
+<span class="sourceLineNo">062</span>     *         of the component which requires an id<a name="line.62"></a>
+<span class="sourceLineNo">063</span>     * @return a unique id for this rendering of the page<a name="line.63"></a>
+<span class="sourceLineNo">064</span>     */<a name="line.64"></a>
+<span class="sourceLineNo">065</span>    String allocateClientId(ComponentResources resources);<a name="line.65"></a>
+<span class="sourceLineNo">066</span><a name="line.66"></a>
+<span class="sourceLineNo">067</span>    /**<a name="line.67"></a>
+<span class="sourceLineNo">068</span>     * Adds initialization script at {@link InitializationPriority#NORMAL} priority.<a name="line.68"></a>
+<span class="sourceLineNo">069</span>     *<a name="line.69"></a>
+<span class="sourceLineNo">070</span>     * @param format<a name="line.70"></a>
+<span class="sourceLineNo">071</span>     *         format string (as per {@link String#format(String, Object...)}<a name="line.71"></a>
+<span class="sourceLineNo">072</span>     * @param arguments<a name="line.72"></a>
+<span class="sourceLineNo">073</span>     *         arguments referenced by format specifiers<a name="line.73"></a>
+<span class="sourceLineNo">074</span>     * @deprecated Deprecated in 5.4; refactor to use {@linkplain #require(String) JavaScript modules} instead<a name="line.74"></a>
+<span class="sourceLineNo">075</span>     */<a name="line.75"></a>
+<span class="sourceLineNo">076</span>    void addScript(String format, Object... arguments);<a name="line.76"></a>
+<span class="sourceLineNo">077</span><a name="line.77"></a>
+<span class="sourceLineNo">078</span>    /**<a name="line.78"></a>
+<span class="sourceLineNo">079</span>     * Adds initialization script at the specified priority.<a name="line.79"></a>
+<span class="sourceLineNo">080</span>     *<a name="line.80"></a>
+<span class="sourceLineNo">081</span>     * @param priority<a name="line.81"></a>
+<span class="sourceLineNo">082</span>     *         priority to use when adding the script<a name="line.82"></a>
+<span class="sourceLineNo">083</span>     * @param format<a name="line.83"></a>
+<span class="sourceLineNo">084</span>     *         format string (as per {@link String#format(String, Object...)}<a name="line.84"></a>
+<span class="sourceLineNo">085</span>     * @param arguments<a name="line.85"></a>
+<span class="sourceLineNo">086</span>     *         arguments referenced by format specifiers<a name="line.86"></a>
+<span class="sourceLineNo">087</span>     * @deprecated Deprecated in 5.4; refactor to use {@linkplain #require(String) JavaScript modules} instead<a name="line.87"></a>
+<span class="sourceLineNo">088</span>     */<a name="line.88"></a>
+<span class="sourceLineNo">089</span>    void addScript(InitializationPriority priority, String format, Object... arguments);<a name="line.89"></a>
+<span class="sourceLineNo">090</span><a name="line.90"></a>
+<span class="sourceLineNo">091</span>    /**<a name="line.91"></a>
+<span class="sourceLineNo">092</span>     * Adds a call to a client-side function inside the Tapestry.Initializer namespace. Calls to this<a name="line.92"></a>
+<span class="sourceLineNo">093</span>     * method are aggregated into a call to the Tapestry.init() function. Initialization occurs at<a name="line.93"></a>
+<span class="sourceLineNo">094</span>     * {@link InitializationPriority#NORMAL} priority.<a name="line.94"></a>
+<span class="sourceLineNo">095</span>     *<a name="line.95"></a>
+<span class="sourceLineNo">096</span>     * @param functionName<a name="line.96"></a>
+<span class="sourceLineNo">097</span>     *         name of client-side function (within Tapestry.Initializer namespace) to execute<a name="line.97"></a>
+<span class="sourceLineNo">098</span>     * @param parameter<a name="line.98"></a>
+<span class="sourceLineNo">099</span>     *         object to pass to the client-side function<a name="line.99"></a>
+<span class="sourceLineNo">100</span>     * @deprecated Deprecated in 5.4; refactor to use {@linkplain #require(String) JavaScript modules} instead<a name="line.100"></a>
+<span class="sourceLineNo">101</span>     */<a name="line.101"></a>
+<span class="sourceLineNo">102</span>    void addInitializerCall(String functionName, JSONObject parameter);<a name="line.102"></a>
+<span class="sourceLineNo">103</span><a name="line.103"></a>
+<span class="sourceLineNo">104</span>    /**<a name="line.104"></a>
+<span class="sourceLineNo">105</span>     * Adds a call to a client-side function inside the Tapestry.Initializer namespace. Calls to this<a name="line.105"></a>
+<span class="sourceLineNo">106</span>     * method are aggregated into a call to the Tapestry.init() function. Initialization occurs at<a name="line.106"></a>
+<span class="sourceLineNo">107</span>     * {@link InitializationPriority#NORMAL} priority.<a name="line.107"></a>
+<span class="sourceLineNo">108</span>     *<a name="line.108"></a>
+<span class="sourceLineNo">109</span>     * @param functionName<a name="line.109"></a>
+<span class="sourceLineNo">110</span>     *         name of client-side function (within Tapestry.Initializer namespace) to execute<a name="line.110"></a>
+<span class="sourceLineNo">111</span>     * @param parameter<a name="line.111"></a>
+<span class="sourceLineNo">112</span>     *         array of parameters to pass to the client-side function<a name="line.112"></a>
+<span class="sourceLineNo">113</span>     * @since 5.3<a name="line.113"></a>
+<span class="sourceLineNo">114</span>     * @deprecated Deprecated in 5.4; refactor to use {@linkplain #require(String) JavaScript modules} instead<a name="line.114"></a>
+<span class="sourceLineNo">115</span>     */<a name="line.115"></a>
+<span class="sourceLineNo">116</span>    void addInitializerCall(String functionName, JSONArray parameter);<a name="line.116"></a>
+<span class="sourceLineNo">117</span><a name="line.117"></a>
+<span class="sourceLineNo">118</span>    /**<a name="line.118"></a>
+<span class="sourceLineNo">119</span>     * Adds a call to a client-side function inside the Tapestry.Initializer namespace. Calls to this<a name="line.119"></a>
+<span class="sourceLineNo">120</span>     * method are aggregated into a call to the Tapestry.init() function. Initialization occurs at<a name="line.120"></a>
+<span class="sourceLineNo">121</span>     * {@link InitializationPriority#NORMAL} priority.<a name="line.121"></a>
+<span class="sourceLineNo">122</span>     *<a name="line.122"></a>
+<span class="sourceLineNo">123</span>     * @param functionName<a name="line.123"></a>
+<span class="sourceLineNo">124</span>     *         name of client-side function (within Tapestry.Initializer namespace) to execute<a name="line.124"></a>
+<span class="sourceLineNo">125</span>     * @param parameter<a name="line.125"></a>
+<span class="sourceLineNo">126</span>     *         array of parameters to pass to the client-side function<a name="line.126"></a>
+<span class="sourceLineNo">127</span>     * @since 5.3<a name="line.127"></a>
+<span class="sourceLineNo">128</span>     * @deprecated Deprecated in 5.4; refactor to use {@linkplain #require(String) JavaScript modules} instead<a name="line.128"></a>
+<span class="sourceLineNo">129</span>     */<a name="line.129"></a>
+<span class="sourceLineNo">130</span>    void addInitializerCall(InitializationPriority priority, String functionName, JSONArray parameter);<a name="line.130"></a>
+<span class="sourceLineNo">131</span><a name="line.131"></a>
+<span class="sourceLineNo">132</span>    /**<a name="line.132"></a>
+<span class="sourceLineNo">133</span>     * Adds a call to a client-side function inside the Tapestry.Initializer namespace. Calls to this<a name="line.133"></a>
+<span class="sourceLineNo">134</span>     * method are aggregated into a call to the Tapestry.init() function. Initialization occurs at<a name="line.134"></a>
+<span class="sourceLineNo">135</span>     * the specified priority.<a name="line.135"></a>
+<span class="sourceLineNo">136</span>     *<a name="line.136"></a>
+<span class="sourceLineNo">137</span>     * @param priority<a name="line.137"></a>
+<span class="sourceLineNo">138</span>     *         priority to use when adding the script<a name="line.138"></a>
+<span class="sourceLineNo">139</span>     * @param functionName<a name="line.139"></a>
+<span class="sourceLineNo">140</span>     *         name of client-side function (within Tapestry.Initializer namespace) to execute<a name="line.140"></a>
+<span class="sourceLineNo">141</span>     * @param parameter<a name="line.141"></a>
+<span class="sourceLineNo">142</span>     *         object to pass to the client-side function<a name="line.142"></a>
+<span class="sourceLineNo">143</span>     * @deprecated Deprecated in 5.4; refactor to use {@linkplain #require(String) JavaScript modules} instead<a name="line.143"></a>
+<span class="sourceLineNo">144</span>     */<a name="line.144"></a>
+<span class="sourceLineNo">145</span>    void addInitializerCall(InitializationPriority priority, String functionName, JSONObject parameter);<a name="line.145"></a>
+<span class="sourceLineNo">146</span><a name="line.146"></a>
+<span class="sourceLineNo">147</span>    /**<a name="line.147"></a>
+<span class="sourceLineNo">148</span>     * Adds a call to a client-side function inside the Tapestry.Initializer namespace. Calls to this<a name="line.148"></a>
+<span class="sourceLineNo">149</span>     * method are aggregated into a call to the Tapestry.init() function. Initialization occurs at<a name="line.149"></a>
+<span class="sourceLineNo">150</span>     * {@link InitializationPriority#NORMAL} priority.<a name="line.150"></a>
+<span class="sourceLineNo">151</span>     *<a name="line.151"></a>
+<span class="sourceLineNo">152</span>     * @param functionName<a name="line.152"></a>
+<span class="sourceLineNo">153</span>     *         name of client-side function (within Tapestry.Initializer namespace) to execute<a name="line.153"></a>
+<span class="sourceLineNo">154</span>     * @param parameter<a name="line.154"></a>
+<span class="sourceLineNo">155</span>     *         string to pass to function (typically, a client id)<a name="line.155"></a>
+<span class="sourceLineNo">156</span>     * @deprecated Deprecated in 5.4; refactor to use {@linkplain #require(String) JavaScript modules} instead<a name="line.156"></a>
+<span class="sourceLineNo">157</span>     */<a name="line.157"></a>
+<span class="sourceLineNo">158</span>    void addInitializerCall(String functionName, String parameter);<a name="line.158"></a>
+<span class="sourceLineNo">159</span><a name="line.159"></a>
+<span class="sourceLineNo">160</span>    /**<a name="line.160"></a>
+<span class="sourceLineNo">161</span>     * Adds a call to a client-side function inside the Tapestry.Initializer namespace. Calls to this<a name="line.161"></a>
+<span class="sourceLineNo">162</span>     * method are aggregated into a call to the Tapestry.init() function. Initialization occurs at<a name="line.162"></a>
+<span class="sourceLineNo">163</span>     * the specified priority.<a name="line.163"></a>
+<span class="sourceLineNo">164</span>     *<a name="line.164"></a>
+<span class="sourceLineNo">165</span>     * @param priority<a name="line.165"></a>
+<span class="sourceLineNo">166</span>     *         priority to use when adding the script<a name="line.166"></a>
+<span class="sourceLineNo">167</span>     * @param functionName<a name="line.167"></a>
+<span class="sourceLineNo">168</span>     *         name of client-side function (within Tapestry.Initializer namespace) to execute<a name="line.168"></a>
+<span class="sourceLineNo">169</span>     * @param parameter<a name="line.169"></a>
+<span class="sourceLineNo">170</span>     *         string to pass to function (typically, a client id)<a name="line.170"></a>
+<span class="sourceLineNo">171</span>     * @deprecated Deprecated in 5.4; refactor to use {@linkplain #require(String) JavaScript modules} instead<a name="line.171"></a>
+<span class="sourceLineNo">172</span>     */<a name="line.172"></a>
+<span class="sourceLineNo">173</span>    void addInitializerCall(InitializationPriority priority, String functionName, String parameter);<a name="line.173"></a>
+<span class="sourceLineNo">174</span><a name="line.174"></a>
+<span class="sourceLineNo">175</span>    /**<a name="line.175"></a>
+<span class="sourceLineNo">176</span>     * Imports a JavaScript library as part of the rendered page. Libraries are added in the order<a name="line.176"></a>
+<span class="sourceLineNo">177</span>     * they are first imported; duplicate imports are ignored. Libraries are added to the page serially<a name="line.177"></a>
+<span class="sourceLineNo">178</span>     * (whereas modules may be loaded in parallel), and all libraries are added before any modules are loaded.<a name="line.178"></a>
+<span class="sourceLineNo">179</span>     * Because of this, it is preferrable to organize your JavaScript into modules, rather than libraries.<a name="line.179"></a>
+<span class="sourceLineNo">180</span>     *<a name="line.180"></a>
+<span class="sourceLineNo">181</span>     * @return this JavaScriptSupport, for further configuration<a name="line.181"></a>
+<span class="sourceLineNo">182</span>     * @see org.apache.tapestry5.annotations.Import<a name="line.182"></a>
+<span class="sourceLineNo">183</span>     */<a name="line.183"></a>
+<span class="sourceLineNo">184</span>    JavaScriptSupport importJavaScriptLibrary(Asset asset);<a name="line.184"></a>
+<span class="sourceLineNo">185</span><a name="line.185"></a>
+<span class="sourceLineNo">186</span>    /**<a name="line.186"></a>
+<span class="sourceLineNo">187</span>     * A convenience method that wraps the Asset as a {@link StylesheetLink}.<a name="line.187"></a>
+<span class="sourceLineNo">188</span>     *<a name="line.188"></a>
+<span class="sourceLineNo">189</span>     * @param stylesheet<a name="line.189"></a>
+<span class="sourceLineNo">190</span>     *         asset for the stylesheet<a name="line.190"></a>
+<span class="sourceLineNo">191</span>     * @return this JavaScriptSupport, for further configuration<a name="line.191"></a>
+<span class="sourceLineNo">192</span>     * @see #importStylesheet(StylesheetLink)<a name="line.192"></a>
+<span class="sourceLineNo">193</span>     */<a name="line.193"></a>
+<span class="sourceLineNo">194</span>    JavaScriptSupport importStylesheet(Asset stylesheet);<a name="line.194"></a>
+<span class="sourceLineNo">195</span><a name="line.195"></a>
+<span class="sourceLineNo">196</span>    /**<a name="line.196"></a>
+<span class="sourceLineNo">197</span>     * Imports a Cascading Style Sheet file as part of the rendered page. Stylesheets are added in the<a name="line.197"></a>
+<span class="sourceLineNo">198</span>     * order they are first imported; duplicate imports are ignored. Starting in 5.4, importing a stylesheet<a name="line.198"></a>
+<span class="sourceLineNo">199</span>     * imports the core stack as well (with its stylesheets); this ensures that the imported stylesheet(s) can<a name="line.199"></a>
+<span class="sourceLineNo">200</span>     * override rules from Tapestry's default stylesheets.<a name="line.200"></a>
+<span class="sourceLineNo">201</span>     *<a name="line.201"></a>
+<span class="sourceLineNo">202</span>     * @param stylesheetLink<a name="line.202"></a>
+<span class="sourceLineNo">203</span>     *         encapsulates the link URL plus any additional options<a name="line.203"></a>
+<span class="sourceLineNo">204</span>     * @return this JavaScriptSupport, for further configuration<a name="line.204"></a>
+<span class="sourceLineNo">205</span>     */<a name="line.205"></a>
+<span class="sourceLineNo">206</span>    JavaScriptSupport importStylesheet(StylesheetLink stylesheetLink);<a name="line.206"></a>
+<span class="sourceLineNo">207</span><a name="line.207"></a>
+<span class="sourceLineNo">208</span>    /**<a name="line.208"></a>
+<span class="sourceLineNo">209</span>     * Imports a {@link JavaScriptStack} by name, a related set of JavaScript libraries and stylesheets.<a name="line.209"></a>
+<span class="sourceLineNo">210</span>     * Stacks are contributions to the {@link JavaScriptStackSource} service. When<a name="line.210"></a>
+<span class="sourceLineNo">211</span>     * {@linkplain SymbolConstants#COMBINE_SCRIPTS JavaScript aggregation} in enabled, the stack will be represented by<a name="line.211"></a>
+<span class="sourceLineNo">212</span>     * a single virtual URL; otherwise the individual asset URLs of the stack<a name="line.212"></a>
+<span class="sourceLineNo">213</span>     * will be added to the document.<a name="line.213"></a>
+<span class="sourceLineNo">214</span>     *<a name="line.214"></a>
+<span class="sourceLineNo">215</span>     * Please refer to the {@linkplain #importJavaScriptLibrary(Asset) notes about libraries vs. modules}.<a name="line.215"></a>
+<span class="sourceLineNo">216</span>     *<a name="line.216"></a>
+<span class="sourceLineNo">217</span>     * @param stackName<a name="line.217"></a>
+<span class="sourceLineNo">218</span>     *         the name of the stack (case is ignored); the stack must exist<a name="line.218"></a>
+<span class="sourceLineNo">219</span>     * @return this JavaScriptSupport, for further configuration<a name="line.219"></a>
+<span class="sourceLineNo">220</span>     */<a name="line.220"></a>
+<span class="sourceLineNo">221</span>    JavaScriptSupport importStack(String stackName);<a name="line.221"></a>
+<span class="sourceLineNo">222</span><a name="line.222"></a>
+<span class="sourceLineNo">223</span>    /**<a name="line.223"></a>
+<span class="sourceLineNo">224</span>     * Import a Javascript library with an arbitrary URL.<a name="line.224"></a>
+<span class="sourceLineNo">225</span>     *<a name="line.225"></a>
+<span class="sourceLineNo">226</span>     * Please refer to the {@linkplain #importJavaScriptLibrary(Asset) notes about libraries vs. modules}.<a name="line.226"></a>
+<span class="sourceLineNo">227</span>     */<a name="line.227"></a>
+<span class="sourceLineNo">228</span>    JavaScriptSupport importJavaScriptLibrary(String libraryURL);<a name="line.228"></a>
+<span class="sourceLineNo">229</span><a name="line.229"></a>
+<span class="sourceLineNo">230</span>    /**<a name="line.230"></a>
+<span class="sourceLineNo">231</span>     * Invoked to set focus on a rendered field. Takes into account priority, meaning that a field with errors will take<a name="line.231"></a>
+<span class="sourceLineNo">232</span>     * precedence over a merely required field, and over a field that is optional. The value<a name="line.232"></a>
+<span class="sourceLineNo">233</span>     * {@link org.apache.tapestry5.FieldFocusPriority#OVERRIDE} can be used to force a particular field to receive<a name="line.233"></a>
+<span class="sourceLineNo">234</span>     * focus.<a name="line.234"></a>
+<span class="sourceLineNo">235</span>     *<a name="line.235"></a>
+<span class="sourceLineNo">236</span>     * @param priority<a name="line.236"></a>
+<span class="sourceLineNo">237</span>     *         focus is set only if the provided priority is greater than the current priority<a name="line.237"></a>
+<span class="sourceLineNo">238</span>     * @param fieldId<a name="line.238"></a>
+<span class="sourceLineNo">239</span>     *         id of client-side element to take focus<a name="line.239"></a>
+<span class="sourceLineNo">240</span>     */<a name="line.240"></a>
+<span class="sourceLineNo">241</span>    JavaScriptSupport autofocus(FieldFocusPriority priority, String fieldId);<a name="line.241"></a>
+<span class="sourceLineNo">242</span><a name="line.242"></a>
+<span class="sourceLineNo">243</span><a name="line.243"></a>
+<span class="sourceLineNo">244</span>    /**<a name="line.244"></a>
+<span class="sourceLineNo">245</span>     * Requires a JavaScript module by name. On the client, this will &lt;code&gt;require()&lt;/code&gt; the module and<a name="line.245"></a>
+<span class="sourceLineNo">246</span>     * (optionally) de-reference a function exported by the module (or, treat the module as exporting a single<a name="line.246"></a>
+<span class="sourceLineNo">247</span>     * implicit function). The function will be invoked. Use the returned {@link Initialization} to specify the function name<a name="line.247"></a>
+<span class="sourceLineNo">248</span>     * to invoke, and the parameters to pass to the function.<a name="line.248"></a>
+<span class="sourceLineNo">249</span>     *<a name="line.249"></a>
+<span class="sourceLineNo">250</span>     * In some cases, a module exports no functions, but performs some initialization (typically, adding document-level<a name="line.250"></a>
+<span class="sourceLineNo">251</span>     * event handlers), in which case a call to require() is sufficient. In cases where the module, or a function<a name="line.251"></a>
+<span class="sourceLineNo">252</span>     * within the module, are invoked with no parameters, the calls will be collapsed into a single invocation.<a name="line.252"></a>
+<span class="sourceLineNo">253</span>     *<a name="line.253"></a>
+<span class="sourceLineNo">254</span>     * If the module is part of a {@linkplain org.apache.tapestry5.services.javascript.JavaScriptStack#getModules() JavaScript stack},<a name="line.254"></a>
+<span class="sourceLineNo">255</span>     * then the stack will be imported; this is important when {@linkplain SymbolConstants#COMBINE_SCRIPTS JavaScript aggregation is enabled},<a name="line.255"></a>
+<span class="sourceLineNo">256</span>     * but also ensures that libraries in the stack are loaded before the module (for cases where the<a name="line.256"></a>
+<span class="sourceLineNo">257</span>     * module has dependencies on libraries not wrapped as AMD modules).<a name="line.257"></a>
+<span class="sourceLineNo">258</span>     *<a name="line.258"></a>
+<span class="sourceLineNo">259</span>     * @param moduleName<a name="line.259"></a>
+<span class="sourceLineNo">260</span>     *         the name of the module to require<a name="line.260"></a>
+<span class="sourceLineNo">261</span>     * @return Initialization instance, used to configure function name, arguments, etc.<a name="line.261"></a>
+<span class="sourceLineNo">262</span>     * @since 5.4<a name="line.262"></a>
+<span class="sourceLineNo">263</span>     */<a name="line.263"></a>
+<span class="sourceLineNo">264</span>    Initialization require(String moduleName);<a name="line.264"></a>
+<span class="sourceLineNo">265</span><a name="line.265"></a>
+<span class="sourceLineNo">266</span>    /**<a name="line.266"></a>
+<span class="sourceLineNo">267</span>     * Adds a module configuration callback for this request.<a name="line.267"></a>
+<span class="sourceLineNo">268</span>     *<a name="line.268"></a>
+<span class="sourceLineNo">269</span>     * @param callback<a name="line.269"></a>
+<span class="sourceLineNo">270</span>     *         a {@link ModuleConfigurationCallback}. It cannot be null.<a name="line.270"></a>
+<span class="sourceLineNo">271</span>     * @see DocumentLinker#addModuleConfigurationCallback(ModuleConfigurationCallback)<a name="line.271"></a>
+<span class="sourceLineNo">272</span>     * @since 5.4<a name="line.272"></a>
+<span class="sourceLineNo">273</span>     */<a name="line.273"></a>
+<span class="sourceLineNo">274</span>    void addModuleConfigurationCallback(ModuleConfigurationCallback callback);<a name="line.274"></a>
+<span class="sourceLineNo">275</span><a name="line.275"></a>
+<span class="sourceLineNo">276</span>}<a name="line.276"></a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</pre>
+</div>
+</body>
+</html>

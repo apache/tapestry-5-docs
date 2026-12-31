@@ -1,0 +1,211 @@
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+<title>Source code</title>
+<link rel="stylesheet" type="text/css" href="../../../../../stylesheet7.css" title="Style">
+</head>
+<body>
+<main role="main">
+<div class="sourceContainer">
+<pre><span class="sourceLineNo">001</span><a id="line.1">// Licensed under the Apache License, Version 2.0 (the "License");</a>
+<span class="sourceLineNo">002</span><a id="line.2">// you may not use this file except in compliance with the License.</a>
+<span class="sourceLineNo">003</span><a id="line.3">// You may obtain a copy of the License at</a>
+<span class="sourceLineNo">004</span><a id="line.4">//</a>
+<span class="sourceLineNo">005</span><a id="line.5">// http://www.apache.org/licenses/LICENSE-2.0</a>
+<span class="sourceLineNo">006</span><a id="line.6">//</a>
+<span class="sourceLineNo">007</span><a id="line.7">// Unless required by applicable law or agreed to in writing, software</a>
+<span class="sourceLineNo">008</span><a id="line.8">// distributed under the License is distributed on an "AS IS" BASIS,</a>
+<span class="sourceLineNo">009</span><a id="line.9">// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</a>
+<span class="sourceLineNo">010</span><a id="line.10">// See the License for the specific language governing permissions and</a>
+<span class="sourceLineNo">011</span><a id="line.11">// limitations under the License.</a>
+<span class="sourceLineNo">012</span><a id="line.12"></a>
+<span class="sourceLineNo">013</span><a id="line.13">package org.apache.tapestry5.commons;</a>
+<span class="sourceLineNo">014</span><a id="line.14"></a>
+<span class="sourceLineNo">015</span><a id="line.15">import org.apache.tapestry5.ioc.annotations.Inject;</a>
+<span class="sourceLineNo">016</span><a id="line.16"></a>
+<span class="sourceLineNo">017</span><a id="line.17">import java.lang.annotation.Annotation;</a>
+<span class="sourceLineNo">018</span><a id="line.18"></a>
+<span class="sourceLineNo">019</span><a id="line.19">/**</a>
+<span class="sourceLineNo">020</span><a id="line.20"> * Defines an object which can provide access to services defined within a {@link org.apache.tapestry5.ioc.Registry}, or</a>
+<span class="sourceLineNo">021</span><a id="line.21"> * to objects or object instances available by other means. Services are accessed via service id, or</a>
+<span class="sourceLineNo">022</span><a id="line.22"> * (when appropriate)</a>
+<span class="sourceLineNo">023</span><a id="line.23"> * by just service interface. The Registry itself implements this interface, as does</a>
+<span class="sourceLineNo">024</span><a id="line.24"> * {@link org.apache.tapestry5.ioc.ServiceResources}.</a>
+<span class="sourceLineNo">025</span><a id="line.25"> */</a>
+<span class="sourceLineNo">026</span><a id="line.26">public interface ObjectLocator</a>
+<span class="sourceLineNo">027</span><a id="line.27">{</a>
+<span class="sourceLineNo">028</span><a id="line.28">    /**</a>
+<span class="sourceLineNo">029</span><a id="line.29">     * Obtains a service via its unique service id. Returns the service's proxy. The service proxy</a>
+<span class="sourceLineNo">030</span><a id="line.30">     * implements the same</a>
+<span class="sourceLineNo">031</span><a id="line.31">     * interface as the actual service, and is used to instantiate the actual service only as needed</a>
+<span class="sourceLineNo">032</span><a id="line.32">     * (this is</a>
+<span class="sourceLineNo">033</span><a id="line.33">     * transparent to the application).</a>
+<span class="sourceLineNo">034</span><a id="line.34">     *</a>
+<span class="sourceLineNo">035</span><a id="line.35">     * @param &lt;T&gt;</a>
+<span class="sourceLineNo">036</span><a id="line.36">     * @param serviceId        unique Service id used to locate the service object (may contain &lt;em&gt;symbols&lt;/em&gt;,</a>
+<span class="sourceLineNo">037</span><a id="line.37">     *                         which</a>
+<span class="sourceLineNo">038</span><a id="line.38">     *                         will be expanded), case is ignored</a>
+<span class="sourceLineNo">039</span><a id="line.39">     * @param serviceInterface the interface implemented by the service (or an interface extended by the service</a>
+<span class="sourceLineNo">040</span><a id="line.40">     *                         interface)</a>
+<span class="sourceLineNo">041</span><a id="line.41">     * @return the service instance</a>
+<span class="sourceLineNo">042</span><a id="line.42">     * @throws RuntimeException if the service is not defined, or if an error occurs instantiating it</a>
+<span class="sourceLineNo">043</span><a id="line.43">     */</a>
+<span class="sourceLineNo">044</span><a id="line.44">    &lt;T&gt; T getService(String serviceId, Class&lt;T&gt; serviceInterface);</a>
+<span class="sourceLineNo">045</span><a id="line.45"></a>
+<span class="sourceLineNo">046</span><a id="line.46">    /**</a>
+<span class="sourceLineNo">047</span><a id="line.47">     * Locates a service given a service interface and (optionally) some marker annotation types. A single service must implement the service</a>
+<span class="sourceLineNo">048</span><a id="line.48">     * interface (which                                                   * can be hard to guarantee) and by marked by all the marker types. The search takes into account inheritance of the service interface</a>
+<span class="sourceLineNo">049</span><a id="line.49">     * (not the service &lt;em&gt;implementation&lt;/em&gt;), which may result in a failure due to extra</a>
+<span class="sourceLineNo">050</span><a id="line.50">     * matches.</a>
+<span class="sourceLineNo">051</span><a id="line.51">     *</a>
+<span class="sourceLineNo">052</span><a id="line.52">     * @param serviceInterface the interface the service implements</a>
+<span class="sourceLineNo">053</span><a id="line.53">     * @return the service's proxy</a>
+<span class="sourceLineNo">054</span><a id="line.54">     * @throws RuntimeException if the service does not exist (this is considered programmer error), or multiple</a>
+<span class="sourceLineNo">055</span><a id="line.55">     *                          services directly implement, or extend from, the service interface</a>
+<span class="sourceLineNo">056</span><a id="line.56">     * @see org.apache.tapestry5.ioc.annotations.Marker</a>
+<span class="sourceLineNo">057</span><a id="line.57">     */</a>
+<span class="sourceLineNo">058</span><a id="line.58">    &lt;T&gt; T getService(Class&lt;T&gt; serviceInterface);</a>
+<span class="sourceLineNo">059</span><a id="line.59"></a>
+<span class="sourceLineNo">060</span><a id="line.60">    /**</a>
+<span class="sourceLineNo">061</span><a id="line.61">     * Locates a service given a service interface and (optionally) some marker annotation types. A single service must implement the service</a>
+<span class="sourceLineNo">062</span><a id="line.62">     * interface (which                                                   * can be hard to guarantee) and by marked by all the marker types. The search takes into account inheritance of the service interface</a>
+<span class="sourceLineNo">063</span><a id="line.63">     * (not the service &lt;em&gt;implementation&lt;/em&gt;), which may result in a failure due to extra</a>
+<span class="sourceLineNo">064</span><a id="line.64">     * matches.        The ability to specify marker annotation types was added in 5.3</a>
+<span class="sourceLineNo">065</span><a id="line.65">     *</a>
+<span class="sourceLineNo">066</span><a id="line.66">     * @param serviceInterface the interface the service implements</a>
+<span class="sourceLineNo">067</span><a id="line.67">     * @param markerTypes      Markers used to select a specific service that implements the interface</a>
+<span class="sourceLineNo">068</span><a id="line.68">     * @return the service's proxy</a>
+<span class="sourceLineNo">069</span><a id="line.69">     * @throws RuntimeException if the service does not exist (this is considered programmer error), or multiple</a>
+<span class="sourceLineNo">070</span><a id="line.70">     *                          services directly implement, or extend from, the service interface</a>
+<span class="sourceLineNo">071</span><a id="line.71">     * @see org.apache.tapestry5.ioc.annotations.Marker</a>
+<span class="sourceLineNo">072</span><a id="line.72">     * @since 5.3</a>
+<span class="sourceLineNo">073</span><a id="line.73">     */</a>
+<span class="sourceLineNo">074</span><a id="line.74">    &lt;T&gt; T getService(Class&lt;T&gt; serviceInterface, Class&lt;? extends Annotation&gt;... markerTypes);</a>
+<span class="sourceLineNo">075</span><a id="line.75"></a>
+<span class="sourceLineNo">076</span><a id="line.76">    /**</a>
+<span class="sourceLineNo">077</span><a id="line.77">     * Obtains an object indirectly, using the {@link org.apache.tapestry5.ioc.services.MasterObjectProvider} service.</a>
+<span class="sourceLineNo">078</span><a id="line.78">     *</a>
+<span class="sourceLineNo">079</span><a id="line.79">     * @param objectType         the type of object to be returned</a>
+<span class="sourceLineNo">080</span><a id="line.80">     * @param annotationProvider provides access to annotations on the field or parameter for which a value is to</a>
+<span class="sourceLineNo">081</span><a id="line.81">     *                           be</a>
+<span class="sourceLineNo">082</span><a id="line.82">     *                           obtained, which may be utilized in selecting an appropriate object, use</a>
+<span class="sourceLineNo">083</span><a id="line.83">     *                           &lt;strong&gt;null&lt;/strong&gt; when annotations are not available (in which case, selection</a>
+<span class="sourceLineNo">084</span><a id="line.84">     *                           will</a>
+<span class="sourceLineNo">085</span><a id="line.85">     *                           be based only on the object type)</a>
+<span class="sourceLineNo">086</span><a id="line.86">     * @param &lt;T&gt;</a>
+<span class="sourceLineNo">087</span><a id="line.87">     * @return the requested object</a>
+<span class="sourceLineNo">088</span><a id="line.88">     * @see ObjectProvider</a>
+<span class="sourceLineNo">089</span><a id="line.89">     */</a>
+<span class="sourceLineNo">090</span><a id="line.90">    &lt;T&gt; T getObject(Class&lt;T&gt; objectType, AnnotationProvider annotationProvider);</a>
+<span class="sourceLineNo">091</span><a id="line.91"></a>
+<span class="sourceLineNo">092</span><a id="line.92">    /**</a>
+<span class="sourceLineNo">093</span><a id="line.93">     * Autobuilds a class by finding the public constructor with the most parameters. Services and other resources or</a>
+<span class="sourceLineNo">094</span><a id="line.94">     * dependencies will be injected into the parameters of the constructor and into private fields marked with the</a>
+<span class="sourceLineNo">095</span><a id="line.95">     * {@link Inject} annotation. There are two cases: constructing a service implementation, and constructing</a>
+<span class="sourceLineNo">096</span><a id="line.96">     * an arbitrary object. In the former case, many &lt;em&gt;service resources&lt;/em&gt; are also available for injection, not</a>
+<span class="sourceLineNo">097</span><a id="line.97">     * just dependencies or objects provided via the MasterObjectProvider service.</a>
+<span class="sourceLineNo">098</span><a id="line.98">     *</a>
+<span class="sourceLineNo">099</span><a id="line.99">     * @param &lt;T&gt;</a>
+<span class="sourceLineNo">100</span><a id="line.100">     * @param clazz the type of object to instantiate</a>
+<span class="sourceLineNo">101</span><a id="line.101">     * @return the instantiated instance</a>
+<span class="sourceLineNo">102</span><a id="line.102">     * @throws RuntimeException if the autobuild fails</a>
+<span class="sourceLineNo">103</span><a id="line.103">     */</a>
+<span class="sourceLineNo">104</span><a id="line.104">    &lt;T&gt; T autobuild(Class&lt;T&gt; clazz);</a>
+<span class="sourceLineNo">105</span><a id="line.105"></a>
+<span class="sourceLineNo">106</span><a id="line.106">    /**</a>
+<span class="sourceLineNo">107</span><a id="line.107">     * Preferred version of {@link #autobuild(Class)} that tracks the operation using</a>
+<span class="sourceLineNo">108</span><a id="line.108">     * {@link org.apache.tapestry5.ioc.OperationTracker#invoke(String, org.apache.tapestry5.ioc.Invokable)}.</a>
+<span class="sourceLineNo">109</span><a id="line.109">     *</a>
+<span class="sourceLineNo">110</span><a id="line.110">     * @param &lt;T&gt;</a>
+<span class="sourceLineNo">111</span><a id="line.111">     * @param description description used with {@link org.apache.tapestry5.ioc.OperationTracker}</a>
+<span class="sourceLineNo">112</span><a id="line.112">     * @param clazz       the type of object to instantiate</a>
+<span class="sourceLineNo">113</span><a id="line.113">     * @return the instantiated instance</a>
+<span class="sourceLineNo">114</span><a id="line.114">     * @throws RuntimeException if the autobuild fails</a>
+<span class="sourceLineNo">115</span><a id="line.115">     * @since 5.2.0</a>
+<span class="sourceLineNo">116</span><a id="line.116">     */</a>
+<span class="sourceLineNo">117</span><a id="line.117">    &lt;T&gt; T autobuild(String description, Class&lt;T&gt; clazz);</a>
+<span class="sourceLineNo">118</span><a id="line.118"></a>
+<span class="sourceLineNo">119</span><a id="line.119">    /**</a>
+<span class="sourceLineNo">120</span><a id="line.120">     * Creates a proxy. The proxy will defer invocation of {@link #autobuild(Class)} until</a>
+<span class="sourceLineNo">121</span><a id="line.121">     * just-in-time (that is, first method invocation). In a limited number of cases, it is necessary to use such a</a>
+<span class="sourceLineNo">122</span><a id="line.122">     * proxy to prevent service construction cycles, particularly when contributing (directly or indirectly) to the</a>
+<span class="sourceLineNo">123</span><a id="line.123">     * {@link org.apache.tapestry5.ioc.services.MasterObjectProvider} (which is itself at the heart</a>
+<span class="sourceLineNo">124</span><a id="line.124">     * of autobuilding).</a>
+<span class="sourceLineNo">125</span><a id="line.125">     *</a>
+<span class="sourceLineNo">126</span><a id="line.126">     * If the class file for the class is a file on the file system (not a file packaged in a JAR), then the proxy will</a>
+<span class="sourceLineNo">127</span><a id="line.127">     * &lt;em&gt;autoreload&lt;/em&gt;: changing the class file will result in the new class being reloaded and re-instantiated</a>
+<span class="sourceLineNo">128</span><a id="line.128">     * (with dependencies).</a>
+<span class="sourceLineNo">129</span><a id="line.129">     *</a>
+<span class="sourceLineNo">130</span><a id="line.130">     * @param &lt;T&gt;</a>
+<span class="sourceLineNo">131</span><a id="line.131">     * @param interfaceClass      the interface implemented by the proxy</a>
+<span class="sourceLineNo">132</span><a id="line.132">     * @param implementationClass a concrete class that implements the interface</a>
+<span class="sourceLineNo">133</span><a id="line.133">     * @return a proxy</a>
+<span class="sourceLineNo">134</span><a id="line.134">     * @see #autobuild(Class)</a>
+<span class="sourceLineNo">135</span><a id="line.135">     */</a>
+<span class="sourceLineNo">136</span><a id="line.136">    &lt;T&gt; T proxy(Class&lt;T&gt; interfaceClass, Class&lt;? extends T&gt; implementationClass);</a>
+<span class="sourceLineNo">137</span><a id="line.137">}</a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</pre>
+</div>
+</main>
+</body>
+</html>

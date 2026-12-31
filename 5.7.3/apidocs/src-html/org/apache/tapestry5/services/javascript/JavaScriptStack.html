@@ -1,0 +1,168 @@
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+<title>Source code</title>
+<link rel="stylesheet" type="text/css" href="../../../../../../stylesheet7.css" title="Style">
+</head>
+<body>
+<main role="main">
+<div class="sourceContainer">
+<pre><span class="sourceLineNo">001</span><a id="line.1">// Licensed under the Apache License, Version 2.0 (the "License");</a>
+<span class="sourceLineNo">002</span><a id="line.2">// you may not use this file except in compliance with the License.</a>
+<span class="sourceLineNo">003</span><a id="line.3">// You may obtain a copy of the License at</a>
+<span class="sourceLineNo">004</span><a id="line.4">//</a>
+<span class="sourceLineNo">005</span><a id="line.5">// http://www.apache.org/licenses/LICENSE-2.0</a>
+<span class="sourceLineNo">006</span><a id="line.6">//</a>
+<span class="sourceLineNo">007</span><a id="line.7">// Unless required by applicable law or agreed to in writing, software</a>
+<span class="sourceLineNo">008</span><a id="line.8">// distributed under the License is distributed on an "AS IS" BASIS,</a>
+<span class="sourceLineNo">009</span><a id="line.9">// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</a>
+<span class="sourceLineNo">010</span><a id="line.10">// See the License for the specific language governing permissions and</a>
+<span class="sourceLineNo">011</span><a id="line.11">// limitations under the License.</a>
+<span class="sourceLineNo">012</span><a id="line.12"></a>
+<span class="sourceLineNo">013</span><a id="line.13">package org.apache.tapestry5.services.javascript;</a>
+<span class="sourceLineNo">014</span><a id="line.14"></a>
+<span class="sourceLineNo">015</span><a id="line.15">import org.apache.tapestry5.Asset;</a>
+<span class="sourceLineNo">016</span><a id="line.16">import org.apache.tapestry5.SymbolConstants;</a>
+<span class="sourceLineNo">017</span><a id="line.17">import org.apache.tapestry5.ioc.services.ThreadLocale;</a>
+<span class="sourceLineNo">018</span><a id="line.18">import org.apache.tapestry5.services.AssetSource;</a>
+<span class="sourceLineNo">019</span><a id="line.19"></a>
+<span class="sourceLineNo">020</span><a id="line.20">import java.util.List;</a>
+<span class="sourceLineNo">021</span><a id="line.21"></a>
+<span class="sourceLineNo">022</span><a id="line.22">/**</a>
+<span class="sourceLineNo">023</span><a id="line.23"> * A high level description of a group of related JavaScript libraries and stylesheets. The built-in "core"</a>
+<span class="sourceLineNo">024</span><a id="line.24"> * stack is used to define the core JavaScript libraries needed by Tapestry (though this has been largely replaced by</a>
+<span class="sourceLineNo">025</span><a id="line.25"> * JavaScript modules in Tapestry 5.4,</a>
+<span class="sourceLineNo">026</span><a id="line.26"> * and the may be no libraries in the core stack by Tapestry 5.5). Other component libraries may</a>
+<span class="sourceLineNo">027</span><a id="line.27"> * define additional stacks for related sets of resources, for example, to bundle together some portion</a>
+<span class="sourceLineNo">028</span><a id="line.28"> * of the ExtJS or YUI libraries.</a>
+<span class="sourceLineNo">029</span><a id="line.29"> *</a>
+<span class="sourceLineNo">030</span><a id="line.30"> * The JavaScript assets of a stack may (when {@linkplain SymbolConstants#COMBINE_SCRIPTS enabled}) be exposed to the</a>
+<span class="sourceLineNo">031</span><a id="line.31"> * client as a single URL (identifying the stack by name). The individual JavaScript  assets are combined into a single virtual</a>
+<span class="sourceLineNo">032</span><a id="line.32"> * asset, which is then streamed to the client. The individual JavaScript libraries, or the combined virtual library,</a>
+<span class="sourceLineNo">033</span><a id="line.33"> * may be {@linkplain SymbolConstants#MINIFICATION_ENABLED minimized} and the content (both compressed and</a>
+<span class="sourceLineNo">034</span><a id="line.34"> * uncompressed) cached.</a>
+<span class="sourceLineNo">035</span><a id="line.35"> *</a>
+<span class="sourceLineNo">036</span><a id="line.36"> * Implementations may need to inject the {@link ThreadLocale} service in order to determine the current locale (if any</a>
+<span class="sourceLineNo">037</span><a id="line.37"> * of the JavaScript library or stylesheet assets are localized). They will generally need to inject the</a>
+<span class="sourceLineNo">038</span><a id="line.38"> * {@link AssetSource} service as well.</a>
+<span class="sourceLineNo">039</span><a id="line.39"> *</a>
+<span class="sourceLineNo">040</span><a id="line.40"> * The {@link ExtensibleJavaScriptStack} is the best way to create new stacks.</a>
+<span class="sourceLineNo">041</span><a id="line.41"> *</a>
+<span class="sourceLineNo">042</span><a id="line.42"> * @see ThreadLocale</a>
+<span class="sourceLineNo">043</span><a id="line.43"> * @see org.apache.tapestry5.services.javascript.ExtensibleJavaScriptStack</a>
+<span class="sourceLineNo">044</span><a id="line.44"> * @since 5.2.0</a>
+<span class="sourceLineNo">045</span><a id="line.45"> */</a>
+<span class="sourceLineNo">046</span><a id="line.46">public interface JavaScriptStack</a>
+<span class="sourceLineNo">047</span><a id="line.47">{</a>
+<span class="sourceLineNo">048</span><a id="line.48">    /**</a>
+<span class="sourceLineNo">049</span><a id="line.49">     * Returns a list of JavaScriptStack names that this stack depends on. Each stack will be processed before</a>
+<span class="sourceLineNo">050</span><a id="line.50">     * the current stack (thus a dependency stack's libraries, stylesheets and initialization is emitted before</a>
+<span class="sourceLineNo">051</span><a id="line.51">     * the dependent stack).</a>
+<span class="sourceLineNo">052</span><a id="line.52">     */</a>
+<span class="sourceLineNo">053</span><a id="line.53">    List&lt;String&gt; getStacks();</a>
+<span class="sourceLineNo">054</span><a id="line.54"></a>
+<span class="sourceLineNo">055</span><a id="line.55">    /**</a>
+<span class="sourceLineNo">056</span><a id="line.56">     * Returns a list of &lt;em&gt;localized&lt;/em&gt; assets for JavaScript libraries that form the stack.</a>
+<span class="sourceLineNo">057</span><a id="line.57">     */</a>
+<span class="sourceLineNo">058</span><a id="line.58">    List&lt;Asset&gt; getJavaScriptLibraries();</a>
+<span class="sourceLineNo">059</span><a id="line.59"></a>
+<span class="sourceLineNo">060</span><a id="line.60">    /**</a>
+<span class="sourceLineNo">061</span><a id="line.61">     * Returns a list of &lt;em&gt;localized&lt;/em&gt; links for stylesheets that form the stack.</a>
+<span class="sourceLineNo">062</span><a id="line.62">     */</a>
+<span class="sourceLineNo">063</span><a id="line.63">    List&lt;StylesheetLink&gt; getStylesheets();</a>
+<span class="sourceLineNo">064</span><a id="line.64"></a>
+<span class="sourceLineNo">065</span><a id="line.65">    /**</a>
+<span class="sourceLineNo">066</span><a id="line.66">     * Returns a list of modules to include with the stack, when aggregating the stack's JavaScript.</a>
+<span class="sourceLineNo">067</span><a id="line.67">     * It is still necessary to explicitly {@linkplain org.apache.tapestry5.services.javascript.JavaScriptSupport#require(String) require}</a>
+<span class="sourceLineNo">068</span><a id="line.68">     * such modules.</a>
+<span class="sourceLineNo">069</span><a id="line.69">     *</a>
+<span class="sourceLineNo">070</span><a id="line.70">     * @see ModuleManager</a>
+<span class="sourceLineNo">071</span><a id="line.71">     * @see org.apache.tapestry5.SymbolConstants#COMBINE_SCRIPTS</a>
+<span class="sourceLineNo">072</span><a id="line.72">     * @since 5.4</a>
+<span class="sourceLineNo">073</span><a id="line.73">     */</a>
+<span class="sourceLineNo">074</span><a id="line.74">    List&lt;String&gt; getModules();</a>
+<span class="sourceLineNo">075</span><a id="line.75"></a>
+<span class="sourceLineNo">076</span><a id="line.76">    /**</a>
+<span class="sourceLineNo">077</span><a id="line.77">     * Identifies how to aggregate JavaScript within the stack.</a>
+<span class="sourceLineNo">078</span><a id="line.78">     * The default is {@link org.apache.tapestry5.services.javascript.JavaScriptAggregationStrategy#COMBINE_AND_MINIMIZE}.</a>
+<span class="sourceLineNo">079</span><a id="line.79">     *</a>
+<span class="sourceLineNo">080</span><a id="line.80">     * @since 5.4</a>
+<span class="sourceLineNo">081</span><a id="line.81">     */</a>
+<span class="sourceLineNo">082</span><a id="line.82">    JavaScriptAggregationStrategy getJavaScriptAggregationStrategy();</a>
+<span class="sourceLineNo">083</span><a id="line.83"></a>
+<span class="sourceLineNo">084</span><a id="line.84">    /**</a>
+<span class="sourceLineNo">085</span><a id="line.85">     * Returns static JavaScript initialization for the stack. This block of JavaScript code will be added to the</a>
+<span class="sourceLineNo">086</span><a id="line.86">     * page that imports the stack. The code executes outside of any other function (i.e., the code is not deferred</a>
+<span class="sourceLineNo">087</span><a id="line.87">     * until the DOM is loaded). As with the other methods, if localization is a factor, the result of this method</a>
+<span class="sourceLineNo">088</span><a id="line.88">     * should be localized.</a>
+<span class="sourceLineNo">089</span><a id="line.89">     *</a>
+<span class="sourceLineNo">090</span><a id="line.90">     * @deprecated Deprecated in Tapestry 5.4; may be removed in a future release. Implementations</a>
+<span class="sourceLineNo">091</span><a id="line.91">     * may return null.</a>
+<span class="sourceLineNo">092</span><a id="line.92">     */</a>
+<span class="sourceLineNo">093</span><a id="line.93">    String getInitialization();</a>
+<span class="sourceLineNo">094</span><a id="line.94">}</a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</pre>
+</div>
+</main>
+</body>
+</html>

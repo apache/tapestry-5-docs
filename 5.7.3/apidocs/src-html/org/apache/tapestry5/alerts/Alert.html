@@ -1,0 +1,187 @@
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+<title>Source code</title>
+<link rel="stylesheet" type="text/css" href="../../../../../stylesheet7.css" title="Style">
+</head>
+<body>
+<main role="main">
+<div class="sourceContainer">
+<pre><span class="sourceLineNo">001</span><a id="line.1">// Copyright 2011 The Apache Software Foundation</a>
+<span class="sourceLineNo">002</span><a id="line.2">//</a>
+<span class="sourceLineNo">003</span><a id="line.3">// Licensed under the Apache License, Version 2.0 (the "License");</a>
+<span class="sourceLineNo">004</span><a id="line.4">// you may not use this file except in compliance with the License.</a>
+<span class="sourceLineNo">005</span><a id="line.5">// You may obtain a copy of the License at</a>
+<span class="sourceLineNo">006</span><a id="line.6">//</a>
+<span class="sourceLineNo">007</span><a id="line.7">//     http://www.apache.org/licenses/LICENSE-2.0</a>
+<span class="sourceLineNo">008</span><a id="line.8">//</a>
+<span class="sourceLineNo">009</span><a id="line.9">// Unless required by applicable law or agreed to in writing, software</a>
+<span class="sourceLineNo">010</span><a id="line.10">// distributed under the License is distributed on an "AS IS" BASIS,</a>
+<span class="sourceLineNo">011</span><a id="line.11">// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</a>
+<span class="sourceLineNo">012</span><a id="line.12">// See the License for the specific language governing permissions and</a>
+<span class="sourceLineNo">013</span><a id="line.13">// limitations under the License.</a>
+<span class="sourceLineNo">014</span><a id="line.14"></a>
+<span class="sourceLineNo">015</span><a id="line.15">package org.apache.tapestry5.alerts;</a>
+<span class="sourceLineNo">016</span><a id="line.16"></a>
+<span class="sourceLineNo">017</span><a id="line.17">import org.apache.tapestry5.ioc.internal.util.InternalUtils;</a>
+<span class="sourceLineNo">018</span><a id="line.18">import org.apache.tapestry5.json.JSONObject;</a>
+<span class="sourceLineNo">019</span><a id="line.19"></a>
+<span class="sourceLineNo">020</span><a id="line.20">import java.io.Serializable;</a>
+<span class="sourceLineNo">021</span><a id="line.21">import java.util.concurrent.atomic.AtomicLong;</a>
+<span class="sourceLineNo">022</span><a id="line.22"></a>
+<span class="sourceLineNo">023</span><a id="line.23">/**</a>
+<span class="sourceLineNo">024</span><a id="line.24"> * An Alert that may be presented to the user. The Alert has a message, but also includes</a>
+<span class="sourceLineNo">025</span><a id="line.25"> * a severity (that controls how it is presented to the user), and a duration (that controls how long</a>
+<span class="sourceLineNo">026</span><a id="line.26"> * it is presented to the user). If the &lt;code&gt;markup&lt;/code&gt; field is &lt;code&gt;true&lt;/code&gt;,</a>
+<span class="sourceLineNo">027</span><a id="line.27"> * the message is treated as HTML and used without any escaping.</a>
+<span class="sourceLineNo">028</span><a id="line.28"> *</a>
+<span class="sourceLineNo">029</span><a id="line.29"> * @since 5.3</a>
+<span class="sourceLineNo">030</span><a id="line.30"> */</a>
+<span class="sourceLineNo">031</span><a id="line.31">public class Alert implements Serializable</a>
+<span class="sourceLineNo">032</span><a id="line.32">{</a>
+<span class="sourceLineNo">033</span><a id="line.33">    private static final AtomicLong idSource = new AtomicLong(System.currentTimeMillis());</a>
+<span class="sourceLineNo">034</span><a id="line.34"></a>
+<span class="sourceLineNo">035</span><a id="line.35">    /**</a>
+<span class="sourceLineNo">036</span><a id="line.36">     * A unique id (unique within this JVM and execution), used to identify an alert (used primarily</a>
+<span class="sourceLineNo">037</span><a id="line.37">     * when individually dismissing an alert).</a>
+<span class="sourceLineNo">038</span><a id="line.38">     */</a>
+<span class="sourceLineNo">039</span><a id="line.39">    public final long id = idSource.getAndIncrement();</a>
+<span class="sourceLineNo">040</span><a id="line.40"></a>
+<span class="sourceLineNo">041</span><a id="line.41">    public final Duration duration;</a>
+<span class="sourceLineNo">042</span><a id="line.42"></a>
+<span class="sourceLineNo">043</span><a id="line.43">    public final Severity severity;</a>
+<span class="sourceLineNo">044</span><a id="line.44"></a>
+<span class="sourceLineNo">045</span><a id="line.45">    public final String message;</a>
+<span class="sourceLineNo">046</span><a id="line.46">    </a>
+<span class="sourceLineNo">047</span><a id="line.47">    /**</a>
+<span class="sourceLineNo">048</span><a id="line.48">     * Defines whether the message will be treated as HTML or not.</a>
+<span class="sourceLineNo">049</span><a id="line.49">     * @since 5.4</a>
+<span class="sourceLineNo">050</span><a id="line.50">     */</a>
+<span class="sourceLineNo">051</span><a id="line.51">    public final boolean markup;</a>
+<span class="sourceLineNo">052</span><a id="line.52"></a>
+<span class="sourceLineNo">053</span><a id="line.53">    /**</a>
+<span class="sourceLineNo">054</span><a id="line.54">     * Alert with default duration of {@link Duration#SINGLE} and default severity</a>
+<span class="sourceLineNo">055</span><a id="line.55">     * of {@link Severity#INFO}.</a>
+<span class="sourceLineNo">056</span><a id="line.56">     */</a>
+<span class="sourceLineNo">057</span><a id="line.57">    public Alert(String message)</a>
+<span class="sourceLineNo">058</span><a id="line.58">    {</a>
+<span class="sourceLineNo">059</span><a id="line.59">        this(Severity.INFO, message);</a>
+<span class="sourceLineNo">060</span><a id="line.60">    }</a>
+<span class="sourceLineNo">061</span><a id="line.61"></a>
+<span class="sourceLineNo">062</span><a id="line.62">    /**</a>
+<span class="sourceLineNo">063</span><a id="line.63">     * Alert with default duration of {@link Duration#SINGLE}.</a>
+<span class="sourceLineNo">064</span><a id="line.64">     */</a>
+<span class="sourceLineNo">065</span><a id="line.65">    public Alert(Severity severity, String message)</a>
+<span class="sourceLineNo">066</span><a id="line.66">    {</a>
+<span class="sourceLineNo">067</span><a id="line.67">        this(Duration.SINGLE, severity, message, false);</a>
+<span class="sourceLineNo">068</span><a id="line.68">    }</a>
+<span class="sourceLineNo">069</span><a id="line.69"></a>
+<span class="sourceLineNo">070</span><a id="line.70">    public Alert(Duration duration, Severity severity, String message)</a>
+<span class="sourceLineNo">071</span><a id="line.71">    {</a>
+<span class="sourceLineNo">072</span><a id="line.72">        this(duration, severity, message, false);</a>
+<span class="sourceLineNo">073</span><a id="line.73">    }</a>
+<span class="sourceLineNo">074</span><a id="line.74"></a>
+<span class="sourceLineNo">075</span><a id="line.75">    public Alert(Duration duration, Severity severity, String message, boolean markup)</a>
+<span class="sourceLineNo">076</span><a id="line.76">    {</a>
+<span class="sourceLineNo">077</span><a id="line.77">        assert duration != null;</a>
+<span class="sourceLineNo">078</span><a id="line.78">        assert severity != null;</a>
+<span class="sourceLineNo">079</span><a id="line.79">        assert InternalUtils.isNonBlank(message);</a>
+<span class="sourceLineNo">080</span><a id="line.80"></a>
+<span class="sourceLineNo">081</span><a id="line.81">        this.duration = duration;</a>
+<span class="sourceLineNo">082</span><a id="line.82">        this.severity = severity;</a>
+<span class="sourceLineNo">083</span><a id="line.83">        this.message = message;</a>
+<span class="sourceLineNo">084</span><a id="line.84">        this.markup = markup;</a>
+<span class="sourceLineNo">085</span><a id="line.85">    }</a>
+<span class="sourceLineNo">086</span><a id="line.86"></a>
+<span class="sourceLineNo">087</span><a id="line.87">    public String toString()</a>
+<span class="sourceLineNo">088</span><a id="line.88">    {</a>
+<span class="sourceLineNo">089</span><a id="line.89">        return String.format("Alert[%s %s %s %s]",</a>
+<span class="sourceLineNo">090</span><a id="line.90">                duration.name(),</a>
+<span class="sourceLineNo">091</span><a id="line.91">                severity.name(),</a>
+<span class="sourceLineNo">092</span><a id="line.92">                message,</a>
+<span class="sourceLineNo">093</span><a id="line.93">                markup);</a>
+<span class="sourceLineNo">094</span><a id="line.94">    }</a>
+<span class="sourceLineNo">095</span><a id="line.95"></a>
+<span class="sourceLineNo">096</span><a id="line.96">    public JSONObject toJSON()</a>
+<span class="sourceLineNo">097</span><a id="line.97">    {</a>
+<span class="sourceLineNo">098</span><a id="line.98">        JSONObject result = new JSONObject("message", message,</a>
+<span class="sourceLineNo">099</span><a id="line.99">                "severity", severity.name().toLowerCase(), "markup", markup );</a>
+<span class="sourceLineNo">100</span><a id="line.100"></a>
+<span class="sourceLineNo">101</span><a id="line.101">        if (duration == Duration.TRANSIENT)</a>
+<span class="sourceLineNo">102</span><a id="line.102">        {</a>
+<span class="sourceLineNo">103</span><a id="line.103">            result.put("transient", true);</a>
+<span class="sourceLineNo">104</span><a id="line.104">        }</a>
+<span class="sourceLineNo">105</span><a id="line.105"></a>
+<span class="sourceLineNo">106</span><a id="line.106">        if (duration.persistent)</a>
+<span class="sourceLineNo">107</span><a id="line.107">        {</a>
+<span class="sourceLineNo">108</span><a id="line.108">            result.put("id", id);</a>
+<span class="sourceLineNo">109</span><a id="line.109">        }</a>
+<span class="sourceLineNo">110</span><a id="line.110">        </a>
+<span class="sourceLineNo">111</span><a id="line.111">        return result;</a>
+<span class="sourceLineNo">112</span><a id="line.112">    }</a>
+<span class="sourceLineNo">113</span><a id="line.113">}</a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</pre>
+</div>
+</main>
+</body>
+</html>

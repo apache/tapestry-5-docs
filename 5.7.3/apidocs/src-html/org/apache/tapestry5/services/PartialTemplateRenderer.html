@@ -1,0 +1,136 @@
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+<title>Source code</title>
+<link rel="stylesheet" type="text/css" href="../../../../../stylesheet7.css" title="Style">
+</head>
+<body>
+<main role="main">
+<div class="sourceContainer">
+<pre><span class="sourceLineNo">001</span><a id="line.1">// Licensed under the Apache License, Version 2.0 (the "License");</a>
+<span class="sourceLineNo">002</span><a id="line.2">// you may not use this file except in compliance with the License.</a>
+<span class="sourceLineNo">003</span><a id="line.3">// You may obtain a copy of the License at</a>
+<span class="sourceLineNo">004</span><a id="line.4">//</a>
+<span class="sourceLineNo">005</span><a id="line.5">//     http://www.apache.org/licenses/LICENSE-2.0</a>
+<span class="sourceLineNo">006</span><a id="line.6">//</a>
+<span class="sourceLineNo">007</span><a id="line.7">// Unless required by applicable law or agreed to in writing, software</a>
+<span class="sourceLineNo">008</span><a id="line.8">// distributed under the License is distributed on an "AS IS" BASIS,</a>
+<span class="sourceLineNo">009</span><a id="line.9">// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</a>
+<span class="sourceLineNo">010</span><a id="line.10">// See the License for the specific language governing permissions and</a>
+<span class="sourceLineNo">011</span><a id="line.11">// limitations under the License.</a>
+<span class="sourceLineNo">012</span><a id="line.12">package org.apache.tapestry5.services;</a>
+<span class="sourceLineNo">013</span><a id="line.13"></a>
+<span class="sourceLineNo">014</span><a id="line.14">import org.apache.tapestry5.Block;</a>
+<span class="sourceLineNo">015</span><a id="line.15">import org.apache.tapestry5.alerts.Alert;</a>
+<span class="sourceLineNo">016</span><a id="line.16">import org.apache.tapestry5.commons.services.TypeCoercer;</a>
+<span class="sourceLineNo">017</span><a id="line.17">import org.apache.tapestry5.dom.Document;</a>
+<span class="sourceLineNo">018</span><a id="line.18">import org.apache.tapestry5.runtime.RenderCommand;</a>
+<span class="sourceLineNo">019</span><a id="line.19"></a>
+<span class="sourceLineNo">020</span><a id="line.20">/**</a>
+<span class="sourceLineNo">021</span><a id="line.21"> *</a>
+<span class="sourceLineNo">022</span><a id="line.22"> * Service that provides methods that render {@link Block}s ({@code &lt;t:block&gt;} in the template),</a>
+<span class="sourceLineNo">023</span><a id="line.23"> * component instances and {@link RenderCommand}s to a {@link String} or </a>
+<span class="sourceLineNo">024</span><a id="line.24"> * {@link Document org.apache.tapestry5.dom.Document} in a programatic way.</a>
+<span class="sourceLineNo">025</span><a id="line.25"> *</a>
+<span class="sourceLineNo">026</span><a id="line.26"> *</a>
+<span class="sourceLineNo">027</span><a id="line.27"> * This service was created for situations in which a page or component needs to generate some markup</a>
+<span class="sourceLineNo">028</span><a id="line.28"> * that wouldn't be rendered normally, but for external use, such as e-mails, returning</a>
+<span class="sourceLineNo">029</span><a id="line.29"> * HTML for AJAX requests or passing HTML instead of plain string for an {@link Alert}.</a>
+<span class="sourceLineNo">030</span><a id="line.30"> *</a>
+<span class="sourceLineNo">031</span><a id="line.31"> *</a>
+<span class="sourceLineNo">032</span><a id="line.32"> * The name of this interface comes from &lt;a href="https://issues.apache.org/jira/browse/TAP5-938"&gt;TAP5-938&lt;/a&gt;:</a>
+<span class="sourceLineNo">033</span><a id="line.33"> * &lt;em&gt;Expose ability to render a portion of a page (a Block, Component, etc.) without using internal services&lt;/em&gt;.</a>
+<span class="sourceLineNo">034</span><a id="line.34"> *</a>
+<span class="sourceLineNo">035</span><a id="line.35"> * @since 5.4</a>
+<span class="sourceLineNo">036</span><a id="line.36"> */</a>
+<span class="sourceLineNo">037</span><a id="line.37">public interface PartialTemplateRenderer</a>
+<span class="sourceLineNo">038</span><a id="line.38">{</a>
+<span class="sourceLineNo">039</span><a id="line.39">    /**</a>
+<span class="sourceLineNo">040</span><a id="line.40">     *</a>
+<span class="sourceLineNo">041</span><a id="line.41">     * Renders an object, probably a {@link Block} or component instance, to a string. </a>
+<span class="sourceLineNo">042</span><a id="line.42">     * This method supposes any kind of initialization needed</a>
+<span class="sourceLineNo">043</span><a id="line.43">     * was already done. CSS and JavaScript inclusions or importings are ignored.</a>
+<span class="sourceLineNo">044</span><a id="line.44">     * The object must implement {@link RenderCommand} or being able to be coerced to it</a>
+<span class="sourceLineNo">045</span><a id="line.45">     * by {@link TypeCoercer}.</a>
+<span class="sourceLineNo">046</span><a id="line.46">     *</a>
+<span class="sourceLineNo">047</span><a id="line.47">     * @param object an object, probably a {@link Block} or component instance or {@link RenderCommand}.</a>
+<span class="sourceLineNo">048</span><a id="line.48">     * @throws IllegalArgumentException if the object isn't a {@link RenderCommand} and cannot be coerced to it by {@link TypeCoercer}.</a>
+<span class="sourceLineNo">049</span><a id="line.49">     */</a>
+<span class="sourceLineNo">050</span><a id="line.50">    String render(Object object);</a>
+<span class="sourceLineNo">051</span><a id="line.51">    </a>
+<span class="sourceLineNo">052</span><a id="line.52">    /**</a>
+<span class="sourceLineNo">053</span><a id="line.53">     * Renders an object to a {@link Document} following the same rules as {@link #render(Object)}</a>
+<span class="sourceLineNo">054</span><a id="line.54">     * This method supposes any kind of initialization needed</a>
+<span class="sourceLineNo">055</span><a id="line.55">     * was already done. CSS and JavaScript inclusions or importings are ignored.</a>
+<span class="sourceLineNo">056</span><a id="line.56">     * </a>
+<span class="sourceLineNo">057</span><a id="line.57">     * @param object to render, a {@link RenderCommand}, or {@linkplain TypeCoercer coercible} to one</a>
+<span class="sourceLineNo">058</span><a id="line.58">     * @return a {@link Document}.</a>
+<span class="sourceLineNo">059</span><a id="line.59">     */</a>
+<span class="sourceLineNo">060</span><a id="line.60">    Document renderAsDocument(Object object);</a>
+<span class="sourceLineNo">061</span><a id="line.61"></a>
+<span class="sourceLineNo">062</span><a id="line.62">}</a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</pre>
+</div>
+</main>
+</body>
+</html>

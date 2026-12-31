@@ -1,0 +1,174 @@
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+<title>Source code</title>
+<link rel="stylesheet" type="text/css" href="../../../../../../stylesheet7.css" title="Style">
+</head>
+<body>
+<main role="main">
+<div class="sourceContainer">
+<pre><span class="sourceLineNo">001</span><a id="line.1">package org.apache.tapestry5.internal.services;</a>
+<span class="sourceLineNo">002</span><a id="line.2"></a>
+<span class="sourceLineNo">003</span><a id="line.3">import java.io.IOException;</a>
+<span class="sourceLineNo">004</span><a id="line.4"></a>
+<span class="sourceLineNo">005</span><a id="line.5">import org.apache.tapestry5.beanmodel.services.*;</a>
+<span class="sourceLineNo">006</span><a id="line.6">import org.apache.tapestry5.http.services.Request;</a>
+<span class="sourceLineNo">007</span><a id="line.7">import org.apache.tapestry5.http.services.RequestFilter;</a>
+<span class="sourceLineNo">008</span><a id="line.8">import org.apache.tapestry5.http.services.RequestHandler;</a>
+<span class="sourceLineNo">009</span><a id="line.9">import org.apache.tapestry5.http.services.Response;</a>
+<span class="sourceLineNo">010</span><a id="line.10">import org.apache.tapestry5.services.RequestExceptionHandler;</a>
+<span class="sourceLineNo">011</span><a id="line.11"></a>
+<span class="sourceLineNo">012</span><a id="line.12">/**</a>
+<span class="sourceLineNo">013</span><a id="line.13"> * Filter for the {@link org.apache.tapestry5.http.services.RequestHandler} pipeline used to intercept and report</a>
+<span class="sourceLineNo">014</span><a id="line.14"> * exceptions.</a>
+<span class="sourceLineNo">015</span><a id="line.15"> */</a>
+<span class="sourceLineNo">016</span><a id="line.16">public class RequestErrorFilter implements RequestFilter</a>
+<span class="sourceLineNo">017</span><a id="line.17">{</a>
+<span class="sourceLineNo">018</span><a id="line.18">    private final InternalRequestGlobals internalRequestGlobals;</a>
+<span class="sourceLineNo">019</span><a id="line.19">    private final RequestExceptionHandler exceptionHandler;</a>
+<span class="sourceLineNo">020</span><a id="line.20"></a>
+<span class="sourceLineNo">021</span><a id="line.21">    public RequestErrorFilter(InternalRequestGlobals internalRequestGlobals, RequestExceptionHandler exceptionHandler)</a>
+<span class="sourceLineNo">022</span><a id="line.22">    {</a>
+<span class="sourceLineNo">023</span><a id="line.23">        this.internalRequestGlobals = internalRequestGlobals;</a>
+<span class="sourceLineNo">024</span><a id="line.24">        this.exceptionHandler = exceptionHandler;</a>
+<span class="sourceLineNo">025</span><a id="line.25">    }</a>
+<span class="sourceLineNo">026</span><a id="line.26"></a>
+<span class="sourceLineNo">027</span><a id="line.27">    public boolean service(Request request, Response response, RequestHandler handler) throws IOException</a>
+<span class="sourceLineNo">028</span><a id="line.28">    {</a>
+<span class="sourceLineNo">029</span><a id="line.29">        try</a>
+<span class="sourceLineNo">030</span><a id="line.30">        {</a>
+<span class="sourceLineNo">031</span><a id="line.31">            return handler.service(request, response);</a>
+<span class="sourceLineNo">032</span><a id="line.32">        }</a>
+<span class="sourceLineNo">033</span><a id="line.33">        catch (IOException ex)</a>
+<span class="sourceLineNo">034</span><a id="line.34">        {</a>
+<span class="sourceLineNo">035</span><a id="line.35">            // Pass it through.</a>
+<span class="sourceLineNo">036</span><a id="line.36">            throw ex;</a>
+<span class="sourceLineNo">037</span><a id="line.37">        }</a>
+<span class="sourceLineNo">038</span><a id="line.38">        catch (Throwable ex)</a>
+<span class="sourceLineNo">039</span><a id="line.39">        {</a>
+<span class="sourceLineNo">040</span><a id="line.40">            // Most of the time, we've got exception linked up the kazoo ... but when ClassLoaders</a>
+<span class="sourceLineNo">041</span><a id="line.41">            // get involved, things go screwy.  Exceptions when transforming classes can cause</a>
+<span class="sourceLineNo">042</span><a id="line.42">            // a NoClassDefFoundError with no cause; here we're trying to link the cause back in.</a>
+<span class="sourceLineNo">043</span><a id="line.43">            // TAPESTRY-2078</a>
+<span class="sourceLineNo">044</span><a id="line.44"></a>
+<span class="sourceLineNo">045</span><a id="line.45">            Throwable exceptionToReport = attachNewCause(ex, internalRequestGlobals.getClassLoaderException());</a>
+<span class="sourceLineNo">046</span><a id="line.46"></a>
+<span class="sourceLineNo">047</span><a id="line.47">            exceptionHandler.handleRequestException(exceptionToReport);</a>
+<span class="sourceLineNo">048</span><a id="line.48"></a>
+<span class="sourceLineNo">049</span><a id="line.49">            // We assume a reponse has been sent and there's no need to handle the request</a>
+<span class="sourceLineNo">050</span><a id="line.50">            // further.</a>
+<span class="sourceLineNo">051</span><a id="line.51"></a>
+<span class="sourceLineNo">052</span><a id="line.52">            return true;</a>
+<span class="sourceLineNo">053</span><a id="line.53">        }</a>
+<span class="sourceLineNo">054</span><a id="line.54">    }</a>
+<span class="sourceLineNo">055</span><a id="line.55"></a>
+<span class="sourceLineNo">056</span><a id="line.56">    private Throwable attachNewCause(Throwable exception, Throwable underlyingCause)</a>
+<span class="sourceLineNo">057</span><a id="line.57">    {</a>
+<span class="sourceLineNo">058</span><a id="line.58">        if (underlyingCause == null) return exception;</a>
+<span class="sourceLineNo">059</span><a id="line.59"></a>
+<span class="sourceLineNo">060</span><a id="line.60">        Throwable current = exception;</a>
+<span class="sourceLineNo">061</span><a id="line.61"></a>
+<span class="sourceLineNo">062</span><a id="line.62">        while (current != null)</a>
+<span class="sourceLineNo">063</span><a id="line.63">        {</a>
+<span class="sourceLineNo">064</span><a id="line.64"></a>
+<span class="sourceLineNo">065</span><a id="line.65">            if (current == underlyingCause) return exception;</a>
+<span class="sourceLineNo">066</span><a id="line.66"></a>
+<span class="sourceLineNo">067</span><a id="line.67">            Throwable cause = current.getCause();</a>
+<span class="sourceLineNo">068</span><a id="line.68"></a>
+<span class="sourceLineNo">069</span><a id="line.69">            // Often, exceptions report themselves as their own cause.</a>
+<span class="sourceLineNo">070</span><a id="line.70"></a>
+<span class="sourceLineNo">071</span><a id="line.71">            if (current == cause) break;</a>
+<span class="sourceLineNo">072</span><a id="line.72"></a>
+<span class="sourceLineNo">073</span><a id="line.73">            if (cause == null)</a>
+<span class="sourceLineNo">074</span><a id="line.74">            {</a>
+<span class="sourceLineNo">075</span><a id="line.75"></a>
+<span class="sourceLineNo">076</span><a id="line.76">                try</a>
+<span class="sourceLineNo">077</span><a id="line.77">                {</a>
+<span class="sourceLineNo">078</span><a id="line.78">                    current.initCause(underlyingCause);</a>
+<span class="sourceLineNo">079</span><a id="line.79"></a>
+<span class="sourceLineNo">080</span><a id="line.80">                    return exception;</a>
+<span class="sourceLineNo">081</span><a id="line.81">                }</a>
+<span class="sourceLineNo">082</span><a id="line.82">                catch (IllegalStateException ex)</a>
+<span class="sourceLineNo">083</span><a id="line.83">                {</a>
+<span class="sourceLineNo">084</span><a id="line.84">                    // TAPESTRY-2284: sometimes you just can't init the cause, and there's no way to</a>
+<span class="sourceLineNo">085</span><a id="line.85">                    // find out without trying.</a>
+<span class="sourceLineNo">086</span><a id="line.86"></a>
+<span class="sourceLineNo">087</span><a id="line.87">                }</a>
+<span class="sourceLineNo">088</span><a id="line.88">            }</a>
+<span class="sourceLineNo">089</span><a id="line.89"></a>
+<span class="sourceLineNo">090</span><a id="line.90">            // Otherwise, continue working down the chain until we find a place where we can attach</a>
+<span class="sourceLineNo">091</span><a id="line.91"></a>
+<span class="sourceLineNo">092</span><a id="line.92">            current = cause;</a>
+<span class="sourceLineNo">093</span><a id="line.93">        }</a>
+<span class="sourceLineNo">094</span><a id="line.94"></a>
+<span class="sourceLineNo">095</span><a id="line.95">        // Found no place to report the exeption, so report the underlying cause (and lose out</a>
+<span class="sourceLineNo">096</span><a id="line.96">        // on all the other context).</a>
+<span class="sourceLineNo">097</span><a id="line.97"></a>
+<span class="sourceLineNo">098</span><a id="line.98">        return underlyingCause;</a>
+<span class="sourceLineNo">099</span><a id="line.99">    }</a>
+<span class="sourceLineNo">100</span><a id="line.100">}</a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</pre>
+</div>
+</main>
+</body>
+</html>

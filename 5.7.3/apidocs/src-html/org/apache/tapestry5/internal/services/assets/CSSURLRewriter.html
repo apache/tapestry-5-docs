@@ -1,0 +1,345 @@
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+<title>Source code</title>
+<link rel="stylesheet" type="text/css" href="../../../../../../../stylesheet7.css" title="Style">
+</head>
+<body>
+<main role="main">
+<div class="sourceContainer">
+<pre><span class="sourceLineNo">001</span><a id="line.1">// Licensed under the Apache License, Version 2.0 (the "License");</a>
+<span class="sourceLineNo">002</span><a id="line.2">// you may not use this file except in compliance with the License.</a>
+<span class="sourceLineNo">003</span><a id="line.3">// You may obtain a copy of the License at</a>
+<span class="sourceLineNo">004</span><a id="line.4">//</a>
+<span class="sourceLineNo">005</span><a id="line.5">// http://www.apache.org/licenses/LICENSE-2.0</a>
+<span class="sourceLineNo">006</span><a id="line.6">//</a>
+<span class="sourceLineNo">007</span><a id="line.7">// Unless required by applicable law or agreed to in writing, software</a>
+<span class="sourceLineNo">008</span><a id="line.8">// distributed under the License is distributed on an "AS IS" BASIS,</a>
+<span class="sourceLineNo">009</span><a id="line.9">// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</a>
+<span class="sourceLineNo">010</span><a id="line.10">// See the License for the specific language governing permissions and</a>
+<span class="sourceLineNo">011</span><a id="line.11">// limitations under the License.</a>
+<span class="sourceLineNo">012</span><a id="line.12"></a>
+<span class="sourceLineNo">013</span><a id="line.13">package org.apache.tapestry5.internal.services.assets;</a>
+<span class="sourceLineNo">014</span><a id="line.14"></a>
+<span class="sourceLineNo">015</span><a id="line.15">import java.io.IOException;</a>
+<span class="sourceLineNo">016</span><a id="line.16">import java.io.InputStream;</a>
+<span class="sourceLineNo">017</span><a id="line.17">import java.io.InputStreamReader;</a>
+<span class="sourceLineNo">018</span><a id="line.18">import java.util.regex.Matcher;</a>
+<span class="sourceLineNo">019</span><a id="line.19">import java.util.regex.Pattern;</a>
+<span class="sourceLineNo">020</span><a id="line.20"></a>
+<span class="sourceLineNo">021</span><a id="line.21">import org.apache.tapestry5.Asset;</a>
+<span class="sourceLineNo">022</span><a id="line.22">import org.apache.tapestry5.SymbolConstants;</a>
+<span class="sourceLineNo">023</span><a id="line.23">import org.apache.tapestry5.commons.Resource;</a>
+<span class="sourceLineNo">024</span><a id="line.24">import org.apache.tapestry5.http.ContentType;</a>
+<span class="sourceLineNo">025</span><a id="line.25">import org.apache.tapestry5.ioc.IOOperation;</a>
+<span class="sourceLineNo">026</span><a id="line.26">import org.apache.tapestry5.ioc.OperationTracker;</a>
+<span class="sourceLineNo">027</span><a id="line.27">import org.apache.tapestry5.services.AssetNotFoundException;</a>
+<span class="sourceLineNo">028</span><a id="line.28">import org.apache.tapestry5.services.AssetSource;</a>
+<span class="sourceLineNo">029</span><a id="line.29">import org.apache.tapestry5.services.assets.AssetChecksumGenerator;</a>
+<span class="sourceLineNo">030</span><a id="line.30">import org.apache.tapestry5.services.assets.CompressionStatus;</a>
+<span class="sourceLineNo">031</span><a id="line.31">import org.apache.tapestry5.services.assets.ResourceDependencies;</a>
+<span class="sourceLineNo">032</span><a id="line.32">import org.apache.tapestry5.services.assets.StreamableResource;</a>
+<span class="sourceLineNo">033</span><a id="line.33">import org.apache.tapestry5.services.assets.StreamableResourceProcessing;</a>
+<span class="sourceLineNo">034</span><a id="line.34">import org.apache.tapestry5.services.assets.StreamableResourceSource;</a>
+<span class="sourceLineNo">035</span><a id="line.35">import org.slf4j.Logger;</a>
+<span class="sourceLineNo">036</span><a id="line.36">import org.slf4j.LoggerFactory;</a>
+<span class="sourceLineNo">037</span><a id="line.37"></a>
+<span class="sourceLineNo">038</span><a id="line.38">/**</a>
+<span class="sourceLineNo">039</span><a id="line.39"> * Rewrites the {@code url()} attributes inside a CSS (MIME type "text/css")) resource.</a>
+<span class="sourceLineNo">040</span><a id="line.40"> * Each {@code url} is expanded to a complete path; this allows for CSS aggregation, where the location of the</a>
+<span class="sourceLineNo">041</span><a id="line.41"> * CSS file will change (which would ordinarily break relative URLs), and for changing the relative directories of</a>
+<span class="sourceLineNo">042</span><a id="line.42"> * the CSS file and the image assets it may refer to (useful for incorporating a hash of the resource's content into</a>
+<span class="sourceLineNo">043</span><a id="line.43"> * the exposed URL).</a>
+<span class="sourceLineNo">044</span><a id="line.44"> *</a>
+<span class="sourceLineNo">045</span><a id="line.45"> *</a>
+<span class="sourceLineNo">046</span><a id="line.46"> * One potential problem with URL rewriting is the way that URLs for referenced resources are generated; we are</a>
+<span class="sourceLineNo">047</span><a id="line.47"> * somewhat banking on the fact that referenced resources are non-compressable images.</a>
+<span class="sourceLineNo">048</span><a id="line.48"> *</a>
+<span class="sourceLineNo">049</span><a id="line.49"> * @see SymbolConstants#STRICT_CSS_URL_REWRITING</a>
+<span class="sourceLineNo">050</span><a id="line.50"> * @since 5.4</a>
+<span class="sourceLineNo">051</span><a id="line.51"> */</a>
+<span class="sourceLineNo">052</span><a id="line.52">public class CSSURLRewriter extends DelegatingSRS</a>
+<span class="sourceLineNo">053</span><a id="line.53">{</a>
+<span class="sourceLineNo">054</span><a id="line.54">    // Group 1 is the optional single or double quote (note the use of backtracking to match it)</a>
+<span class="sourceLineNo">055</span><a id="line.55">    // Group 2 is the text inside the quotes, or inside the parens if no quotes</a>
+<span class="sourceLineNo">056</span><a id="line.56">    // Group 3 is any query parmameters (see issue TAP5-2106)</a>
+<span class="sourceLineNo">057</span><a id="line.57">    private final Pattern urlPattern = Pattern.compile(</a>
+<span class="sourceLineNo">058</span><a id="line.58">            "url" +</a>
+<span class="sourceLineNo">059</span><a id="line.59">                    "\\(" +                 // opening paren</a>
+<span class="sourceLineNo">060</span><a id="line.60">                    "\\s*" +</a>
+<span class="sourceLineNo">061</span><a id="line.61">                    "(['\"]?)" +            // group 1: optional single or double quote</a>
+<span class="sourceLineNo">062</span><a id="line.62">                    "(.+?)" +               // group 2: the main part of the URL, up to the first '#' or '?'</a>
+<span class="sourceLineNo">063</span><a id="line.63">                    "([\\#\\?].*?)?" +      // group 3: Optional '#' or '?' to end of string</a>
+<span class="sourceLineNo">064</span><a id="line.64">                    "\\1" +                 // optional closing single/double quote</a>
+<span class="sourceLineNo">065</span><a id="line.65">                    "\\s*" +</a>
+<span class="sourceLineNo">066</span><a id="line.66">                    "\\)");                 // matching close paren</a>
+<span class="sourceLineNo">067</span><a id="line.67"></a>
+<span class="sourceLineNo">068</span><a id="line.68">    // Does it start with a '/' or what looks like a scheme ("http:")?</a>
+<span class="sourceLineNo">069</span><a id="line.69">    private final Pattern completeURLPattern = Pattern.compile("^[#/]|(\\p{Alpha}\\w*:)");</a>
+<span class="sourceLineNo">070</span><a id="line.70"></a>
+<span class="sourceLineNo">071</span><a id="line.71">    private final OperationTracker tracker;</a>
+<span class="sourceLineNo">072</span><a id="line.72"></a>
+<span class="sourceLineNo">073</span><a id="line.73">    private final AssetSource assetSource;</a>
+<span class="sourceLineNo">074</span><a id="line.74"></a>
+<span class="sourceLineNo">075</span><a id="line.75">    private final AssetChecksumGenerator checksumGenerator;</a>
+<span class="sourceLineNo">076</span><a id="line.76"></a>
+<span class="sourceLineNo">077</span><a id="line.77">    private final Logger logger = LoggerFactory.getLogger(CSSURLRewriter.class);</a>
+<span class="sourceLineNo">078</span><a id="line.78"></a>
+<span class="sourceLineNo">079</span><a id="line.79">    private final boolean strictCssUrlRewriting;</a>
+<span class="sourceLineNo">080</span><a id="line.80"></a>
+<span class="sourceLineNo">081</span><a id="line.81">    private final ContentType CSS_CONTENT_TYPE = new ContentType("text/css");</a>
+<span class="sourceLineNo">082</span><a id="line.82"></a>
+<span class="sourceLineNo">083</span><a id="line.83">    public CSSURLRewriter(StreamableResourceSource delegate, OperationTracker tracker, AssetSource assetSource,</a>
+<span class="sourceLineNo">084</span><a id="line.84">                          AssetChecksumGenerator checksumGenerator, boolean strictCssUrlRewriting)</a>
+<span class="sourceLineNo">085</span><a id="line.85">    {</a>
+<span class="sourceLineNo">086</span><a id="line.86">        super(delegate);</a>
+<span class="sourceLineNo">087</span><a id="line.87">        this.tracker = tracker;</a>
+<span class="sourceLineNo">088</span><a id="line.88">        this.assetSource = assetSource;</a>
+<span class="sourceLineNo">089</span><a id="line.89">        this.checksumGenerator = checksumGenerator;</a>
+<span class="sourceLineNo">090</span><a id="line.90">        this.strictCssUrlRewriting = strictCssUrlRewriting;</a>
+<span class="sourceLineNo">091</span><a id="line.91">    }</a>
+<span class="sourceLineNo">092</span><a id="line.92"></a>
+<span class="sourceLineNo">093</span><a id="line.93">    @Override</a>
+<span class="sourceLineNo">094</span><a id="line.94">    public StreamableResource getStreamableResource(Resource baseResource, StreamableResourceProcessing processing, ResourceDependencies dependencies) throws IOException</a>
+<span class="sourceLineNo">095</span><a id="line.95">    {</a>
+<span class="sourceLineNo">096</span><a id="line.96">        StreamableResource base = delegate.getStreamableResource(baseResource, processing, dependencies);</a>
+<span class="sourceLineNo">097</span><a id="line.97"></a>
+<span class="sourceLineNo">098</span><a id="line.98">        if (base.getContentType().equals(CSS_CONTENT_TYPE))</a>
+<span class="sourceLineNo">099</span><a id="line.99">        {</a>
+<span class="sourceLineNo">100</span><a id="line.100">            return filter(base, baseResource);</a>
+<span class="sourceLineNo">101</span><a id="line.101">        }</a>
+<span class="sourceLineNo">102</span><a id="line.102"></a>
+<span class="sourceLineNo">103</span><a id="line.103">        return base;</a>
+<span class="sourceLineNo">104</span><a id="line.104">    }</a>
+<span class="sourceLineNo">105</span><a id="line.105"></a>
+<span class="sourceLineNo">106</span><a id="line.106">    private StreamableResource filter(final StreamableResource base, final Resource baseResource) throws IOException</a>
+<span class="sourceLineNo">107</span><a id="line.107">    {</a>
+<span class="sourceLineNo">108</span><a id="line.108">        return tracker.perform("Rewriting relative URLs in " + baseResource,</a>
+<span class="sourceLineNo">109</span><a id="line.109">                new IOOperation&lt;StreamableResource&gt;()</a>
+<span class="sourceLineNo">110</span><a id="line.110">                {</a>
+<span class="sourceLineNo">111</span><a id="line.111">                    public StreamableResource perform() throws IOException</a>
+<span class="sourceLineNo">112</span><a id="line.112">                    {</a>
+<span class="sourceLineNo">113</span><a id="line.113">                        String baseString = readAsString(base);</a>
+<span class="sourceLineNo">114</span><a id="line.114"></a>
+<span class="sourceLineNo">115</span><a id="line.115">                        String filtered = replaceURLs(baseString, baseResource);</a>
+<span class="sourceLineNo">116</span><a id="line.116"></a>
+<span class="sourceLineNo">117</span><a id="line.117">                        if (filtered == null)</a>
+<span class="sourceLineNo">118</span><a id="line.118">                        {</a>
+<span class="sourceLineNo">119</span><a id="line.119">                            // No URLs were replaced so no need to create a new StreamableResource</a>
+<span class="sourceLineNo">120</span><a id="line.120">                            return base;</a>
+<span class="sourceLineNo">121</span><a id="line.121">                        }</a>
+<span class="sourceLineNo">122</span><a id="line.122"></a>
+<span class="sourceLineNo">123</span><a id="line.123">                        BytestreamCache cache = new BytestreamCache(filtered.getBytes("UTF-8"));</a>
+<span class="sourceLineNo">124</span><a id="line.124"></a>
+<span class="sourceLineNo">125</span><a id="line.125">                        return new StreamableResourceImpl(base.getDescription(),</a>
+<span class="sourceLineNo">126</span><a id="line.126">                                CSS_CONTENT_TYPE,</a>
+<span class="sourceLineNo">127</span><a id="line.127">                                CompressionStatus.COMPRESSABLE,</a>
+<span class="sourceLineNo">128</span><a id="line.128">                                base.getLastModified(),</a>
+<span class="sourceLineNo">129</span><a id="line.129">                                cache, checksumGenerator, base.getResponseCustomizer());</a>
+<span class="sourceLineNo">130</span><a id="line.130">                    }</a>
+<span class="sourceLineNo">131</span><a id="line.131">                });</a>
+<span class="sourceLineNo">132</span><a id="line.132">    }</a>
+<span class="sourceLineNo">133</span><a id="line.133"></a>
+<span class="sourceLineNo">134</span><a id="line.134">    /**</a>
+<span class="sourceLineNo">135</span><a id="line.135">     * Replaces any relative URLs in the content for the resource and returns the content with</a>
+<span class="sourceLineNo">136</span><a id="line.136">     * the URLs expanded.</a>
+<span class="sourceLineNo">137</span><a id="line.137">     *</a>
+<span class="sourceLineNo">138</span><a id="line.138">     * @param input</a>
+<span class="sourceLineNo">139</span><a id="line.139">     *         content of the resource</a>
+<span class="sourceLineNo">140</span><a id="line.140">     * @param baseResource</a>
+<span class="sourceLineNo">141</span><a id="line.141">     *         resource used to resolve relative URLs</a>
+<span class="sourceLineNo">142</span><a id="line.142">     * @return replacement content, or null if no relative URLs in the content</a>
+<span class="sourceLineNo">143</span><a id="line.143">     */</a>
+<span class="sourceLineNo">144</span><a id="line.144">    private String replaceURLs(String input, Resource baseResource)</a>
+<span class="sourceLineNo">145</span><a id="line.145">    {</a>
+<span class="sourceLineNo">146</span><a id="line.146">        boolean didReplace = false;</a>
+<span class="sourceLineNo">147</span><a id="line.147"></a>
+<span class="sourceLineNo">148</span><a id="line.148">        StringBuffer output = new StringBuffer(input.length());</a>
+<span class="sourceLineNo">149</span><a id="line.149"></a>
+<span class="sourceLineNo">150</span><a id="line.150">        Matcher matcher = urlPattern.matcher(input);</a>
+<span class="sourceLineNo">151</span><a id="line.151"></a>
+<span class="sourceLineNo">152</span><a id="line.152">        while (matcher.find())</a>
+<span class="sourceLineNo">153</span><a id="line.153">        {</a>
+<span class="sourceLineNo">154</span><a id="line.154">            String url = matcher.group(2); // the string inside the quotes</a>
+<span class="sourceLineNo">155</span><a id="line.155"></a>
+<span class="sourceLineNo">156</span><a id="line.156">            // When the URL starts with a slash or a scheme (e.g. http: or data:) , there's no need</a>
+<span class="sourceLineNo">157</span><a id="line.157">            // to rewrite it (this is actually rare in Tapestry as you want to use relative URLs to</a>
+<span class="sourceLineNo">158</span><a id="line.158">            // leverage the asset pipeline.</a>
+<span class="sourceLineNo">159</span><a id="line.159">            Matcher completeURLMatcher = completeURLPattern.matcher(url);</a>
+<span class="sourceLineNo">160</span><a id="line.160">            boolean matchFound = completeURLMatcher.find();</a>
+<span class="sourceLineNo">161</span><a id="line.161">            boolean isAssetUrl = matchFound &amp;&amp; "asset:".equals(completeURLMatcher.group(1));</a>
+<span class="sourceLineNo">162</span><a id="line.162">            if (matchFound &amp;&amp; !isAssetUrl)</a>
+<span class="sourceLineNo">163</span><a id="line.163">            {</a>
+<span class="sourceLineNo">164</span><a id="line.164">                String queryParameters = matcher.group(3);</a>
+<span class="sourceLineNo">165</span><a id="line.165"></a>
+<span class="sourceLineNo">166</span><a id="line.166">                if (queryParameters != null)</a>
+<span class="sourceLineNo">167</span><a id="line.167">                {</a>
+<span class="sourceLineNo">168</span><a id="line.168">                    url = url + queryParameters;</a>
+<span class="sourceLineNo">169</span><a id="line.169">                }</a>
+<span class="sourceLineNo">170</span><a id="line.170"></a>
+<span class="sourceLineNo">171</span><a id="line.171">                // This may normalize single quotes, or missing quotes, to double quotes, but is not</a>
+<span class="sourceLineNo">172</span><a id="line.172">                // considered a real change, since all such variations are valid.</a>
+<span class="sourceLineNo">173</span><a id="line.173">                appendReplacement(matcher, output, url);</a>
+<span class="sourceLineNo">174</span><a id="line.174">                continue;</a>
+<span class="sourceLineNo">175</span><a id="line.175">            }</a>
+<span class="sourceLineNo">176</span><a id="line.176"></a>
+<span class="sourceLineNo">177</span><a id="line.177">            if (isAssetUrl)</a>
+<span class="sourceLineNo">178</span><a id="line.178">            {</a>
+<span class="sourceLineNo">179</span><a id="line.179">                // strip away the "asset:" prefix</a>
+<span class="sourceLineNo">180</span><a id="line.180">                url = url.substring(6);</a>
+<span class="sourceLineNo">181</span><a id="line.181">            }</a>
+<span class="sourceLineNo">182</span><a id="line.182"></a>
+<span class="sourceLineNo">183</span><a id="line.183">            Asset asset;</a>
+<span class="sourceLineNo">184</span><a id="line.184">            </a>
+<span class="sourceLineNo">185</span><a id="line.185">            // TAP5-2656</a>
+<span class="sourceLineNo">186</span><a id="line.186">            try </a>
+<span class="sourceLineNo">187</span><a id="line.187">            {</a>
+<span class="sourceLineNo">188</span><a id="line.188">                asset = assetSource.getAsset(baseResource, url, null);</a>
+<span class="sourceLineNo">189</span><a id="line.189">            }</a>
+<span class="sourceLineNo">190</span><a id="line.190">            catch (AssetNotFoundException e)</a>
+<span class="sourceLineNo">191</span><a id="line.191">            {</a>
+<span class="sourceLineNo">192</span><a id="line.192">                asset = null;</a>
+<span class="sourceLineNo">193</span><a id="line.193">            }</a>
+<span class="sourceLineNo">194</span><a id="line.194"></a>
+<span class="sourceLineNo">195</span><a id="line.195">            if (asset != null)</a>
+<span class="sourceLineNo">196</span><a id="line.196">            {</a>
+<span class="sourceLineNo">197</span><a id="line.197">                String assetURL = asset.toClientURL();</a>
+<span class="sourceLineNo">198</span><a id="line.198"></a>
+<span class="sourceLineNo">199</span><a id="line.199">                String queryParameters = matcher.group(3);</a>
+<span class="sourceLineNo">200</span><a id="line.200">                if (queryParameters != null)</a>
+<span class="sourceLineNo">201</span><a id="line.201">                {</a>
+<span class="sourceLineNo">202</span><a id="line.202">                    assetURL += queryParameters;</a>
+<span class="sourceLineNo">203</span><a id="line.203">                }</a>
+<span class="sourceLineNo">204</span><a id="line.204"></a>
+<span class="sourceLineNo">205</span><a id="line.205">                appendReplacement(matcher, output, assetURL);</a>
+<span class="sourceLineNo">206</span><a id="line.206"></a>
+<span class="sourceLineNo">207</span><a id="line.207">                didReplace = true;</a>
+<span class="sourceLineNo">208</span><a id="line.208"></a>
+<span class="sourceLineNo">209</span><a id="line.209">            } else</a>
+<span class="sourceLineNo">210</span><a id="line.210">            {</a>
+<span class="sourceLineNo">211</span><a id="line.211">                final String message = String.format("URL %s, referenced in file %s, doesn't exist.", url, baseResource.toURL(), baseResource);</a>
+<span class="sourceLineNo">212</span><a id="line.212">                if (strictCssUrlRewriting)</a>
+<span class="sourceLineNo">213</span><a id="line.213">                {</a>
+<span class="sourceLineNo">214</span><a id="line.214">                    throw new RuntimeException(message);</a>
+<span class="sourceLineNo">215</span><a id="line.215">                } else if (logger.isWarnEnabled())</a>
+<span class="sourceLineNo">216</span><a id="line.216">                {</a>
+<span class="sourceLineNo">217</span><a id="line.217">                    logger.warn(message);</a>
+<span class="sourceLineNo">218</span><a id="line.218">                }</a>
+<span class="sourceLineNo">219</span><a id="line.219">            }</a>
+<span class="sourceLineNo">220</span><a id="line.220"></a>
+<span class="sourceLineNo">221</span><a id="line.221">        }</a>
+<span class="sourceLineNo">222</span><a id="line.222"></a>
+<span class="sourceLineNo">223</span><a id="line.223">        if (!didReplace)</a>
+<span class="sourceLineNo">224</span><a id="line.224">        {</a>
+<span class="sourceLineNo">225</span><a id="line.225">            return null;</a>
+<span class="sourceLineNo">226</span><a id="line.226">        }</a>
+<span class="sourceLineNo">227</span><a id="line.227"></a>
+<span class="sourceLineNo">228</span><a id="line.228">        matcher.appendTail(output);</a>
+<span class="sourceLineNo">229</span><a id="line.229"></a>
+<span class="sourceLineNo">230</span><a id="line.230">        return output.toString();</a>
+<span class="sourceLineNo">231</span><a id="line.231">    }</a>
+<span class="sourceLineNo">232</span><a id="line.232"></a>
+<span class="sourceLineNo">233</span><a id="line.233">    private void appendReplacement(Matcher matcher, StringBuffer output, String assetURL)</a>
+<span class="sourceLineNo">234</span><a id="line.234">    {</a>
+<span class="sourceLineNo">235</span><a id="line.235">        matcher.appendReplacement(output, String.format("url(\"%s\")", assetURL));</a>
+<span class="sourceLineNo">236</span><a id="line.236">    }</a>
+<span class="sourceLineNo">237</span><a id="line.237"></a>
+<span class="sourceLineNo">238</span><a id="line.238"></a>
+<span class="sourceLineNo">239</span><a id="line.239">    // TODO: I'm thinking there's an (internal) service that should be created to make this more reusable.</a>
+<span class="sourceLineNo">240</span><a id="line.240">    private String readAsString(StreamableResource resource) throws IOException</a>
+<span class="sourceLineNo">241</span><a id="line.241">    {</a>
+<span class="sourceLineNo">242</span><a id="line.242">        StringBuffer result = new StringBuffer(resource.getSize());</a>
+<span class="sourceLineNo">243</span><a id="line.243">        char[] buffer = new char[5000];</a>
+<span class="sourceLineNo">244</span><a id="line.244"></a>
+<span class="sourceLineNo">245</span><a id="line.245">        InputStream is = resource.openStream();</a>
+<span class="sourceLineNo">246</span><a id="line.246"></a>
+<span class="sourceLineNo">247</span><a id="line.247">        InputStreamReader reader = new InputStreamReader(is, "UTF-8");</a>
+<span class="sourceLineNo">248</span><a id="line.248"></a>
+<span class="sourceLineNo">249</span><a id="line.249">        try</a>
+<span class="sourceLineNo">250</span><a id="line.250">        {</a>
+<span class="sourceLineNo">251</span><a id="line.251"></a>
+<span class="sourceLineNo">252</span><a id="line.252">            while (true)</a>
+<span class="sourceLineNo">253</span><a id="line.253">            {</a>
+<span class="sourceLineNo">254</span><a id="line.254">                int length = reader.read(buffer);</a>
+<span class="sourceLineNo">255</span><a id="line.255"></a>
+<span class="sourceLineNo">256</span><a id="line.256">                if (length &lt; 0)</a>
+<span class="sourceLineNo">257</span><a id="line.257">                {</a>
+<span class="sourceLineNo">258</span><a id="line.258">                    break;</a>
+<span class="sourceLineNo">259</span><a id="line.259">                }</a>
+<span class="sourceLineNo">260</span><a id="line.260"></a>
+<span class="sourceLineNo">261</span><a id="line.261">                result.append(buffer, 0, length);</a>
+<span class="sourceLineNo">262</span><a id="line.262">            }</a>
+<span class="sourceLineNo">263</span><a id="line.263">        } finally</a>
+<span class="sourceLineNo">264</span><a id="line.264">        {</a>
+<span class="sourceLineNo">265</span><a id="line.265">            reader.close();</a>
+<span class="sourceLineNo">266</span><a id="line.266">            is.close();</a>
+<span class="sourceLineNo">267</span><a id="line.267">        }</a>
+<span class="sourceLineNo">268</span><a id="line.268"></a>
+<span class="sourceLineNo">269</span><a id="line.269">        return result.toString();</a>
+<span class="sourceLineNo">270</span><a id="line.270">    }</a>
+<span class="sourceLineNo">271</span><a id="line.271">}</a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</pre>
+</div>
+</main>
+</body>
+</html>

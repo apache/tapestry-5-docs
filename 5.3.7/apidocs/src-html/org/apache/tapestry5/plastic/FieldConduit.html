@@ -1,0 +1,116 @@
+<HTML>
+<BODY BGCOLOR="white">
+<PRE>
+<FONT color="green">001</FONT>    // Copyright 2011 The Apache Software Foundation<a name="line.1"></a>
+<FONT color="green">002</FONT>    //<a name="line.2"></a>
+<FONT color="green">003</FONT>    // Licensed under the Apache License, Version 2.0 (the "License");<a name="line.3"></a>
+<FONT color="green">004</FONT>    // you may not use this file except in compliance with the License.<a name="line.4"></a>
+<FONT color="green">005</FONT>    // You may obtain a copy of the License at<a name="line.5"></a>
+<FONT color="green">006</FONT>    //<a name="line.6"></a>
+<FONT color="green">007</FONT>    // http://www.apache.org/licenses/LICENSE-2.0<a name="line.7"></a>
+<FONT color="green">008</FONT>    //<a name="line.8"></a>
+<FONT color="green">009</FONT>    // Unless required by applicable law or agreed to in writing, software<a name="line.9"></a>
+<FONT color="green">010</FONT>    // distributed under the License is distributed on an "AS IS" BASIS,<a name="line.10"></a>
+<FONT color="green">011</FONT>    // WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.<a name="line.11"></a>
+<FONT color="green">012</FONT>    // See the License for the specific language governing permissions and<a name="line.12"></a>
+<FONT color="green">013</FONT>    // limitations under the License.<a name="line.13"></a>
+<FONT color="green">014</FONT>    <a name="line.14"></a>
+<FONT color="green">015</FONT>    package org.apache.tapestry5.plastic;<a name="line.15"></a>
+<FONT color="green">016</FONT>    <a name="line.16"></a>
+<FONT color="green">017</FONT>    /**<a name="line.17"></a>
+<FONT color="green">018</FONT>     * A {@link FieldConduit} is an object that effectively &lt;em&gt;replaces&lt;/em&gt; the field in the instantiated object.<a name="line.18"></a>
+<FONT color="green">019</FONT>     * All reads and writes of the field are replaced with invocations on the conduit. Once a field's access is replaced<a name="line.19"></a>
+<FONT color="green">020</FONT>     * with a conduit, the field itself is no longer used. The conduit will even see initializations of the field.<a name="line.20"></a>
+<FONT color="green">021</FONT>     * &lt;p&gt;<a name="line.21"></a>
+<FONT color="green">022</FONT>     * In Aspect Oriented Programming terms, a FieldConduit allows you to advise read and write access to the field.<a name="line.22"></a>
+<FONT color="green">023</FONT>     * &lt;p&gt;<a name="line.23"></a>
+<FONT color="green">024</FONT>     * If a field has both a FieldConduit and a {@link FieldHandle}, then the methods of the FieldHandle will be connected<a name="line.24"></a>
+<FONT color="green">025</FONT>     * to the methods of the FieldConduit.<a name="line.25"></a>
+<FONT color="green">026</FONT>     */<a name="line.26"></a>
+<FONT color="green">027</FONT>    public interface FieldConduit&lt;T&gt;<a name="line.27"></a>
+<FONT color="green">028</FONT>    {<a name="line.28"></a>
+<FONT color="green">029</FONT>        /**<a name="line.29"></a>
+<FONT color="green">030</FONT>         * Invoked when the field is read.<a name="line.30"></a>
+<FONT color="green">031</FONT>         * <a name="line.31"></a>
+<FONT color="green">032</FONT>         * @param instance<a name="line.32"></a>
+<FONT color="green">033</FONT>         *            the instance containing the field<a name="line.33"></a>
+<FONT color="green">034</FONT>         * @param context<a name="line.34"></a>
+<FONT color="green">035</FONT>         *            (see {@link ClassInstantiator#with(Class, Object)})<a name="line.35"></a>
+<FONT color="green">036</FONT>         */<a name="line.36"></a>
+<FONT color="green">037</FONT>        T get(Object instance, InstanceContext context);<a name="line.37"></a>
+<FONT color="green">038</FONT>    <a name="line.38"></a>
+<FONT color="green">039</FONT>        /**<a name="line.39"></a>
+<FONT color="green">040</FONT>         * Invoked when the field's value is updated.<a name="line.40"></a>
+<FONT color="green">041</FONT>         * <a name="line.41"></a>
+<FONT color="green">042</FONT>         * @param instance<a name="line.42"></a>
+<FONT color="green">043</FONT>         *            the instance containing the field<a name="line.43"></a>
+<FONT color="green">044</FONT>         * @param context<a name="line.44"></a>
+<FONT color="green">045</FONT>         *            (see {@link ClassInstantiator#with(Class, Object)})<a name="line.45"></a>
+<FONT color="green">046</FONT>         * @param newValue<a name="line.46"></a>
+<FONT color="green">047</FONT>         *            value assigned to the field<a name="line.47"></a>
+<FONT color="green">048</FONT>         */<a name="line.48"></a>
+<FONT color="green">049</FONT>        void set(Object instance, InstanceContext context, T newValue);<a name="line.49"></a>
+<FONT color="green">050</FONT>    }<a name="line.50"></a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</PRE>
+</BODY>
+</HTML>

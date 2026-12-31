@@ -1,0 +1,215 @@
+<HTML>
+<BODY BGCOLOR="white">
+<PRE>
+<FONT color="green">001</FONT>    // Copyright 2007, 2008, 2010, 2011 The Apache Software Foundation<a name="line.1"></a>
+<FONT color="green">002</FONT>    //<a name="line.2"></a>
+<FONT color="green">003</FONT>    // Licensed under the Apache License, Version 2.0 (the "License");<a name="line.3"></a>
+<FONT color="green">004</FONT>    // you may not use this file except in compliance with the License.<a name="line.4"></a>
+<FONT color="green">005</FONT>    // You may obtain a copy of the License at<a name="line.5"></a>
+<FONT color="green">006</FONT>    //<a name="line.6"></a>
+<FONT color="green">007</FONT>    // http://www.apache.org/licenses/LICENSE-2.0<a name="line.7"></a>
+<FONT color="green">008</FONT>    //<a name="line.8"></a>
+<FONT color="green">009</FONT>    // Unless required by applicable law or agreed to in writing, software<a name="line.9"></a>
+<FONT color="green">010</FONT>    // distributed under the License is distributed on an "AS IS" BASIS,<a name="line.10"></a>
+<FONT color="green">011</FONT>    // WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.<a name="line.11"></a>
+<FONT color="green">012</FONT>    // See the License for the specific language governing permissions and<a name="line.12"></a>
+<FONT color="green">013</FONT>    // limitations under the License.<a name="line.13"></a>
+<FONT color="green">014</FONT>    <a name="line.14"></a>
+<FONT color="green">015</FONT>    package org.apache.tapestry5.corelib.components;<a name="line.15"></a>
+<FONT color="green">016</FONT>    <a name="line.16"></a>
+<FONT color="green">017</FONT>    import org.apache.tapestry5.BindingConstants;<a name="line.17"></a>
+<FONT color="green">018</FONT>    import org.apache.tapestry5.ComponentResources;<a name="line.18"></a>
+<FONT color="green">019</FONT>    import org.apache.tapestry5.annotations.Parameter;<a name="line.19"></a>
+<FONT color="green">020</FONT>    import org.apache.tapestry5.annotations.Property;<a name="line.20"></a>
+<FONT color="green">021</FONT>    import org.apache.tapestry5.annotations.SupportsInformalParameters;<a name="line.21"></a>
+<FONT color="green">022</FONT>    import org.apache.tapestry5.beaneditor.BeanModel;<a name="line.22"></a>
+<FONT color="green">023</FONT>    import org.apache.tapestry5.beaneditor.PropertyModel;<a name="line.23"></a>
+<FONT color="green">024</FONT>    import org.apache.tapestry5.internal.beaneditor.BeanModelUtils;<a name="line.24"></a>
+<FONT color="green">025</FONT>    import org.apache.tapestry5.ioc.annotations.Inject;<a name="line.25"></a>
+<FONT color="green">026</FONT>    import org.apache.tapestry5.services.BeanModelSource;<a name="line.26"></a>
+<FONT color="green">027</FONT>    <a name="line.27"></a>
+<FONT color="green">028</FONT>    /**<a name="line.28"></a>
+<FONT color="green">029</FONT>     * Used to display the properties of a bean, using an underlying {@link BeanModel}. The output definition list: a<a name="line.29"></a>
+<FONT color="green">030</FONT>     * &amp;lt;dl&amp;gt; element containing a series of &amp;lt;dt&amp;gt;/&amp;lt;dd&amp;gt; pairs. The property label is used as the &amp;lt;dt&amp;gt;<a name="line.30"></a>
+<FONT color="green">031</FONT>     * and the property value (formatted as per the datatype) is the &amp;lt;dd&amp;gt;. Only properties that have a known data type<a name="line.31"></a>
+<FONT color="green">032</FONT>     * are displayed.<a name="line.32"></a>
+<FONT color="green">033</FONT>     * &lt;p/&gt;<a name="line.33"></a>
+<FONT color="green">034</FONT>     * The property id is used as the class attribute of the &amp;lt;dt&amp;gt; and &amp;lt;dd&amp;gt; element, allowing CSS customization<a name="line.34"></a>
+<FONT color="green">035</FONT>     * per property. This does not occur when lean is bound to true.<a name="line.35"></a>
+<FONT color="green">036</FONT>     * &lt;p/&gt;<a name="line.36"></a>
+<FONT color="green">037</FONT>     * The outer &amp;lt;dl&amp;gt; element has the CSS class "t-beandisplay".<a name="line.37"></a>
+<FONT color="green">038</FONT>     * <a name="line.38"></a>
+<FONT color="green">039</FONT>     * @see org.apache.tapestry5.beaneditor.DataType<a name="line.39"></a>
+<FONT color="green">040</FONT>     * @see BeanModel<a name="line.40"></a>
+<FONT color="green">041</FONT>     * @tapestrydoc<a name="line.41"></a>
+<FONT color="green">042</FONT>     * @see BeanEditForm<a name="line.42"></a>
+<FONT color="green">043</FONT>     * @see Grid<a name="line.43"></a>
+<FONT color="green">044</FONT>     */<a name="line.44"></a>
+<FONT color="green">045</FONT>    @SupportsInformalParameters<a name="line.45"></a>
+<FONT color="green">046</FONT>    public class BeanDisplay<a name="line.46"></a>
+<FONT color="green">047</FONT>    {<a name="line.47"></a>
+<FONT color="green">048</FONT>    <a name="line.48"></a>
+<FONT color="green">049</FONT>        /**<a name="line.49"></a>
+<FONT color="green">050</FONT>         * The object to be rendered; if not explicitly bound, a default binding to a property whose name matches this<a name="line.50"></a>
+<FONT color="green">051</FONT>         * component's id will be used.<a name="line.51"></a>
+<FONT color="green">052</FONT>         */<a name="line.52"></a>
+<FONT color="green">053</FONT>        @Parameter(required = true, allowNull = false, autoconnect = true)<a name="line.53"></a>
+<FONT color="green">054</FONT>        @Property(write = false)<a name="line.54"></a>
+<FONT color="green">055</FONT>        private Object object;<a name="line.55"></a>
+<FONT color="green">056</FONT>    <a name="line.56"></a>
+<FONT color="green">057</FONT>        /**<a name="line.57"></a>
+<FONT color="green">058</FONT>         * If true, then the CSS class attribute on the &amp;lt;dt&amp;gt; and &amp;lt;dd&amp;gt; elements will be ommitted.<a name="line.58"></a>
+<FONT color="green">059</FONT>         */<a name="line.59"></a>
+<FONT color="green">060</FONT>        @Parameter(value = "false")<a name="line.60"></a>
+<FONT color="green">061</FONT>        private boolean lean;<a name="line.61"></a>
+<FONT color="green">062</FONT>    <a name="line.62"></a>
+<FONT color="green">063</FONT>        /**<a name="line.63"></a>
+<FONT color="green">064</FONT>         * The model that identifies the parameters to be edited, their order, and every other aspect. If not specified, a<a name="line.64"></a>
+<FONT color="green">065</FONT>         * default bean model will be created from the type of the object bound to the object parameter. The add, include,<a name="line.65"></a>
+<FONT color="green">066</FONT>         * exclude and reorder<a name="line.66"></a>
+<FONT color="green">067</FONT>         * parameters are &lt;em&gt;only&lt;/em&gt; applied to a default model, not an explicitly provided one.<a name="line.67"></a>
+<FONT color="green">068</FONT>         */<a name="line.68"></a>
+<FONT color="green">069</FONT>        @Parameter<a name="line.69"></a>
+<FONT color="green">070</FONT>        @Property(write = false)<a name="line.70"></a>
+<FONT color="green">071</FONT>        private BeanModel model;<a name="line.71"></a>
+<FONT color="green">072</FONT>        /**<a name="line.72"></a>
+<FONT color="green">073</FONT>         * A comma-separated list of property names to be retained from the<a name="line.73"></a>
+<FONT color="green">074</FONT>         * {@link org.apache.tapestry5.beaneditor.BeanModel} (only used<a name="line.74"></a>
+<FONT color="green">075</FONT>         * when a default model is created automatically).<a name="line.75"></a>
+<FONT color="green">076</FONT>         * Only these properties will be retained, and the properties will also be reordered. The names are<a name="line.76"></a>
+<FONT color="green">077</FONT>         * case-insensitive.<a name="line.77"></a>
+<FONT color="green">078</FONT>         */<a name="line.78"></a>
+<FONT color="green">079</FONT>        @Parameter(defaultPrefix = BindingConstants.LITERAL)<a name="line.79"></a>
+<FONT color="green">080</FONT>        private String include;<a name="line.80"></a>
+<FONT color="green">081</FONT>    <a name="line.81"></a>
+<FONT color="green">082</FONT>        /**<a name="line.82"></a>
+<FONT color="green">083</FONT>         * A comma-separated list of property names to be removed from the {@link org.apache.tapestry5.beaneditor.BeanModel}<a name="line.83"></a>
+<FONT color="green">084</FONT>         * (only used<a name="line.84"></a>
+<FONT color="green">085</FONT>         * when a default model is created automatically).<a name="line.85"></a>
+<FONT color="green">086</FONT>         * The names are case-insensitive.<a name="line.86"></a>
+<FONT color="green">087</FONT>         */<a name="line.87"></a>
+<FONT color="green">088</FONT>        @Parameter(defaultPrefix = BindingConstants.LITERAL)<a name="line.88"></a>
+<FONT color="green">089</FONT>        private String exclude;<a name="line.89"></a>
+<FONT color="green">090</FONT>    <a name="line.90"></a>
+<FONT color="green">091</FONT>        /**<a name="line.91"></a>
+<FONT color="green">092</FONT>         * A comma-separated list of property names indicating the order in which the properties should be presented. The<a name="line.92"></a>
+<FONT color="green">093</FONT>         * names are case insensitive. Any properties not indicated in the list will be appended to the end of the display<a name="line.93"></a>
+<FONT color="green">094</FONT>         * orde. Only used<a name="line.94"></a>
+<FONT color="green">095</FONT>         * when a default model is created automatically.<a name="line.95"></a>
+<FONT color="green">096</FONT>         */<a name="line.96"></a>
+<FONT color="green">097</FONT>        @Parameter(defaultPrefix = BindingConstants.LITERAL)<a name="line.97"></a>
+<FONT color="green">098</FONT>        private String reorder;<a name="line.98"></a>
+<FONT color="green">099</FONT>    <a name="line.99"></a>
+<FONT color="green">100</FONT>        /**<a name="line.100"></a>
+<FONT color="green">101</FONT>         * A comma-separated list of property names to be added to the {@link org.apache.tapestry5.beaneditor.BeanModel}<a name="line.101"></a>
+<FONT color="green">102</FONT>         * (only used<a name="line.102"></a>
+<FONT color="green">103</FONT>         * when a default model is created automatically).<a name="line.103"></a>
+<FONT color="green">104</FONT>         */<a name="line.104"></a>
+<FONT color="green">105</FONT>        @Parameter(defaultPrefix = BindingConstants.LITERAL)<a name="line.105"></a>
+<FONT color="green">106</FONT>        private String add;<a name="line.106"></a>
+<FONT color="green">107</FONT>    <a name="line.107"></a>
+<FONT color="green">108</FONT>        /**<a name="line.108"></a>
+<FONT color="green">109</FONT>         * Where to search for local overrides of property display blocks as block parameters. Further, the container of the<a name="line.109"></a>
+<FONT color="green">110</FONT>         * overrides is used as the source for overridden validation messages. This is normally the component itself, but<a name="line.110"></a>
+<FONT color="green">111</FONT>         * when the component is used within a BeanEditForm, it will be the BeanEditForm's block parameter that will be<a name="line.111"></a>
+<FONT color="green">112</FONT>         * searched.<a name="line.112"></a>
+<FONT color="green">113</FONT>         */<a name="line.113"></a>
+<FONT color="green">114</FONT>        @Parameter(value = "componentResources")<a name="line.114"></a>
+<FONT color="green">115</FONT>        @Property(write = false)<a name="line.115"></a>
+<FONT color="green">116</FONT>        private ComponentResources overrides;<a name="line.116"></a>
+<FONT color="green">117</FONT>    <a name="line.117"></a>
+<FONT color="green">118</FONT>        @Inject<a name="line.118"></a>
+<FONT color="green">119</FONT>        private ComponentResources resources;<a name="line.119"></a>
+<FONT color="green">120</FONT>    <a name="line.120"></a>
+<FONT color="green">121</FONT>        @Inject<a name="line.121"></a>
+<FONT color="green">122</FONT>        private BeanModelSource modelSource;<a name="line.122"></a>
+<FONT color="green">123</FONT>    <a name="line.123"></a>
+<FONT color="green">124</FONT>        @Property<a name="line.124"></a>
+<FONT color="green">125</FONT>        private String propertyName;<a name="line.125"></a>
+<FONT color="green">126</FONT>    <a name="line.126"></a>
+<FONT color="green">127</FONT>        void setupRender()<a name="line.127"></a>
+<FONT color="green">128</FONT>        {<a name="line.128"></a>
+<FONT color="green">129</FONT>            if (model == null)<a name="line.129"></a>
+<FONT color="green">130</FONT>            {<a name="line.130"></a>
+<FONT color="green">131</FONT>                model = modelSource.createDisplayModel(object.getClass(), overrides.getContainerMessages());<a name="line.131"></a>
+<FONT color="green">132</FONT>    <a name="line.132"></a>
+<FONT color="green">133</FONT>                BeanModelUtils.modify(model, add, include, exclude, reorder);<a name="line.133"></a>
+<FONT color="green">134</FONT>            }<a name="line.134"></a>
+<FONT color="green">135</FONT>        }<a name="line.135"></a>
+<FONT color="green">136</FONT>    <a name="line.136"></a>
+<FONT color="green">137</FONT>        /**<a name="line.137"></a>
+<FONT color="green">138</FONT>         * Returns the property model for the current property.<a name="line.138"></a>
+<FONT color="green">139</FONT>         */<a name="line.139"></a>
+<FONT color="green">140</FONT>        public PropertyModel getPropertyModel()<a name="line.140"></a>
+<FONT color="green">141</FONT>        {<a name="line.141"></a>
+<FONT color="green">142</FONT>            return model.get(propertyName);<a name="line.142"></a>
+<FONT color="green">143</FONT>        }<a name="line.143"></a>
+<FONT color="green">144</FONT>    <a name="line.144"></a>
+<FONT color="green">145</FONT>        public String getPropertyClass()<a name="line.145"></a>
+<FONT color="green">146</FONT>        {<a name="line.146"></a>
+<FONT color="green">147</FONT>            return lean ? null : getPropertyModel().getId();<a name="line.147"></a>
+<FONT color="green">148</FONT>        }<a name="line.148"></a>
+<FONT color="green">149</FONT>    }<a name="line.149"></a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</PRE>
+</BODY>
+</HTML>

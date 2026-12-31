@@ -1,0 +1,163 @@
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+<title>Source code</title>
+<link rel="stylesheet" type="text/css" href="../../../../../../../stylesheet7.css" title="Style">
+</head>
+<body>
+<main role="main">
+<div class="sourceContainer">
+<pre><span class="sourceLineNo">001</span><a id="line.1">// Copyright 2012 The Apache Software Foundation</a>
+<span class="sourceLineNo">002</span><a id="line.2">//</a>
+<span class="sourceLineNo">003</span><a id="line.3">// Licensed under the Apache License, Version 2.0 (the "License");</a>
+<span class="sourceLineNo">004</span><a id="line.4">// you may not use this file except in compliance with the License.</a>
+<span class="sourceLineNo">005</span><a id="line.5">// You may obtain a copy of the License at</a>
+<span class="sourceLineNo">006</span><a id="line.6">//</a>
+<span class="sourceLineNo">007</span><a id="line.7">//     http://www.apache.org/licenses/LICENSE-2.0</a>
+<span class="sourceLineNo">008</span><a id="line.8">//</a>
+<span class="sourceLineNo">009</span><a id="line.9">// Unless required by applicable law or agreed to in writing, software</a>
+<span class="sourceLineNo">010</span><a id="line.10">// distributed under the License is distributed on an "AS IS" BASIS,</a>
+<span class="sourceLineNo">011</span><a id="line.11">// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</a>
+<span class="sourceLineNo">012</span><a id="line.12">// See the License for the specific language governing permissions and</a>
+<span class="sourceLineNo">013</span><a id="line.13">// limitations under the License.</a>
+<span class="sourceLineNo">014</span><a id="line.14"></a>
+<span class="sourceLineNo">015</span><a id="line.15">package org.apache.tapestry5.commons.internal.util;</a>
+<span class="sourceLineNo">016</span><a id="line.16"></a>
+<span class="sourceLineNo">017</span><a id="line.17">import java.util.concurrent.locks.Lock;</a>
+<span class="sourceLineNo">018</span><a id="line.18">import java.util.concurrent.locks.ReentrantReadWriteLock;</a>
+<span class="sourceLineNo">019</span><a id="line.19"></a>
+<span class="sourceLineNo">020</span><a id="line.20">/**</a>
+<span class="sourceLineNo">021</span><a id="line.21"> * Base class for classes that need to manage a ReadWriteLock.</a>
+<span class="sourceLineNo">022</span><a id="line.22"> */</a>
+<span class="sourceLineNo">023</span><a id="line.23">public abstract class LockSupport</a>
+<span class="sourceLineNo">024</span><a id="line.24">{</a>
+<span class="sourceLineNo">025</span><a id="line.25">    private final Lock readLock, writeLock;</a>
+<span class="sourceLineNo">026</span><a id="line.26"></a>
+<span class="sourceLineNo">027</span><a id="line.27">    protected LockSupport()</a>
+<span class="sourceLineNo">028</span><a id="line.28">    {</a>
+<span class="sourceLineNo">029</span><a id="line.29">        ReentrantReadWriteLock lock = new ReentrantReadWriteLock();</a>
+<span class="sourceLineNo">030</span><a id="line.30"></a>
+<span class="sourceLineNo">031</span><a id="line.31">        readLock = lock.readLock();</a>
+<span class="sourceLineNo">032</span><a id="line.32">        writeLock = lock.writeLock();</a>
+<span class="sourceLineNo">033</span><a id="line.33">    }</a>
+<span class="sourceLineNo">034</span><a id="line.34"></a>
+<span class="sourceLineNo">035</span><a id="line.35">    /**</a>
+<span class="sourceLineNo">036</span><a id="line.36">     * Locks the shared read lock. Any number of threads may lock the read lock at the same time.</a>
+<span class="sourceLineNo">037</span><a id="line.37">     */</a>
+<span class="sourceLineNo">038</span><a id="line.38">    protected final void acquireReadLock()</a>
+<span class="sourceLineNo">039</span><a id="line.39">    {</a>
+<span class="sourceLineNo">040</span><a id="line.40">        readLock.lock();</a>
+<span class="sourceLineNo">041</span><a id="line.41">    }</a>
+<span class="sourceLineNo">042</span><a id="line.42"></a>
+<span class="sourceLineNo">043</span><a id="line.43">    /**</a>
+<span class="sourceLineNo">044</span><a id="line.44">     * Takes the exclusive write lock. Once started, no other thread lock the read or write lock. When this method returns,</a>
+<span class="sourceLineNo">045</span><a id="line.45">     * this thread will have locked the write lock and no other thread will have either the read or write lock.</a>
+<span class="sourceLineNo">046</span><a id="line.46">     * Note that this thread must first drop the read lock (if it has it) before attempting to take the write lock, or this method will block forever.</a>
+<span class="sourceLineNo">047</span><a id="line.47">     */</a>
+<span class="sourceLineNo">048</span><a id="line.48">    protected final void takeWriteLock()</a>
+<span class="sourceLineNo">049</span><a id="line.49">    {</a>
+<span class="sourceLineNo">050</span><a id="line.50">        writeLock.lock();</a>
+<span class="sourceLineNo">051</span><a id="line.51">    }</a>
+<span class="sourceLineNo">052</span><a id="line.52"></a>
+<span class="sourceLineNo">053</span><a id="line.53">    /**</a>
+<span class="sourceLineNo">054</span><a id="line.54">     * Releases the shared read lock.</a>
+<span class="sourceLineNo">055</span><a id="line.55">     */</a>
+<span class="sourceLineNo">056</span><a id="line.56">    protected final void releaseReadLock()</a>
+<span class="sourceLineNo">057</span><a id="line.57">    {</a>
+<span class="sourceLineNo">058</span><a id="line.58">        readLock.unlock();</a>
+<span class="sourceLineNo">059</span><a id="line.59">    }</a>
+<span class="sourceLineNo">060</span><a id="line.60"></a>
+<span class="sourceLineNo">061</span><a id="line.61">    /**</a>
+<span class="sourceLineNo">062</span><a id="line.62">     * Releases the  exclusive read lock.</a>
+<span class="sourceLineNo">063</span><a id="line.63">     */</a>
+<span class="sourceLineNo">064</span><a id="line.64">    protected final void releaseWriteLock()</a>
+<span class="sourceLineNo">065</span><a id="line.65">    {</a>
+<span class="sourceLineNo">066</span><a id="line.66">        writeLock.unlock();</a>
+<span class="sourceLineNo">067</span><a id="line.67">    }</a>
+<span class="sourceLineNo">068</span><a id="line.68"></a>
+<span class="sourceLineNo">069</span><a id="line.69">    /**</a>
+<span class="sourceLineNo">070</span><a id="line.70">     * Releases the read lock, then takes the write lock. There's a short window where the thread will have neither lock:</a>
+<span class="sourceLineNo">071</span><a id="line.71">     * during that window, some other thread may have a chance to take the write lock. In code, you'll often see a second check</a>
+<span class="sourceLineNo">072</span><a id="line.72">     * inside the code that has the write lock to see if the update to perform is still necessary.</a>
+<span class="sourceLineNo">073</span><a id="line.73">     */</a>
+<span class="sourceLineNo">074</span><a id="line.74">    protected final void upgradeReadLockToWriteLock()</a>
+<span class="sourceLineNo">075</span><a id="line.75">    {</a>
+<span class="sourceLineNo">076</span><a id="line.76">        releaseReadLock();</a>
+<span class="sourceLineNo">077</span><a id="line.77">        // This is that instant where another thread may grab the write lock. Very rare, but possible.</a>
+<span class="sourceLineNo">078</span><a id="line.78">        takeWriteLock();</a>
+<span class="sourceLineNo">079</span><a id="line.79">    }</a>
+<span class="sourceLineNo">080</span><a id="line.80"></a>
+<span class="sourceLineNo">081</span><a id="line.81">    /**</a>
+<span class="sourceLineNo">082</span><a id="line.82">     * Takes the read lock then releases the write lock.</a>
+<span class="sourceLineNo">083</span><a id="line.83">     */</a>
+<span class="sourceLineNo">084</span><a id="line.84">    protected final void downgradeWriteLockToReadLock()</a>
+<span class="sourceLineNo">085</span><a id="line.85">    {</a>
+<span class="sourceLineNo">086</span><a id="line.86">        acquireReadLock();</a>
+<span class="sourceLineNo">087</span><a id="line.87">        releaseWriteLock();</a>
+<span class="sourceLineNo">088</span><a id="line.88">    }</a>
+<span class="sourceLineNo">089</span><a id="line.89">}</a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</pre>
+</div>
+</main>
+</body>
+</html>

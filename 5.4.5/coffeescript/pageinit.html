@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+  <title>pageinit.coffee</title>
+  <meta http-equiv="content-type" content="text/html; charset=UTF-8">
+  <meta name="viewport" content="width=device-width, target-densitydpi=160dpi, initial-scale=1.0; maximum-scale=1.0; user-scalable=0;">
+  <link rel="stylesheet" media="all" href="docco.css" />
+</head>
+<body>
+  <div id="container">
+    <div id="background"></div>
+    
+      <ul id="jump_to">
+        <li>
+          <a class="large" href="javascript:void(0);">Jump To &hellip;</a>
+          <a class="small" href="javascript:void(0);">+</a>
+          <div id="jump_wrapper">
+          <div id="jump_page">
+            
+              
+              <a class="source" href="beanvalidator-validation.html">
+                beanvalidator-validation.coffee
+              </a>
+            
+              
+              <a class="source" href="ajax.html">
+                ajax.coffee
+              </a>
+            
+              
+              <a class="source" href="ajaxformloop.html">
+                ajaxformloop.coffee
+              </a>
+            
+              
+              <a class="source" href="alert.html">
+                alert.coffee
+              </a>
+            
+              
+              <a class="source" href="autocomplete.html">
+                autocomplete.coffee
+              </a>
+            
+              
+              <a class="source" href="bootstrap.html">
+                bootstrap.coffee
+              </a>
+            
+              
+              <a class="source" href="confirm-click.html">
+                confirm-click.coffee
+              </a>
+            
+              
+              <a class="source" href="console.html">
+                console.coffee
+              </a>
+            
+              
+              <a class="source" href="datefield.html">
+                datefield.coffee
+              </a>
+            
+              
+              <a class="source" href="events.html">
+                events.coffee
+              </a>
+            
+              
+              <a class="source" href="exception-display.html">
+                exception-display.coffee
+              </a>
+            
+              
+              <a class="source" href="exception-frame.html">
+                exception-frame.coffee
+              </a>
+            
+              
+              <a class="source" href="fields.html">
+                fields.coffee
+              </a>
+            
+              
+              <a class="source" href="form-fragment.html">
+                form-fragment.coffee
+              </a>
+            
+              
+              <a class="source" href="forms.html">
+                forms.coffee
+              </a>
+            
+              
+              <a class="source" href="init.html">
+                init.coffee
+              </a>
+            
+              
+              <a class="source" href="localdate.html">
+                localdate.coffee
+              </a>
+            
+              
+              <a class="source" href="messages.html">
+                messages.coffee
+              </a>
+            
+              
+              <a class="source" href="moment.html">
+                moment.coffee
+              </a>
+            
+              
+              <a class="source" href="pageinit.html">
+                pageinit.coffee
+              </a>
+            
+              
+              <a class="source" href="palette.html">
+                palette.coffee
+              </a>
+            
+              
+              <a class="source" href="select.html">
+                select.coffee
+              </a>
+            
+              
+              <a class="source" href="time-interval.html">
+                time-interval.coffee
+              </a>
+            
+              
+              <a class="source" href="tree.html">
+                tree.coffee
+              </a>
+            
+              
+              <a class="source" href="utils.html">
+                utils.coffee
+              </a>
+            
+              
+              <a class="source" href="validation.html">
+                validation.coffee
+              </a>
+            
+              
+              <a class="source" href="zone-refresh.html">
+                zone-refresh.coffee
+              </a>
+            
+              
+              <a class="source" href="zone.html">
+                zone.coffee
+              </a>
+            
+          </div>
+        </li>
+      </ul>
+    
+    <ul class="sections">
+        
+          <li id="title">
+              <div class="annotation">
+                  <h1>pageinit.coffee</h1>
+              </div>
+          </li>
+        
+        
+        
+        <li id="section-1">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-1">&#182;</a>
+              </div>
+              <p>Licensed under the Apache License, Version 2.0 (the “License”);
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at</p>
+<pre><code><span class="hljs-attribute">http</span>:<span class="hljs-comment">#www.apache.org/licenses/LICENSE-2.0</span>
+</code></pre><p>Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an “AS IS” BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.</p>
+
+            </div>
+            
+        </li>
+        
+        
+        <li id="section-2">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-2">&#182;</a>
+              </div>
+              <h2 id="t5-core-pageinit">t5/core/pageinit</h2>
+<p>Module that defines functions used for page initialization.
+The initialize function is passed an array of initializers; each initializer is itself
+an array. The first value in the initializer defines the name of the module to invoke.
+The module name may also indicate the function exported by the module, as a suffix following a colon:
+e.g., “my/module:myfunc”.
+Any additional values in the initializer are passed to the function. The context of the function (this) is null.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>define [<span class="hljs-string">"underscore"</span>, <span class="hljs-string">"./console"</span>, <span class="hljs-string">"./dom"</span>, <span class="hljs-string">"./events"</span>],
+  <span class="hljs-function"><span class="hljs-params">(_, <span class="hljs-built_in">console</span>, dom, events)</span> -&gt;</span>
+    pathPrefix = <span class="hljs-literal">null</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-3">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-3">&#182;</a>
+              </div>
+              <p>Borrowed from Prototype:</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    isOpera = Object.prototype.toString.call(<span class="hljs-built_in">window</span>.opera) == <span class="hljs-string">'[object Opera]'</span>
+    isIE = !!<span class="hljs-built_in">window</span>.attachEvent &amp;&amp; !isOpera
+<span class="hljs-function">
+    <span class="hljs-title">rebuildURL</span> = <span class="hljs-params">(path)</span> -&gt;</span>
+      <span class="hljs-keyword">return</span> path <span class="hljs-keyword">if</span> path.match <span class="hljs-regexp">/^https?:/</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-4">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-4">&#182;</a>
+              </div>
+              <p>See Tapestry.rebuildURL() for an error about the path not starting with a leading ‘/‘
+We’ll assume that doesn’t happen.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>
+      <span class="hljs-keyword">if</span> !pathPrefix
+        l = <span class="hljs-built_in">window</span>.location
+        pathPrefix = <span class="hljs-string">"<span class="hljs-subst">#{l.protocol}</span>//<span class="hljs-subst">#{l.host}</span>"</span>
+
+      <span class="hljs-keyword">return</span> pathPrefix + path
+
+    rebuildURLOnIE =
+      <span class="hljs-keyword">if</span> isIE <span class="hljs-keyword">then</span> rebuildURL <span class="hljs-keyword">else</span> _.identity
+<span class="hljs-function">
+    <span class="hljs-title">addStylesheets</span> = <span class="hljs-params">(newStylesheets)</span> -&gt;</span>
+      <span class="hljs-keyword">return</span> <span class="hljs-keyword">unless</span> newStylesheets</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-5">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-5">&#182;</a>
+              </div>
+              <p>Figure out which stylesheets are loaded; adjust for IE, and especially, IE 9
+which can report a stylesheet’s URL as null (not empty string).</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>      loaded = _.chain(<span class="hljs-built_in">document</span>.styleSheets)
+      .pluck(<span class="hljs-string">"href"</span>)
+      .without(<span class="hljs-string">""</span>)
+      .without(<span class="hljs-literal">null</span>)
+      .map(rebuildURLOnIE)
+
+      insertionPoint = _.find(<span class="hljs-built_in">document</span>.styleSheets, <span class="hljs-function"><span class="hljs-params">(ss)</span> -&gt;</span>
+        parent = ss.ownerNode || ss.owningElement
+        parent.rel <span class="hljs-keyword">is</span> <span class="hljs-string">"stylesheet ajax-insertion-point"</span>)</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-6">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-6">&#182;</a>
+              </div>
+              <p>Most browsers support document.head, but older IE doesn’t:</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>      head = <span class="hljs-built_in">document</span>.head <span class="hljs-keyword">or</span> <span class="hljs-built_in">document</span>.getElementsByTagName(<span class="hljs-string">"head"</span>)[<span class="hljs-number">0</span>]
+
+      _.chain(newStylesheets)
+      .map(<span class="hljs-function"><span class="hljs-params">(ss)</span> -&gt;</span> { <span class="hljs-attribute">href</span>: rebuildURL(ss.href), <span class="hljs-attribute">media</span>: ss.media })
+      .reject(<span class="hljs-function"><span class="hljs-params">(ss)</span> -&gt;</span> loaded.contains(ss.href).value())
+      .each(<span class="hljs-function"><span class="hljs-params">(ss)</span> -&gt;</span>
+        element = <span class="hljs-built_in">document</span>.createElement <span class="hljs-string">"link"</span>
+        element.setAttribute <span class="hljs-string">"type"</span>, <span class="hljs-string">"text/css"</span>
+        element.setAttribute <span class="hljs-string">"rel"</span>, <span class="hljs-string">"stylesheet"</span>
+        element.setAttribute <span class="hljs-string">"href"</span>, ss.href
+        <span class="hljs-keyword">if</span> ss.media
+          element.setAttribute <span class="hljs-string">"media"</span>, ss.media
+
+        <span class="hljs-keyword">if</span> insertionPoint
+          head.insertBefore element, insertionPoint.ownerNode
+        <span class="hljs-keyword">else</span>
+          head.appendChild element
+
+        <span class="hljs-built_in">console</span>.debug <span class="hljs-string">"Added stylesheet <span class="hljs-subst">#{ss.href}</span>"</span>
+      )
+
+      <span class="hljs-keyword">return</span>
+<span class="hljs-function">
+    <span class="hljs-title">invokeInitializer</span> = <span class="hljs-params">(tracker, qualifiedName, initArguments)</span> -&gt;</span>
+      [moduleName, functionName] = qualifiedName.split <span class="hljs-string">':'</span>
+
+      <span class="hljs-built_in">require</span> [moduleName], <span class="hljs-function"><span class="hljs-params">(moduleLib)</span> -&gt;</span>
+
+        <span class="hljs-keyword">try</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-7">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-7">&#182;</a>
+              </div>
+              <p>Some modules export nothing but do some full-page initialization, such as adding
+event handlers to the body.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>          <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> functionName <span class="hljs-keyword">and</span>
+            initArguments.length <span class="hljs-keyword">is</span> <span class="hljs-number">0</span> <span class="hljs-keyword">and</span>
+            <span class="hljs-keyword">not</span> _.isFunction moduleLib
+              <span class="hljs-built_in">console</span>.debug <span class="hljs-string">"Loaded module <span class="hljs-subst">#{moduleName}</span>"</span>
+              <span class="hljs-keyword">return</span>
+
+          fn = <span class="hljs-keyword">if</span> functionName? <span class="hljs-keyword">then</span> moduleLib[functionName] <span class="hljs-keyword">else</span> moduleLib
+
+          <span class="hljs-keyword">unless</span> fn?
+            <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> Error <span class="hljs-string">"Could not locate function `<span class="hljs-subst">#{qualifiedName}</span>'."</span>
+
+          <span class="hljs-keyword">if</span> <span class="hljs-built_in">console</span>.debugEnabled
+            argsString = (JSON.stringify arg <span class="hljs-keyword">for</span> arg <span class="hljs-keyword">in</span> initArguments).join(<span class="hljs-string">", "</span>)
+            <span class="hljs-built_in">console</span>.debug <span class="hljs-string">"Invoking <span class="hljs-subst">#{qualifiedName}</span>(<span class="hljs-subst">#{argsString}</span>)"</span>
+
+          fn.apply <span class="hljs-literal">null</span>, initArguments
+        <span class="hljs-keyword">finally</span>
+          tracker()</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-8">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-8">&#182;</a>
+              </div>
+              <p>Loads all specified libraries in order (this includes the core stack, other stacks, and
+any free-standing libraries). It then executes the initializations. Once all initializations have
+completed (which is usually an asynchronous operation, as initializations may require the loading
+of further modules), then the <code>data-page-initialized</code> attribute of the <code>&lt;body&gt;</code> element is set to
+‘true’.</p>
+<p>This is the main export of the module; other functions are attached as properties.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre><span class="hljs-function">    <span class="hljs-title">loadLibrariesAndInitialize</span> = <span class="hljs-params">(libraries, inits)</span> -&gt;</span>
+      <span class="hljs-built_in">console</span>.debug <span class="hljs-string">"Loading <span class="hljs-subst">#{libraries?.length <span class="hljs-keyword">or</span> <span class="hljs-number">0</span>}</span> libraries"</span>
+      exports.loadLibraries libraries,
+        <span class="hljs-function">-&gt;</span> exports.initialize inits,
+          <span class="hljs-function">-&gt;</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-9">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-9">&#182;</a>
+              </div>
+              <p>At this point, all libraries have been loaded, and all inits should have executed. Unless some of
+the inits triggered Ajax updates (such as a core/ProgressiveDisplay component), then the page should
+be ready to go. We set a flag, mostly used by test suites, to ensure that all is ready.
+Later Ajax requests will cause the data-ajax-active attribute to be incremented (from 0)
+and decremented (when the requests complete).</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>
+            dom.body.attr <span class="hljs-string">"data-page-initialized"</span>, <span class="hljs-string">"true"</span>
+
+            <span class="hljs-keyword">for</span> mask <span class="hljs-keyword">in</span> dom.body.find <span class="hljs-string">".pageloading-mask"</span>
+              mask.remove()
+
+    exports = _.extend loadLibrariesAndInitialize,</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-10">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-10">&#182;</a>
+              </div>
+              <p>Passed a list of initializers, executes each initializer in order. Due to asynchronous loading
+of modules, the exact order in which initializer functions are invoked is not predictable.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>      <span class="hljs-attribute">initialize</span>: <span class="hljs-function"><span class="hljs-params">(inits = [], callback)</span> -&gt;</span>
+        <span class="hljs-built_in">console</span>.debug <span class="hljs-string">"Executing <span class="hljs-subst">#{inits.length}</span> inits"</span>
+        callbackCountdown = inits.length + <span class="hljs-number">1</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-11">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-11">&#182;</a>
+              </div>
+              <p>tracker gets invoked once after each require/callback, plus once extra
+(to handle the case where there are no inits). When the count hits zero,
+it invokes the callback (if there is one).</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre><span class="hljs-function">        <span class="hljs-title">tracker</span> = -&gt;</span>
+          callbackCountdown--
+
+          <span class="hljs-keyword">if</span> callbackCountdown <span class="hljs-keyword">is</span> <span class="hljs-number">0</span>
+            <span class="hljs-built_in">console</span>.debug <span class="hljs-string">"All inits executed"</span>
+            callback() <span class="hljs-keyword">if</span> callback</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-12">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-12">&#182;</a>
+              </div>
+              <p>First value in each init is the qualified module name; anything after
+that are arguments to be passed to the identified function. A string
+is the name of a module to load, or function to invoke, that
+takes no parameters.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>        <span class="hljs-keyword">for</span> init <span class="hljs-keyword">in</span> inits
+          <span class="hljs-keyword">if</span> _.isString init
+            invokeInitializer tracker, init, []
+          <span class="hljs-keyword">else</span>
+            [qualifiedName, initArguments...] = init
+            invokeInitializer tracker, qualifiedName, initArguments
+
+        tracker()</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-13">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-13">&#182;</a>
+              </div>
+              <p>Pre-loads a number of libraries in order. When the last library is loaded,
+invokes the callback (with no parameters).</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>      <span class="hljs-attribute">loadLibraries</span>: <span class="hljs-function"><span class="hljs-params">(libraries, callback)</span> -&gt;</span>
+<span class="hljs-function">        <span class="hljs-title">reducer</span> = <span class="hljs-params">(callback, library)</span> -&gt;</span> -&gt;
+          <span class="hljs-built_in">console</span>.debug <span class="hljs-string">"Loading library <span class="hljs-subst">#{library}</span>"</span>
+          <span class="hljs-built_in">require</span> [library], callback
+
+        finalCallback = _.reduceRight libraries, reducer, callback
+
+        finalCallback.call <span class="hljs-literal">null</span>
+
+      <span class="hljs-attribute">evalJavaScript</span>: <span class="hljs-function"><span class="hljs-params">(js)</span> -&gt;</span>
+        <span class="hljs-built_in">console</span>.debug <span class="hljs-string">"Evaluating: <span class="hljs-subst">#{js}</span>"</span>
+        eval js</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-14">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-14">&#182;</a>
+              </div>
+              <p>Triggers the focus event on the field, if the field exist. Focus occurs delayed 1/8th of a
+second, which helps ensure that other initializions on the page are in place.</p>
+<ul>
+<li>fieldId - element id of field to focus on</li>
+</ul>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>      <span class="hljs-attribute">focus</span>: <span class="hljs-function"><span class="hljs-params">(fieldId)</span> -&gt;</span>
+        field = dom fieldId
+
+        <span class="hljs-keyword">if</span> field
+          _.delay (<span class="hljs-function">-&gt;</span> field.focus()), <span class="hljs-number">125</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-15">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-15">&#182;</a>
+              </div>
+              <p>Passed the response from an Ajax request, when the request is successful.
+This is used for any request that attaches partial-page-render data to the main JSON object
+response.  If no such data is attached, the callback is simply invoked immediately.
+Otherwise, Tapestry processes the partial-page-render data. This may involve loading some number
+of JavaScript libraries and CSS style sheets, and a number of direct updates to the DOM. After DOM updates,
+the callback is invoked, passed the response (with any Tapestry-specific data removed).
+After the callback is invoked, page initializations occur.  This method returns null.</p>
+
+            </div>
+            
+        </li>
+        
+        
+        <li id="section-16">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-16">&#182;</a>
+              </div>
+              <ul>
+<li>response - the Ajax response object</li>
+<li>callback - invoked after scripts are loaded, but before page initializations occur (may be null)</li>
+</ul>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>      <span class="hljs-attribute">handlePartialPageRenderResponse</span>: <span class="hljs-function"><span class="hljs-params">(response, callback)</span> -&gt;</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-17">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-17">&#182;</a>
+              </div>
+              <p>Capture the partial page response portion of the overall response, and
+then remove it so it doesn’t interfere elsewhere.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>        responseJSON = response.json <span class="hljs-keyword">or</span> {}
+        partial = responseJSON._tapestry
+        <span class="hljs-keyword">delete</span> responseJSON._tapestry</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-18">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-18">&#182;</a>
+              </div>
+              <p>Extreme case: the data has a redirectURL which forces an immediate redirect to the URL.
+No other initialization or callback invocation occurs.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>        <span class="hljs-keyword">if</span> partial?.redirectURL
+          <span class="hljs-keyword">if</span> <span class="hljs-built_in">window</span>.location.href <span class="hljs-keyword">is</span> partial.redirectURL
+            <span class="hljs-built_in">window</span>.location.reload <span class="hljs-literal">true</span>
+          <span class="hljs-keyword">else</span>
+            <span class="hljs-built_in">window</span>.location.href = partial.redirectURL
+          <span class="hljs-keyword">return</span>
+
+        addStylesheets partial?.stylesheets</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-19">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-19">&#182;</a>
+              </div>
+              <p>Make sure all libraries are loaded</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>        exports.loadLibraries partial?.libraries, <span class="hljs-function">-&gt;</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-20">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-20">&#182;</a>
+              </div>
+              <p>After libraries are loaded, update each zone:</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>          _(partial?.content).each ([id, content]) -&gt;
+            <span class="hljs-built_in">console</span>.debug <span class="hljs-string">"Updating content for zone <span class="hljs-subst">#{id}</span>"</span>
+
+            zone = dom.wrap id
+
+            <span class="hljs-keyword">if</span> zone
+              zone.trigger events.zone.update, { content }</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-21">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-21">&#182;</a>
+              </div>
+              <p>Invoke the callback, if present.  The callback may do its own content updates.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>          callback <span class="hljs-keyword">and</span> callback(response)</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-22">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-22">&#182;</a>
+              </div>
+              <p>Lastly, perform initializations from the partial page render response.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>          exports.initialize partial?.inits
+
+        <span class="hljs-keyword">return</span></pre></div></div>
+            
+        </li>
+        
+    </ul>
+  </div>
+</body>
+</html>

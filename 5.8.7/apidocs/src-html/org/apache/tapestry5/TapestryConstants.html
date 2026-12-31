@@ -1,0 +1,156 @@
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+<title>Source code</title>
+<link rel="stylesheet" type="text/css" href="../../../../stylesheet7.css" title="Style">
+</head>
+<body>
+<main role="main">
+<div class="sourceContainer">
+<pre><span class="sourceLineNo">001</span><a id="line.1">// Licensed under the Apache License, Version 2.0 (the "License");</a>
+<span class="sourceLineNo">002</span><a id="line.2">// you may not use this file except in compliance with the License.</a>
+<span class="sourceLineNo">003</span><a id="line.3">// You may obtain a copy of the License at</a>
+<span class="sourceLineNo">004</span><a id="line.4">//</a>
+<span class="sourceLineNo">005</span><a id="line.5">// http://www.apache.org/licenses/LICENSE-2.0</a>
+<span class="sourceLineNo">006</span><a id="line.6">//</a>
+<span class="sourceLineNo">007</span><a id="line.7">// Unless required by applicable law or agreed to in writing, software</a>
+<span class="sourceLineNo">008</span><a id="line.8">// distributed under the License is distributed on an "AS IS" BASIS,</a>
+<span class="sourceLineNo">009</span><a id="line.9">// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</a>
+<span class="sourceLineNo">010</span><a id="line.10">// See the License for the specific language governing permissions and</a>
+<span class="sourceLineNo">011</span><a id="line.11">// limitations under the License.</a>
+<span class="sourceLineNo">012</span><a id="line.12"></a>
+<span class="sourceLineNo">013</span><a id="line.13">package org.apache.tapestry5;</a>
+<span class="sourceLineNo">014</span><a id="line.14"></a>
+<span class="sourceLineNo">015</span><a id="line.15">import org.apache.tapestry5.annotations.PublishEvent;</a>
+<span class="sourceLineNo">016</span><a id="line.16">import org.apache.tapestry5.internal.structure.PageResetListener;</a>
+<span class="sourceLineNo">017</span><a id="line.17">import org.apache.tapestry5.services.ComponentEventLinkEncoder;</a>
+<span class="sourceLineNo">018</span><a id="line.18"></a>
+<span class="sourceLineNo">019</span><a id="line.19">/**</a>
+<span class="sourceLineNo">020</span><a id="line.20"> * Constants needed by end-user classes.</a>
+<span class="sourceLineNo">021</span><a id="line.21"> *</a>
+<span class="sourceLineNo">022</span><a id="line.22"> * @since 5.2.0</a>
+<span class="sourceLineNo">023</span><a id="line.23"> */</a>
+<span class="sourceLineNo">024</span><a id="line.24">public class TapestryConstants</a>
+<span class="sourceLineNo">025</span><a id="line.25">{</a>
+<span class="sourceLineNo">026</span><a id="line.26"></a>
+<span class="sourceLineNo">027</span><a id="line.27">    /**</a>
+<span class="sourceLineNo">028</span><a id="line.28">     * The extension used for Tapestry component template files, &lt;em&gt;T&lt;/em&gt;apestry &lt;em&gt;M&lt;/em&gt;arkup &lt;em&gt;L&lt;/em&gt;anguage.</a>
+<span class="sourceLineNo">029</span><a id="line.29">     * Template files are well-formed XML files.</a>
+<span class="sourceLineNo">030</span><a id="line.30">     */</a>
+<span class="sourceLineNo">031</span><a id="line.31">    public static final String TEMPLATE_EXTENSION = "tml";</a>
+<span class="sourceLineNo">032</span><a id="line.32"></a>
+<span class="sourceLineNo">033</span><a id="line.33">    /**</a>
+<span class="sourceLineNo">034</span><a id="line.34">     * Name of query parameter that is placed on "loopback" links (page render links for the same</a>
+<span class="sourceLineNo">035</span><a id="line.35">     * page). This mostly includes the redirects sent after a component event request. Page render</a>
+<span class="sourceLineNo">036</span><a id="line.36">     * requests</a>
+<span class="sourceLineNo">037</span><a id="line.37">     * that do &lt;em&gt;not&lt;/em&gt; have the LOOPBACK query parameter will trigger a {@linkplain PageResetListener reset</a>
+<span class="sourceLineNo">038</span><a id="line.38">     * notification} after the initialization event; the LOOPBACK prevents this reset notification.</a>
+<span class="sourceLineNo">039</span><a id="line.39">     *</a>
+<span class="sourceLineNo">040</span><a id="line.40">     * @see ComponentEventLinkEncoder#createPageRenderLink(org.apache.tapestry5.services.PageRenderRequestParameters)</a>
+<span class="sourceLineNo">041</span><a id="line.41">     * @see ComponentEventLinkEncoder#decodePageRenderRequest(org.apache.tapestry5.http.services.Request)</a>
+<span class="sourceLineNo">042</span><a id="line.42">     * @see PageResetListener</a>
+<span class="sourceLineNo">043</span><a id="line.43">     * @since 5.2.0</a>
+<span class="sourceLineNo">044</span><a id="line.44">     */</a>
+<span class="sourceLineNo">045</span><a id="line.45">    public static final String PAGE_LOOPBACK_PARAMETER_NAME = "t:lb";</a>
+<span class="sourceLineNo">046</span><a id="line.46"></a>
+<span class="sourceLineNo">047</span><a id="line.47">    /**</a>
+<span class="sourceLineNo">048</span><a id="line.48">     * Name of a request attribute that contains an {@link org.apache.tapestry5.ioc.IOOperation}</a>
+<span class="sourceLineNo">049</span><a id="line.49">     * used to render the response. The operation should return void.</a>
+<span class="sourceLineNo">050</span><a id="line.50">     *</a>
+<span class="sourceLineNo">051</span><a id="line.51">     * Implementations of {@link org.apache.tapestry5.services.ComponentEventResultProcessor}</a>
+<span class="sourceLineNo">052</span><a id="line.52">     * will store a response rendering operation into the request; the operation, if present,</a>
+<span class="sourceLineNo">053</span><a id="line.53">     * will be executed as the first filter inside the</a>
+<span class="sourceLineNo">054</span><a id="line.54">     * {@link org.apache.tapestry5.services.ComponentRequestHandler} pipeline.</a>
+<span class="sourceLineNo">055</span><a id="line.55">     *</a>
+<span class="sourceLineNo">056</span><a id="line.56">     * This approach is recommended for any "complex" rendering that involves components or pages.</a>
+<span class="sourceLineNo">057</span><a id="line.57">     * It is optional for other types.</a>
+<span class="sourceLineNo">058</span><a id="line.58">     *</a>
+<span class="sourceLineNo">059</span><a id="line.59">     * @since 5.4</a>
+<span class="sourceLineNo">060</span><a id="line.60">     */</a>
+<span class="sourceLineNo">061</span><a id="line.61">    public static final String RESPONSE_RENDERER = "tapestry.response-renderer";</a>
+<span class="sourceLineNo">062</span><a id="line.62"></a>
+<span class="sourceLineNo">063</span><a id="line.63">    /**</a>
+<span class="sourceLineNo">064</span><a id="line.64">     * Name of a {@link org.apache.tapestry5.http.services.Request} attribute, used</a>
+<span class="sourceLineNo">065</span><a id="line.65">     * to disable JavaScript minimization during asset requests.</a>
+<span class="sourceLineNo">066</span><a id="line.66">     *</a>
+<span class="sourceLineNo">067</span><a id="line.67">     * @see org.apache.tapestry5.services.javascript.JavaScriptStack#getJavaScriptAggregationStrategy()</a>
+<span class="sourceLineNo">068</span><a id="line.68">     * @since 5.4</a>
+<span class="sourceLineNo">069</span><a id="line.69">     */</a>
+<span class="sourceLineNo">070</span><a id="line.70">    public static final String DISABLE_JAVASCRIPT_MINIMIZATION = "tapestry.disable-javascript-minimization";</a>
+<span class="sourceLineNo">071</span><a id="line.71"></a>
+<span class="sourceLineNo">072</span><a id="line.72">    /**</a>
+<span class="sourceLineNo">073</span><a id="line.73">     * Name of the HTML data attribute which contains information about component events</a>
+<span class="sourceLineNo">074</span><a id="line.74">     * published by using the {@linkplain PublishEvent} annotation</a>
+<span class="sourceLineNo">075</span><a id="line.75">     * in a component event handler method.</a>
+<span class="sourceLineNo">076</span><a id="line.76">     * </a>
+<span class="sourceLineNo">077</span><a id="line.77">     * @see PublishEvent</a>
+<span class="sourceLineNo">078</span><a id="line.78">     * @since 5.4.2</a>
+<span class="sourceLineNo">079</span><a id="line.79">     */</a>
+<span class="sourceLineNo">080</span><a id="line.80">    public static final String COMPONENT_EVENTS_ATTRIBUTE_NAME = "data-component-events";</a>
+<span class="sourceLineNo">081</span><a id="line.81"></a>
+<span class="sourceLineNo">082</span><a id="line.82">}</a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</pre>
+</div>
+</main>
+</body>
+</html>

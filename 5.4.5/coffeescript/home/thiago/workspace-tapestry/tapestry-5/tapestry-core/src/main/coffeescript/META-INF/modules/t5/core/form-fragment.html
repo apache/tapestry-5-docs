@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+  <title>form-fragment.coffee</title>
+  <meta http-equiv="content-type" content="text/html; charset=UTF-8">
+  <meta name="viewport" content="width=device-width, target-densitydpi=160dpi, initial-scale=1.0; maximum-scale=1.0; user-scalable=0;">
+  <link rel="stylesheet" media="all" href="../../../../../../../../../../../../docco.css" />
+</head>
+<body>
+  <div id="container">
+    <div id="background"></div>
+    
+      <ul id="jump_to">
+        <li>
+          <a class="large" href="javascript:void(0);">Jump To &hellip;</a>
+          <a class="small" href="javascript:void(0);">+</a>
+          <div id="jump_wrapper">
+          <div id="jump_page_wrapper">
+            <div id="jump_page">
+              
+                
+                <a class="source" href="beanvalidator-validation.html">beanvalidator-validation.coffee</a>
+              
+                
+                <a class="source" href="t5-core-dom-jquery.html">
+                  t5-core-dom-jquery.coffee
+                </a>
+              
+                
+                <a class="source" href="t5-core-dom-prototype.html">
+                  t5-core-dom-prototype.coffee
+                </a>
+              
+                
+                <a class="source" href="ajax.html">
+                  ajax.coffee
+                </a>
+              
+                
+                <a class="source" href="ajaxformloop.html">
+                  ajaxformloop.coffee
+                </a>
+              
+                
+                <a class="source" href="alert.html">
+                  alert.coffee
+                </a>
+              
+                
+                <a class="source" href="autocomplete.html">
+                  autocomplete.coffee
+                </a>
+              
+                
+                <a class="source" href="bootstrap.html">
+                  bootstrap.coffee
+                </a>
+              
+                
+                <a class="source" href="confirm-click.html">
+                  confirm-click.coffee
+                </a>
+              
+                
+                <a class="source" href="console.html">
+                  console.coffee
+                </a>
+              
+                
+                <a class="source" href="datefield.html">
+                  datefield.coffee
+                </a>
+              
+                
+                <a class="source" href="events.html">
+                  events.coffee
+                </a>
+              
+                
+                <a class="source" href="exception-display.html">
+                  exception-display.coffee
+                </a>
+              
+                
+                <a class="source" href="exception-frame.html">
+                  exception-frame.coffee
+                </a>
+              
+                
+                <a class="source" href="fields.html">
+                  fields.coffee
+                </a>
+              
+                
+                <a class="source" href="form-fragment.html">
+                  form-fragment.coffee
+                </a>
+              
+                
+                <a class="source" href="forms.html">
+                  forms.coffee
+                </a>
+              
+                
+                <a class="source" href="init.html">
+                  init.coffee
+                </a>
+              
+                
+                <a class="source" href="localdate.html">
+                  localdate.coffee
+                </a>
+              
+                
+                <a class="source" href="messages.html">
+                  messages.coffee
+                </a>
+              
+                
+                <a class="source" href="moment.html">
+                  moment.coffee
+                </a>
+              
+                
+                <a class="source" href="pageinit.html">
+                  pageinit.coffee
+                </a>
+              
+                
+                <a class="source" href="palette.html">
+                  palette.coffee
+                </a>
+              
+                
+                <a class="source" href="select.html">
+                  select.coffee
+                </a>
+              
+                
+                <a class="source" href="time-interval.html">
+                  time-interval.coffee
+                </a>
+              
+                
+                <a class="source" href="tree.html">
+                  tree.coffee
+                </a>
+              
+                
+                <a class="source" href="utils.html">
+                  utils.coffee
+                </a>
+              
+                
+                <a class="source" href="validation.html">
+                  validation.coffee
+                </a>
+              
+                
+                <a class="source" href="zone-refresh.html">
+                  zone-refresh.coffee
+                </a>
+              
+                
+                <a class="source" href="zone.html">
+                  zone.coffee
+                </a>
+              
+            </div>
+          </div>
+        </li>
+      </ul>
+    
+    <ul class="sections">
+        
+          <li id="title">
+              <div class="annotation">
+                  <h1>form-fragment.coffee</h1>
+              </div>
+          </li>
+        
+        
+        
+        <li id="section-1">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-1">&#182;</a>
+              </div>
+              <p>Licensed under the Apache License, Version 2.0 (the “License”);
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at</p>
+<pre><code>http:<span class="hljs-comment">#www.apache.org/licenses/LICENSE-2.0</span></code></pre><p>Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an “AS IS” BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.</p>
+
+            </div>
+            
+        </li>
+        
+        
+        <li id="section-2">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-2">&#182;</a>
+              </div>
+              <h2 id="t5-core-form-fragment">t5/core/form-fragment</h2>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>define [<span class="hljs-string">"underscore"</span>, <span class="hljs-string">"./dom"</span>, <span class="hljs-string">"./events"</span>, <span class="hljs-string">"./forms"</span>],
+  <span class="hljs-function"><span class="hljs-params">(_, dom, events)</span> -&gt;</span>
+
+    SELECTOR = <span class="hljs-string">"[data-component-type='core/FormFragment']"</span>
+
+    REENABLE = <span class="hljs-string">"data-re-enable-when-fragment-visible"</span>
+<span class="hljs-function">
+    <span class="hljs-title">disableInputFields</span> = <span class="hljs-params">(fragment)</span> -&gt;</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-3">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-3">&#182;</a>
+              </div>
+              <p>This is an example of where the t5/core/dom abstraction label is problematic,
+as this is very inefficient vs. the native jQuery approach.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>      <span class="hljs-keyword">for</span> field <span class="hljs-keyword">in</span> fragment.find <span class="hljs-string">"input:not(:disabled)"</span>
+        field.attr <span class="hljs-string">"disabled"</span>, <span class="hljs-literal">true</span>
+        field.attr REENABLE, <span class="hljs-literal">true</span>
+<span class="hljs-function">
+    <span class="hljs-title">renableInputFields</span> = <span class="hljs-params">(fragment)</span> -&gt;</span>
+
+      <span class="hljs-keyword">for</span> field <span class="hljs-keyword">in</span> fragment.find <span class="hljs-string">"input[<span class="hljs-subst">#{REENABLE}</span>]"</span>
+        field.attr <span class="hljs-string">"disabled"</span>, <span class="hljs-literal">null</span>
+        field.attr REENABLE, <span class="hljs-literal">null</span>
+<span class="hljs-function">
+    <span class="hljs-title">updateFields</span> = <span class="hljs-params">(fragment, makeVisible)</span> -&gt;</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-4">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-4">&#182;</a>
+              </div>
+              <p>This is a server side option that says the content of the fragment should always be submitted,
+even if the fragment is not currently visible.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>      <span class="hljs-keyword">return</span> <span class="hljs-keyword">if</span> fragment.attr <span class="hljs-string">"data-always-submit"</span>
+
+      f = <span class="hljs-keyword">if</span> makeVisible <span class="hljs-keyword">then</span> renableInputFields <span class="hljs-keyword">else</span> disableInputFields
+
+      f fragment</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-5">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-5">&#182;</a>
+              </div>
+              <p>Again, a DOM event to make the FormFragment visible or invisible; this is useful
+because of the didShow/didHide events … but we’re really just seeing the evolution
+from the old style (the FormFragment class as controller) to the new style (DOM events and
+top-level event handlers).</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    dom.onDocument events.formfragment.changeVisibility, SELECTOR, <span class="hljs-function"><span class="hljs-params">(event)</span> -&gt;</span>
+        makeVisible = event.memo.visible
+
+        <span class="hljs-keyword">this</span>[<span class="hljs-keyword">if</span> makeVisible <span class="hljs-keyword">then</span> <span class="hljs-string">"show"</span> <span class="hljs-keyword">else</span> <span class="hljs-string">"hide"</span>]()
+
+        updateFields <span class="hljs-keyword">this</span>, makeVisible
+
+        @trigger events.element[<span class="hljs-keyword">if</span> makeVisible <span class="hljs-keyword">then</span> <span class="hljs-string">"didShow"</span> <span class="hljs-keyword">else</span> <span class="hljs-string">"didHide"</span>]
+
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-6">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-6">&#182;</a>
+              </div>
+              <p>When a FormFragment is initially rendered as hidden, then we need to do some
+book-keeping on the client side.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre><span class="hljs-function">    <span class="hljs-title">hide</span> = <span class="hljs-params">(id)</span> -&gt;</span>
+      field = dom(id)
+
+      updateFields field, <span class="hljs-literal">false</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-7">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-7">&#182;</a>
+              </div>
+              <p>Initializes a trigger for a FormFragment</p>
+<ul>
+<li>spec.triggerId - id of checkbox or radio button</li>
+<li>spec.fragmentId - id of FormFragment element</li>
+<li>spec.invert - (optional) if true, then checked trigger hides (not shows) the fragment</li>
+</ul>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre><span class="hljs-function">    <span class="hljs-title">linkTrigger</span> = <span class="hljs-params">(spec)</span> -&gt;</span>
+      <span class="hljs-keyword">unless</span> spec.triggerId? <span class="hljs-keyword">then</span> <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> Error <span class="hljs-string">"Incomplete parameters, triggerId is null"</span>
+      <span class="hljs-keyword">unless</span> spec.fragmentId? <span class="hljs-keyword">then</span> <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> Error <span class="hljs-string">"Incomplete parameters, fragmentId is null"</span>
+      trigger = dom spec.triggerId
+      fragment = dom spec.fragmentId
+      <span class="hljs-keyword">if</span> fragment <span class="hljs-keyword">is</span> <span class="hljs-literal">null</span>
+        <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> Error <span class="hljs-string">"Invalid configuration, fragment with id <span class="hljs-subst">#{spec.fragmentId}</span> not found"</span>
+
+      invert = spec.invert <span class="hljs-keyword">or</span> <span class="hljs-literal">false</span>
+<span class="hljs-function">
+      <span class="hljs-title">update</span> = -&gt;</span>
+        checked = trigger.element.checked
+        makeVisible = checked <span class="hljs-keyword">isnt</span> invert
+
+        fragment.trigger events.formfragment.changeVisibility,  visible: makeVisible
+
+        <span class="hljs-keyword">return</span>
+
+      <span class="hljs-keyword">if</span> trigger.element.type <span class="hljs-keyword">is</span> <span class="hljs-string">"radio"</span>
+        dom.<span class="hljs-literal">on</span> trigger.element.form, <span class="hljs-string">"click"</span>, update
+      <span class="hljs-keyword">else</span>
+        trigger.<span class="hljs-literal">on</span> <span class="hljs-string">"click"</span>, update</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-8">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-8">&#182;</a>
+              </div>
+              <p>Module exports:</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    { linkTrigger, hide }</pre></div></div>
+            
+        </li>
+        
+    </ul>
+  </div>
+</body>
+</html>

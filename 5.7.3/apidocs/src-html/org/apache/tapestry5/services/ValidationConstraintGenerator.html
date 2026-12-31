@@ -1,0 +1,120 @@
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+<title>Source code</title>
+<link rel="stylesheet" type="text/css" href="../../../../../stylesheet7.css" title="Style">
+</head>
+<body>
+<main role="main">
+<div class="sourceContainer">
+<pre><span class="sourceLineNo">001</span><a id="line.1">// Copyright 2007, 2008 The Apache Software Foundation</a>
+<span class="sourceLineNo">002</span><a id="line.2">//</a>
+<span class="sourceLineNo">003</span><a id="line.3">// Licensed under the Apache License, Version 2.0 (the "License");</a>
+<span class="sourceLineNo">004</span><a id="line.4">// you may not use this file except in compliance with the License.</a>
+<span class="sourceLineNo">005</span><a id="line.5">// You may obtain a copy of the License at</a>
+<span class="sourceLineNo">006</span><a id="line.6">//</a>
+<span class="sourceLineNo">007</span><a id="line.7">//     http://www.apache.org/licenses/LICENSE-2.0</a>
+<span class="sourceLineNo">008</span><a id="line.8">//</a>
+<span class="sourceLineNo">009</span><a id="line.9">// Unless required by applicable law or agreed to in writing, software</a>
+<span class="sourceLineNo">010</span><a id="line.10">// distributed under the License is distributed on an "AS IS" BASIS,</a>
+<span class="sourceLineNo">011</span><a id="line.11">// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</a>
+<span class="sourceLineNo">012</span><a id="line.12">// See the License for the specific language governing permissions and</a>
+<span class="sourceLineNo">013</span><a id="line.13">// limitations under the License.</a>
+<span class="sourceLineNo">014</span><a id="line.14"></a>
+<span class="sourceLineNo">015</span><a id="line.15">package org.apache.tapestry5.services;</a>
+<span class="sourceLineNo">016</span><a id="line.16"></a>
+<span class="sourceLineNo">017</span><a id="line.17">import org.apache.tapestry5.FieldValidator;</a>
+<span class="sourceLineNo">018</span><a id="line.18">import org.apache.tapestry5.commons.AnnotationProvider;</a>
+<span class="sourceLineNo">019</span><a id="line.19">import org.apache.tapestry5.ioc.annotations.UsesOrderedConfiguration;</a>
+<span class="sourceLineNo">020</span><a id="line.20"></a>
+<span class="sourceLineNo">021</span><a id="line.21">import java.util.List;</a>
+<span class="sourceLineNo">022</span><a id="line.22"></a>
+<span class="sourceLineNo">023</span><a id="line.23">/**</a>
+<span class="sourceLineNo">024</span><a id="line.24"> * Invoked to generate a list of validation constraint strings for a property. This typically involves scanning the</a>
+<span class="sourceLineNo">025</span><a id="line.25"> * property for annotations or naming conventions that confer the desired validation. The constraint strings are</a>
+<span class="sourceLineNo">026</span><a id="line.26"> * ultimately handed to {@link FieldValidatorSource#createValidator(org.apache.tapestry5.Field, String, String, String,</a>
+<span class="sourceLineNo">027</span><a id="line.27"> * org.apache.tapestry5.commons.Messages, java.util.Locale)}.</a>
+<span class="sourceLineNo">028</span><a id="line.28"> */</a>
+<span class="sourceLineNo">029</span><a id="line.29">@UsesOrderedConfiguration(ValidationConstraintGenerator.class)</a>
+<span class="sourceLineNo">030</span><a id="line.30">public interface ValidationConstraintGenerator</a>
+<span class="sourceLineNo">031</span><a id="line.31">{</a>
+<span class="sourceLineNo">032</span><a id="line.32">    /**</a>
+<span class="sourceLineNo">033</span><a id="line.33">     * For a given property, identify all the approprite validation constraints. Each returned value is the name of a</a>
+<span class="sourceLineNo">034</span><a id="line.34">     * validator (i.e., "required") or a validator name and configuration (i.e., "minlength=5"). These contraints are</a>
+<span class="sourceLineNo">035</span><a id="line.35">     * exactly the individual terms in a {@link FieldValidatorSource#createValidators(org.apache.tapestry5.Field,</a>
+<span class="sourceLineNo">036</span><a id="line.36">     * String) validate specification}. These will ultimately be used to create {@link FieldValidator}s for the field</a>
+<span class="sourceLineNo">037</span><a id="line.37">     * that edits the property.</a>
+<span class="sourceLineNo">038</span><a id="line.38">     *</a>
+<span class="sourceLineNo">039</span><a id="line.39">     * @param propertyType       the type of the property for which constraints are needed</a>
+<span class="sourceLineNo">040</span><a id="line.40">     * @param annotationProvider provides access to any annotations concerning the property (for implementations that</a>
+<span class="sourceLineNo">041</span><a id="line.41">     *                           are based on analysis of property annotations)</a>
+<span class="sourceLineNo">042</span><a id="line.42">     * @return a list of constraints</a>
+<span class="sourceLineNo">043</span><a id="line.43">     * @see FieldValidatorSource</a>
+<span class="sourceLineNo">044</span><a id="line.44">     */</a>
+<span class="sourceLineNo">045</span><a id="line.45">    List&lt;String&gt; buildConstraints(Class&lt;?&gt; propertyType, AnnotationProvider annotationProvider);</a>
+<span class="sourceLineNo">046</span><a id="line.46">}</a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</pre>
+</div>
+</main>
+</body>
+</html>

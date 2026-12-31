@@ -1,0 +1,162 @@
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+<title>Source code</title>
+<link rel="stylesheet" type="text/css" href="../../../../../stylesheet7.css" title="Style">
+</head>
+<body>
+<main role="main">
+<div class="sourceContainer">
+<pre><span class="sourceLineNo">001</span><a id="line.1">// Licensed to the Apache Software Foundation (ASF) under one</a>
+<span class="sourceLineNo">002</span><a id="line.2">// or more contributor license agreements.  See the NOTICE file</a>
+<span class="sourceLineNo">003</span><a id="line.3">// distributed with this work for additional information</a>
+<span class="sourceLineNo">004</span><a id="line.4">// regarding copyright ownership.  The ASF licenses this file</a>
+<span class="sourceLineNo">005</span><a id="line.5">// to you under the Apache License, Version 2.0 (the</a>
+<span class="sourceLineNo">006</span><a id="line.6">// "License"); you may not use this file except in compliance</a>
+<span class="sourceLineNo">007</span><a id="line.7">// with the License.  You may obtain a copy of the License at</a>
+<span class="sourceLineNo">008</span><a id="line.8">//</a>
+<span class="sourceLineNo">009</span><a id="line.9">// http://www.apache.org/licenses/LICENSE-2.0</a>
+<span class="sourceLineNo">010</span><a id="line.10">//</a>
+<span class="sourceLineNo">011</span><a id="line.11">// Unless required by applicable law or agreed to in writing,</a>
+<span class="sourceLineNo">012</span><a id="line.12">// software distributed under the License is distributed on an</a>
+<span class="sourceLineNo">013</span><a id="line.13">// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY</a>
+<span class="sourceLineNo">014</span><a id="line.14">// KIND, either express or implied.  See the License for the</a>
+<span class="sourceLineNo">015</span><a id="line.15">// specific language governing permissions and limitations</a>
+<span class="sourceLineNo">016</span><a id="line.16">// under the License.</a>
+<span class="sourceLineNo">017</span><a id="line.17"></a>
+<span class="sourceLineNo">018</span><a id="line.18">package org.apache.tapestry5.services;</a>
+<span class="sourceLineNo">019</span><a id="line.19"></a>
+<span class="sourceLineNo">020</span><a id="line.20">import org.apache.tapestry5.commons.ObjectLocator;</a>
+<span class="sourceLineNo">021</span><a id="line.21">import org.apache.tapestry5.ioc.annotations.UsesMappedConfiguration;</a>
+<span class="sourceLineNo">022</span><a id="line.22"></a>
+<span class="sourceLineNo">023</span><a id="line.23">/**</a>
+<span class="sourceLineNo">024</span><a id="line.24"> * Responsible for managing &lt;em&gt;Session State Objects&lt;/em&gt; (SSO), objects which persist between</a>
+<span class="sourceLineNo">025</span><a id="line.25"> * requests but are not tied to</a>
+<span class="sourceLineNo">026</span><a id="line.26"> * any individual page or component. SSOs are typically stored in the session, so that</a>
+<span class="sourceLineNo">027</span><a id="line.27"> * they are specific to a particular user.</a>
+<span class="sourceLineNo">028</span><a id="line.28"> * &lt;p&gt;</a>
+<span class="sourceLineNo">029</span><a id="line.29"> * SSOs are created on demand.</a>
+<span class="sourceLineNo">030</span><a id="line.30"> * &lt;p&gt;</a>
+<span class="sourceLineNo">031</span><a id="line.31"> * Tapestry has a built-in default strategy for storing SSOs (in the session) and instantiating</a>
+<span class="sourceLineNo">032</span><a id="line.32"> * them. If desired, contributions to the service configuration can override the default behavior,</a>
+<span class="sourceLineNo">033</span><a id="line.33"> * either specifying an alternate storage strategy, or an alternate</a>
+<span class="sourceLineNo">034</span><a id="line.34"> * {@linkplain org.apache.tapestry5.services.ApplicationStateCreator creation strategy}.</a>
+<span class="sourceLineNo">035</span><a id="line.35"> * &lt;p&gt;</a>
+<span class="sourceLineNo">036</span><a id="line.36"> * &lt;em&gt;NOTE: The term "Application" here is a hold-over from Tapestry 5.0, which used</a>
+<span class="sourceLineNo">037</span><a id="line.37"> * the @ApplicationState (deprecated and deleted) annotation, and called them "ASOs"</a>
+<span class="sourceLineNo">038</span><a id="line.38"> * (Application State Objects). This service would be better named "SessionStateManager"</a>
+<span class="sourceLineNo">039</span><a id="line.39"> * (but renaming it would cause backwards compatibility issues).&lt;/em&gt;</a>
+<span class="sourceLineNo">040</span><a id="line.40"> * </a>
+<span class="sourceLineNo">041</span><a id="line.41"> * @see org.apache.tapestry5.annotations.SessionState</a>
+<span class="sourceLineNo">042</span><a id="line.42"> */</a>
+<span class="sourceLineNo">043</span><a id="line.43">@UsesMappedConfiguration(key = Class.class, value = ApplicationStateContribution.class)</a>
+<span class="sourceLineNo">044</span><a id="line.44">public interface ApplicationStateManager</a>
+<span class="sourceLineNo">045</span><a id="line.45">{</a>
+<span class="sourceLineNo">046</span><a id="line.46">    /**</a>
+<span class="sourceLineNo">047</span><a id="line.47">     * For a given class, find the SSO for the class, creating it if necessary. The manager has a configuration that</a>
+<span class="sourceLineNo">048</span><a id="line.48">     * determines how an instance is stored and created as needed. The default (when there is no configuration for</a>
+<span class="sourceLineNo">049</span><a id="line.49">     * a SSO type) is to instantiate the object with injected dependencies, via {@link ObjectLocator#autobuild(Class)}.</a>
+<span class="sourceLineNo">050</span><a id="line.50">     * This</a>
+<span class="sourceLineNo">051</span><a id="line.51">     * allows an SSO to keep references to Tapestry IoC services or other objects that can be injected.</a>
+<span class="sourceLineNo">052</span><a id="line.52">     * </a>
+<span class="sourceLineNo">053</span><a id="line.53">     * @param ssoClass</a>
+<span class="sourceLineNo">054</span><a id="line.54">     *            identifies the SSO to access or create</a>
+<span class="sourceLineNo">055</span><a id="line.55">     * @return the SSO instance</a>
+<span class="sourceLineNo">056</span><a id="line.56">     */</a>
+<span class="sourceLineNo">057</span><a id="line.57">    &lt;T&gt; T get(Class&lt;T&gt; ssoClass);</a>
+<span class="sourceLineNo">058</span><a id="line.58"></a>
+<span class="sourceLineNo">059</span><a id="line.59">    /**</a>
+<span class="sourceLineNo">060</span><a id="line.60">     * For a given class, find the SSO for the class. The manager has a configuration that determines how an instance is</a>
+<span class="sourceLineNo">061</span><a id="line.61">     * stored.</a>
+<span class="sourceLineNo">062</span><a id="line.62">     * </a>
+<span class="sourceLineNo">063</span><a id="line.63">     * @param ssoClass</a>
+<span class="sourceLineNo">064</span><a id="line.64">     *            identifies the SSO to access or create</a>
+<span class="sourceLineNo">065</span><a id="line.65">     * @return the SSO instance or null if it does not already exist</a>
+<span class="sourceLineNo">066</span><a id="line.66">     */</a>
+<span class="sourceLineNo">067</span><a id="line.67">    &lt;T&gt; T getIfExists(Class&lt;T&gt; ssoClass);</a>
+<span class="sourceLineNo">068</span><a id="line.68"></a>
+<span class="sourceLineNo">069</span><a id="line.69">    /**</a>
+<span class="sourceLineNo">070</span><a id="line.70">     * Returns true if the SSO already exists, false if it has not yet been created.</a>
+<span class="sourceLineNo">071</span><a id="line.71">     * </a>
+<span class="sourceLineNo">072</span><a id="line.72">     * @param ssoClass</a>
+<span class="sourceLineNo">073</span><a id="line.73">     *            used to select the SSO</a>
+<span class="sourceLineNo">074</span><a id="line.74">     * @return true if SSO exists, false if null</a>
+<span class="sourceLineNo">075</span><a id="line.75">     */</a>
+<span class="sourceLineNo">076</span><a id="line.76">    &lt;T&gt; boolean exists(Class&lt;T&gt; ssoClass);</a>
+<span class="sourceLineNo">077</span><a id="line.77"></a>
+<span class="sourceLineNo">078</span><a id="line.78">    /**</a>
+<span class="sourceLineNo">079</span><a id="line.79">     * Stores a new SSO, replacing the existing SSO (if any). Storing the value null will delete the SSO so that it may</a>
+<span class="sourceLineNo">080</span><a id="line.80">     * be re-created later.</a>
+<span class="sourceLineNo">081</span><a id="line.81">     * </a>
+<span class="sourceLineNo">082</span><a id="line.82">     * @param ssoClass</a>
+<span class="sourceLineNo">083</span><a id="line.83">     *            the type of SSO</a>
+<span class="sourceLineNo">084</span><a id="line.84">     * @param SSO</a>
+<span class="sourceLineNo">085</span><a id="line.85">     *            the SSO instance</a>
+<span class="sourceLineNo">086</span><a id="line.86">     */</a>
+<span class="sourceLineNo">087</span><a id="line.87">    &lt;T&gt; void set(Class&lt;T&gt; ssoClass, T SSO);</a>
+<span class="sourceLineNo">088</span><a id="line.88">}</a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</pre>
+</div>
+</main>
+</body>
+</html>

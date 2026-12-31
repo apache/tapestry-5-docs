@@ -1,0 +1,113 @@
+<HTML>
+<BODY BGCOLOR="white">
+<PRE>
+<FONT color="green">001</FONT>    // Copyright 2011 The Apache Software Foundation<a name="line.1"></a>
+<FONT color="green">002</FONT>    //<a name="line.2"></a>
+<FONT color="green">003</FONT>    // Licensed under the Apache License, Version 2.0 (the "License");<a name="line.3"></a>
+<FONT color="green">004</FONT>    // you may not use this file except in compliance with the License.<a name="line.4"></a>
+<FONT color="green">005</FONT>    // You may obtain a copy of the License at<a name="line.5"></a>
+<FONT color="green">006</FONT>    //<a name="line.6"></a>
+<FONT color="green">007</FONT>    // http://www.apache.org/licenses/LICENSE-2.0<a name="line.7"></a>
+<FONT color="green">008</FONT>    //<a name="line.8"></a>
+<FONT color="green">009</FONT>    // Unless required by applicable law or agreed to in writing, software<a name="line.9"></a>
+<FONT color="green">010</FONT>    // distributed under the License is distributed on an "AS IS" BASIS,<a name="line.10"></a>
+<FONT color="green">011</FONT>    // WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.<a name="line.11"></a>
+<FONT color="green">012</FONT>    // See the License for the specific language governing permissions and<a name="line.12"></a>
+<FONT color="green">013</FONT>    // limitations under the License.<a name="line.13"></a>
+<FONT color="green">014</FONT>    <a name="line.14"></a>
+<FONT color="green">015</FONT>    package org.apache.tapestry5.plastic;<a name="line.15"></a>
+<FONT color="green">016</FONT>    <a name="line.16"></a>
+<FONT color="green">017</FONT>    /**<a name="line.17"></a>
+<FONT color="green">018</FONT>     * Support for building the equivalent of a Java switch statement.<a name="line.18"></a>
+<FONT color="green">019</FONT>     */<a name="line.19"></a>
+<FONT color="green">020</FONT>    public interface SwitchBlock<a name="line.20"></a>
+<FONT color="green">021</FONT>    {<a name="line.21"></a>
+<FONT color="green">022</FONT>        /**<a name="line.22"></a>
+<FONT color="green">023</FONT>         * Adds a handler for a particular case value. This method should only be invoked at most once for each case<a name="line.23"></a>
+<FONT color="green">024</FONT>         * value.<a name="line.24"></a>
+<FONT color="green">025</FONT>         * <a name="line.25"></a>
+<FONT color="green">026</FONT>         * @param caseValue<a name="line.26"></a>
+<FONT color="green">027</FONT>         *            value to match<a name="line.27"></a>
+<FONT color="green">028</FONT>         * @param jumpToEnd<a name="line.28"></a>
+<FONT color="green">029</FONT>         *            true if a jump to the end should be provided, or false<a name="line.29"></a>
+<FONT color="green">030</FONT>         *            if either the callback generated a return opcode, or<a name="line.30"></a>
+<FONT color="green">031</FONT>         *            it is desired to "drop down" into the next case handler.<a name="line.31"></a>
+<FONT color="green">032</FONT>         *            The last case handled drop down out of the SwitchBlock.<a name="line.32"></a>
+<FONT color="green">033</FONT>         * @param callback<a name="line.33"></a>
+<FONT color="green">034</FONT>         *            provides the logic for the specified case<a name="line.34"></a>
+<FONT color="green">035</FONT>         */<a name="line.35"></a>
+<FONT color="green">036</FONT>        void addCase(int caseValue, boolean jumpToEnd, InstructionBuilderCallback callback);<a name="line.36"></a>
+<FONT color="green">037</FONT>    <a name="line.37"></a>
+<FONT color="green">038</FONT>        /**<a name="line.38"></a>
+<FONT color="green">039</FONT>         * Adds the default handler. This is optional, and is only allowed after all cases have been added.<a name="line.39"></a>
+<FONT color="green">040</FONT>         * The default handler automatically throws an {@link IllegalArgumentException}.<a name="line.40"></a>
+<FONT color="green">041</FONT>         * <a name="line.41"></a>
+<FONT color="green">042</FONT>         * @param callback<a name="line.42"></a>
+<FONT color="green">043</FONT>         *            provides the logic for the default handler case.<a name="line.43"></a>
+<FONT color="green">044</FONT>         */<a name="line.44"></a>
+<FONT color="green">045</FONT>        void addDefault(InstructionBuilderCallback callback);<a name="line.45"></a>
+<FONT color="green">046</FONT>    <a name="line.46"></a>
+<FONT color="green">047</FONT>    }<a name="line.47"></a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</PRE>
+</BODY>
+</HTML>

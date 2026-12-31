@@ -1,0 +1,267 @@
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+<title>Source code</title>
+<link rel="stylesheet" type="text/css" href="../../../../../../stylesheet7.css" title="Style">
+</head>
+<body>
+<main role="main">
+<div class="sourceContainer">
+<pre><span class="sourceLineNo">001</span><a id="line.1">// Copyright 2011, 2012, 2023 The Apache Software Foundation</a>
+<span class="sourceLineNo">002</span><a id="line.2">//</a>
+<span class="sourceLineNo">003</span><a id="line.3">// Licensed under the Apache License, Version 2.0 (the "License");</a>
+<span class="sourceLineNo">004</span><a id="line.4">// you may not use this file except in compliance with the License.</a>
+<span class="sourceLineNo">005</span><a id="line.5">// You may obtain a copy of the License at</a>
+<span class="sourceLineNo">006</span><a id="line.6">//</a>
+<span class="sourceLineNo">007</span><a id="line.7">// http://www.apache.org/licenses/LICENSE-2.0</a>
+<span class="sourceLineNo">008</span><a id="line.8">//</a>
+<span class="sourceLineNo">009</span><a id="line.9">// Unless required by applicable law or agreed to in writing, software</a>
+<span class="sourceLineNo">010</span><a id="line.10">// distributed under the License is distributed on an "AS IS" BASIS,</a>
+<span class="sourceLineNo">011</span><a id="line.11">// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</a>
+<span class="sourceLineNo">012</span><a id="line.12">// See the License for the specific language governing permissions and</a>
+<span class="sourceLineNo">013</span><a id="line.13">// limitations under the License.</a>
+<span class="sourceLineNo">014</span><a id="line.14"></a>
+<span class="sourceLineNo">015</span><a id="line.15">package org.apache.tapestry5.commons.services;</a>
+<span class="sourceLineNo">016</span><a id="line.16"></a>
+<span class="sourceLineNo">017</span><a id="line.17">import java.lang.reflect.Constructor;</a>
+<span class="sourceLineNo">018</span><a id="line.18">import java.lang.reflect.Method;</a>
+<span class="sourceLineNo">019</span><a id="line.19"></a>
+<span class="sourceLineNo">020</span><a id="line.20">import org.apache.tapestry5.commons.Location;</a>
+<span class="sourceLineNo">021</span><a id="line.21">import org.apache.tapestry5.commons.ObjectCreator;</a>
+<span class="sourceLineNo">022</span><a id="line.22">import org.apache.tapestry5.ioc.annotations.IncompatibleChange;</a>
+<span class="sourceLineNo">023</span><a id="line.23">import org.apache.tapestry5.plastic.ClassInstantiator;</a>
+<span class="sourceLineNo">024</span><a id="line.24">import org.apache.tapestry5.plastic.PlasticClassListenerHub;</a>
+<span class="sourceLineNo">025</span><a id="line.25">import org.apache.tapestry5.plastic.PlasticClassTransformation;</a>
+<span class="sourceLineNo">026</span><a id="line.26">import org.apache.tapestry5.plastic.PlasticClassTransformer;</a>
+<span class="sourceLineNo">027</span><a id="line.27">import org.apache.tapestry5.plastic.PlasticManager;</a>
+<span class="sourceLineNo">028</span><a id="line.28"></a>
+<span class="sourceLineNo">029</span><a id="line.29">/**</a>
+<span class="sourceLineNo">030</span><a id="line.30"> * A service used to create proxies of varying types. As a secondary concern, manages to identify the</a>
+<span class="sourceLineNo">031</span><a id="line.31"> * location of methods and constructors, which is important for exception reporting.</a>
+<span class="sourceLineNo">032</span><a id="line.32"> *</a>
+<span class="sourceLineNo">033</span><a id="line.33"> * @since 5.3</a>
+<span class="sourceLineNo">034</span><a id="line.34"> */</a>
+<span class="sourceLineNo">035</span><a id="line.35">public interface PlasticProxyFactory extends PlasticClassListenerHub</a>
+<span class="sourceLineNo">036</span><a id="line.36">{</a>
+<span class="sourceLineNo">037</span><a id="line.37">    /**</a>
+<span class="sourceLineNo">038</span><a id="line.38">     * Returns the class loader used when creating new classes, this is a child class loader</a>
+<span class="sourceLineNo">039</span><a id="line.39">     * of another class loader (usually, the thread's context class loader).</a>
+<span class="sourceLineNo">040</span><a id="line.40">     */</a>
+<span class="sourceLineNo">041</span><a id="line.41">    ClassLoader getClassLoader();</a>
+<span class="sourceLineNo">042</span><a id="line.42"></a>
+<span class="sourceLineNo">043</span><a id="line.43">    /**</a>
+<span class="sourceLineNo">044</span><a id="line.44">     * Creates a proxy object that implements the indicated interface, then invokes the callback to further</a>
+<span class="sourceLineNo">045</span><a id="line.45">     * configure the proxy.</a>
+<span class="sourceLineNo">046</span><a id="line.46">     *</a>
+<span class="sourceLineNo">047</span><a id="line.47">     * @param interfaceType</a>
+<span class="sourceLineNo">048</span><a id="line.48">     *         interface implemented by proxy</a>
+<span class="sourceLineNo">049</span><a id="line.49">     * @param callback</a>
+<span class="sourceLineNo">050</span><a id="line.50">     *         configures the proxy</a>
+<span class="sourceLineNo">051</span><a id="line.51">     * @return instantiator that can be used to create an instance of the proxy class</a>
+<span class="sourceLineNo">052</span><a id="line.52">     */</a>
+<span class="sourceLineNo">053</span><a id="line.53">    &lt;T&gt; ClassInstantiator&lt;T&gt; createProxy(Class&lt;T&gt; interfaceType, PlasticClassTransformer callback);</a>
+<span class="sourceLineNo">054</span><a id="line.54"></a>
+<span class="sourceLineNo">055</span><a id="line.55">    /**</a>
+<span class="sourceLineNo">056</span><a id="line.56">     * Creates a proxy object that implements the indicated interface and indicated service implementation type,</a>
+<span class="sourceLineNo">057</span><a id="line.57">     * then invokes the callback to further configure the proxy.</a>
+<span class="sourceLineNo">058</span><a id="line.58">     *</a>
+<span class="sourceLineNo">059</span><a id="line.59">     * @param interfaceType</a>
+<span class="sourceLineNo">060</span><a id="line.60">     *         interface implemented by proxy</a>
+<span class="sourceLineNo">061</span><a id="line.61">     * @param implementationType</a>
+<span class="sourceLineNo">062</span><a id="line.62">     *         a class that implements the interfaceType. It can be null.</a>
+<span class="sourceLineNo">063</span><a id="line.63">     * @param callback</a>
+<span class="sourceLineNo">064</span><a id="line.64">     *         configures the proxy</a>
+<span class="sourceLineNo">065</span><a id="line.65">     * @return instantiator that can be used to create an instance of the proxy class</a>
+<span class="sourceLineNo">066</span><a id="line.66">     */</a>
+<span class="sourceLineNo">067</span><a id="line.67">    @IncompatibleChange(release = "5.4.5", details = "TAP5-2528")</a>
+<span class="sourceLineNo">068</span><a id="line.68">    &lt;T&gt; ClassInstantiator&lt;T&gt; createProxy(Class&lt;T&gt; interfaceType, Class&lt;? extends T&gt; implementationType, PlasticClassTransformer callback, boolean introduceInterface);</a>
+<span class="sourceLineNo">069</span><a id="line.69"></a>
+<span class="sourceLineNo">070</span><a id="line.70">    /**</a>
+<span class="sourceLineNo">071</span><a id="line.71">     * Same as &lt;code&gt;createProxy(interfacetype, implementationType, callback, true)&lt;/code&gt;</a>
+<span class="sourceLineNo">072</span><a id="line.72">     *</a>
+<span class="sourceLineNo">073</span><a id="line.73">     * @param interfaceType</a>
+<span class="sourceLineNo">074</span><a id="line.74">     *         interface implemented by proxy</a>
+<span class="sourceLineNo">075</span><a id="line.75">     * @param implementationType</a>
+<span class="sourceLineNo">076</span><a id="line.76">     *         a class that implements the interfaceType. It can be null.</a>
+<span class="sourceLineNo">077</span><a id="line.77">     * @param callback</a>
+<span class="sourceLineNo">078</span><a id="line.78">     *         configures the proxy</a>
+<span class="sourceLineNo">079</span><a id="line.79">     * @return instantiator that can be used to create an instance of the proxy class</a>
+<span class="sourceLineNo">080</span><a id="line.80">     */</a>
+<span class="sourceLineNo">081</span><a id="line.81">    @IncompatibleChange(release = "5.4", details = "TAP5-2029")</a>
+<span class="sourceLineNo">082</span><a id="line.82">    &lt;T&gt; ClassInstantiator&lt;T&gt; createProxy(Class&lt;T&gt; interfaceType, Class&lt;? extends T&gt; implementationType, PlasticClassTransformer callback);</a>
+<span class="sourceLineNo">083</span><a id="line.83"></a>
+<span class="sourceLineNo">084</span><a id="line.84">    /**</a>
+<span class="sourceLineNo">085</span><a id="line.85">     * Creates the underlying {@link PlasticClassTransformation} for an interface proxy. This should only be</a>
+<span class="sourceLineNo">086</span><a id="line.86">     * used in the cases where encapsulating the PlasticClass construction into a {@linkplain PlasticClassTransformer</a>
+<span class="sourceLineNo">087</span><a id="line.87">     * callback} is not feasible (which is the case for some of the older APIs inside Tapestry IoC).</a>
+<span class="sourceLineNo">088</span><a id="line.88">     *</a>
+<span class="sourceLineNo">089</span><a id="line.89">     * @param interfaceType</a>
+<span class="sourceLineNo">090</span><a id="line.90">     *         class proxy will extend from</a>
+<span class="sourceLineNo">091</span><a id="line.91">     * @return transformation from which an instantiator may be created</a>
+<span class="sourceLineNo">092</span><a id="line.92">     */</a>
+<span class="sourceLineNo">093</span><a id="line.93">    &lt;T&gt; PlasticClassTransformation&lt;T&gt; createProxyTransformation(Class&lt;T&gt; interfaceType);</a>
+<span class="sourceLineNo">094</span><a id="line.94"></a>
+<span class="sourceLineNo">095</span><a id="line.95">    /**</a>
+<span class="sourceLineNo">096</span><a id="line.96">     * Creates the underlying {@link PlasticClassTransformation} for an interface proxy with a given</a>
+<span class="sourceLineNo">097</span><a id="line.97">     * implementation class. This should only be</a>
+<span class="sourceLineNo">098</span><a id="line.98">     * used in the cases where encapsulating the PlasticClass construction into a {@linkplain PlasticClassTransformer</a>
+<span class="sourceLineNo">099</span><a id="line.99">     * callback} is not feasible (which is the case for some of the older APIs inside Tapestry IoC).</a>
+<span class="sourceLineNo">100</span><a id="line.100">     *</a>
+<span class="sourceLineNo">101</span><a id="line.101">     * @param interfaceType</a>
+<span class="sourceLineNo">102</span><a id="line.102">     *         class proxy will extend from</a>
+<span class="sourceLineNo">103</span><a id="line.103">     * @param implementationType</a>
+<span class="sourceLineNo">104</span><a id="line.104">     *         a class that implements the interfaceType. It can be null.</a>
+<span class="sourceLineNo">105</span><a id="line.105">     * @return transformation from which an instantiator may be created</a>
+<span class="sourceLineNo">106</span><a id="line.106">     */</a>
+<span class="sourceLineNo">107</span><a id="line.107">    @IncompatibleChange(release = "5.4", details = "TAP5-2029")</a>
+<span class="sourceLineNo">108</span><a id="line.108">    &lt;T&gt; PlasticClassTransformation&lt;T&gt; createProxyTransformation(Class&lt;T&gt; interfaceType, Class&lt;? extends T&gt; implementationType);</a>
+<span class="sourceLineNo">109</span><a id="line.109"></a>
+<span class="sourceLineNo">110</span><a id="line.110">    /**</a>
+<span class="sourceLineNo">111</span><a id="line.111">     * Creates a proxy instance that delegates all methods through a corresponding</a>
+<span class="sourceLineNo">112</span><a id="line.112">     * ObjectCreator. Each method invocation on the proxy will route through {@link ObjectCreator#createObject()} (the</a>
+<span class="sourceLineNo">113</span><a id="line.113">     * creator implementation may decide to</a>
+<span class="sourceLineNo">114</span><a id="line.114">     * cache the return value as appropriate).</a>
+<span class="sourceLineNo">115</span><a id="line.115">     *</a>
+<span class="sourceLineNo">116</span><a id="line.116">     * @param &lt;T&gt;</a>
+<span class="sourceLineNo">117</span><a id="line.117">     *         type of proxy</a>
+<span class="sourceLineNo">118</span><a id="line.118">     * @param interfaceType</a>
+<span class="sourceLineNo">119</span><a id="line.119">     *         interface class for proxy</a>
+<span class="sourceLineNo">120</span><a id="line.120">     * @param creator</a>
+<span class="sourceLineNo">121</span><a id="line.121">     *         object responsible for creating the real object</a>
+<span class="sourceLineNo">122</span><a id="line.122">     * @param description</a>
+<span class="sourceLineNo">123</span><a id="line.123">     *         the &lt;code&gt;toString()&lt;/code&gt; of the proxy</a>
+<span class="sourceLineNo">124</span><a id="line.124">     * @return proxy instance</a>
+<span class="sourceLineNo">125</span><a id="line.125">     */</a>
+<span class="sourceLineNo">126</span><a id="line.126">    &lt;T&gt; T createProxy(Class&lt;T&gt; interfaceType, ObjectCreator&lt;T&gt; creator, String description);</a>
+<span class="sourceLineNo">127</span><a id="line.127">    </a>
+<span class="sourceLineNo">128</span><a id="line.128">    /**</a>
+<span class="sourceLineNo">129</span><a id="line.129">     * Creates a proxy instance that delegates all methods through a corresponding</a>
+<span class="sourceLineNo">130</span><a id="line.130">     * ObjectCreator. Each method invocation on the proxy will route through {@link ObjectCreator#createObject()} (the</a>
+<span class="sourceLineNo">131</span><a id="line.131">     * creator implementation may decide to</a>
+<span class="sourceLineNo">132</span><a id="line.132">     * cache the return value as appropriate).</a>
+<span class="sourceLineNo">133</span><a id="line.133">     *</a>
+<span class="sourceLineNo">134</span><a id="line.134">     * @param &lt;T&gt;</a>
+<span class="sourceLineNo">135</span><a id="line.135">     *         type of proxy</a>
+<span class="sourceLineNo">136</span><a id="line.136">     * @param interfaceType</a>
+<span class="sourceLineNo">137</span><a id="line.137">     *         interface class for proxy</a>
+<span class="sourceLineNo">138</span><a id="line.138">     * @param implementationType</a>
+<span class="sourceLineNo">139</span><a id="line.139">     *         class that implements the interface type. It may be null</a>
+<span class="sourceLineNo">140</span><a id="line.140">     * @param creator</a>
+<span class="sourceLineNo">141</span><a id="line.141">     *         object responsible for creating the real object</a>
+<span class="sourceLineNo">142</span><a id="line.142">     * @param description</a>
+<span class="sourceLineNo">143</span><a id="line.143">     *         the &lt;code&gt;toString()&lt;/code&gt; of the proxy</a>
+<span class="sourceLineNo">144</span><a id="line.144">     * @return proxy instance</a>
+<span class="sourceLineNo">145</span><a id="line.145">     */</a>
+<span class="sourceLineNo">146</span><a id="line.146">    @IncompatibleChange(release = "5.4", details = "Added for TAP5-2029")</a>
+<span class="sourceLineNo">147</span><a id="line.147">    &lt;T&gt; T createProxy(Class&lt;T&gt; interfaceType, Class&lt;? extends T&gt; implementationType, ObjectCreator&lt;T&gt; creator, String description);</a>
+<span class="sourceLineNo">148</span><a id="line.148"></a>
+<span class="sourceLineNo">149</span><a id="line.149">    /**</a>
+<span class="sourceLineNo">150</span><a id="line.150">     * Converts a method to a {@link Location}, which includes information about the source file name and line number.</a>
+<span class="sourceLineNo">151</span><a id="line.151">     *</a>
+<span class="sourceLineNo">152</span><a id="line.152">     * @param method</a>
+<span class="sourceLineNo">153</span><a id="line.153">     *         to look up</a>
+<span class="sourceLineNo">154</span><a id="line.154">     * @return the location (identifying the method and possibly, the line number within the method)</a>
+<span class="sourceLineNo">155</span><a id="line.155">     */</a>
+<span class="sourceLineNo">156</span><a id="line.156">    Location getMethodLocation(Method method);</a>
+<span class="sourceLineNo">157</span><a id="line.157"></a>
+<span class="sourceLineNo">158</span><a id="line.158">    /**</a>
+<span class="sourceLineNo">159</span><a id="line.159">     * Return a string representation for the constructor (including class and parameters) and (if available) file name</a>
+<span class="sourceLineNo">160</span><a id="line.160">     * and line number.</a>
+<span class="sourceLineNo">161</span><a id="line.161">     *</a>
+<span class="sourceLineNo">162</span><a id="line.162">     * @return the location (identifying the constructor and possibly, the line number within the method)</a>
+<span class="sourceLineNo">163</span><a id="line.163">     */</a>
+<span class="sourceLineNo">164</span><a id="line.164">    Location getConstructorLocation(Constructor constructor);</a>
+<span class="sourceLineNo">165</span><a id="line.165"></a>
+<span class="sourceLineNo">166</span><a id="line.166">    /**</a>
+<span class="sourceLineNo">167</span><a id="line.167">     * Clears any cached information stored by the proxy factory; this is useful in Tapestry development mode</a>
+<span class="sourceLineNo">168</span><a id="line.168">     * when a class loader may have been discarded (because the proxy factory may indirectly keep references</a>
+<span class="sourceLineNo">169</span><a id="line.169">     * to classes loaded by the old class loader).</a>
+<span class="sourceLineNo">170</span><a id="line.170">     *</a>
+<span class="sourceLineNo">171</span><a id="line.171">     * @since 5.3.3</a>
+<span class="sourceLineNo">172</span><a id="line.172">     */</a>
+<span class="sourceLineNo">173</span><a id="line.173">    @IncompatibleChange(release = "5.3.3", details = "Added method")</a>
+<span class="sourceLineNo">174</span><a id="line.174">    void clearCache();</a>
+<span class="sourceLineNo">175</span><a id="line.175">    </a>
+<span class="sourceLineNo">176</span><a id="line.176">    /**</a>
+<span class="sourceLineNo">177</span><a id="line.177">     * Returns the {@linkplain PlasticManager} instance used by this PlasticProxyFactory.</a>
+<span class="sourceLineNo">178</span><a id="line.178">     * @since 5.8.3</a>
+<span class="sourceLineNo">179</span><a id="line.179">     */</a>
+<span class="sourceLineNo">180</span><a id="line.180">    @IncompatibleChange(release = "5.8.3", details = "Added method")</a>
+<span class="sourceLineNo">181</span><a id="line.181">    PlasticManager getPlasticManager();</a>
+<span class="sourceLineNo">182</span><a id="line.182"></a>
+<span class="sourceLineNo">183</span><a id="line.183">    /**</a>
+<span class="sourceLineNo">184</span><a id="line.184">     * Returns the {@linkplain PlasticProxyFactory} instance to be used for a given class.</a>
+<span class="sourceLineNo">185</span><a id="line.185">     * Default implementation returns &lt;code&gt;this&lt;/code&gt;.</a>
+<span class="sourceLineNo">186</span><a id="line.186">     * @since 5.8.3</a>
+<span class="sourceLineNo">187</span><a id="line.187">     */</a>
+<span class="sourceLineNo">188</span><a id="line.188">    default PlasticProxyFactory getProxyFactory(String className)</a>
+<span class="sourceLineNo">189</span><a id="line.189">    {</a>
+<span class="sourceLineNo">190</span><a id="line.190">        return this;</a>
+<span class="sourceLineNo">191</span><a id="line.191">    }</a>
+<span class="sourceLineNo">192</span><a id="line.192"></a>
+<span class="sourceLineNo">193</span><a id="line.193">}</a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</pre>
+</div>
+</main>
+</body>
+</html>

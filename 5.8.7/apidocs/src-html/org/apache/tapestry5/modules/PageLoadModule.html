@@ -1,0 +1,238 @@
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+<title>Source code</title>
+<link rel="stylesheet" type="text/css" href="../../../../../stylesheet7.css" title="Style">
+</head>
+<body>
+<main role="main">
+<div class="sourceContainer">
+<pre><span class="sourceLineNo">001</span><a id="line.1">// Licensed under the Apache License, Version 2.0 (the "License");</a>
+<span class="sourceLineNo">002</span><a id="line.2">// you may not use this file except in compliance with the License.</a>
+<span class="sourceLineNo">003</span><a id="line.3">// You may obtain a copy of the License at</a>
+<span class="sourceLineNo">004</span><a id="line.4">//</a>
+<span class="sourceLineNo">005</span><a id="line.5">// http://www.apache.org/licenses/LICENSE-2.0</a>
+<span class="sourceLineNo">006</span><a id="line.6">//</a>
+<span class="sourceLineNo">007</span><a id="line.7">// Unless required by applicable law or agreed to in writing, software</a>
+<span class="sourceLineNo">008</span><a id="line.8">// distributed under the License is distributed on an "AS IS" BASIS,</a>
+<span class="sourceLineNo">009</span><a id="line.9">// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</a>
+<span class="sourceLineNo">010</span><a id="line.10">// See the License for the specific language governing permissions and</a>
+<span class="sourceLineNo">011</span><a id="line.11">// limitations under the License.</a>
+<span class="sourceLineNo">012</span><a id="line.12"></a>
+<span class="sourceLineNo">013</span><a id="line.13">package org.apache.tapestry5.modules;</a>
+<span class="sourceLineNo">014</span><a id="line.14"></a>
+<span class="sourceLineNo">015</span><a id="line.15">import java.util.List;</a>
+<span class="sourceLineNo">016</span><a id="line.16"></a>
+<span class="sourceLineNo">017</span><a id="line.17">import org.apache.tapestry5.SymbolConstants;</a>
+<span class="sourceLineNo">018</span><a id="line.18">import org.apache.tapestry5.commons.MappedConfiguration;</a>
+<span class="sourceLineNo">019</span><a id="line.19">import org.apache.tapestry5.commons.OrderedConfiguration;</a>
+<span class="sourceLineNo">020</span><a id="line.20">import org.apache.tapestry5.http.TapestryHttpSymbolConstants;</a>
+<span class="sourceLineNo">021</span><a id="line.21">import org.apache.tapestry5.internal.pageload.DefaultComponentRequestSelectorAnalyzer;</a>
+<span class="sourceLineNo">022</span><a id="line.22">import org.apache.tapestry5.internal.pageload.DefaultComponentResourceLocator;</a>
+<span class="sourceLineNo">023</span><a id="line.23">import org.apache.tapestry5.internal.pageload.PagePreloaderImpl;</a>
+<span class="sourceLineNo">024</span><a id="line.24">import org.apache.tapestry5.internal.services.ComponentDependencyRegistry;</a>
+<span class="sourceLineNo">025</span><a id="line.25">import org.apache.tapestry5.internal.services.ComponentDependencyRegistryImpl;</a>
+<span class="sourceLineNo">026</span><a id="line.26">import org.apache.tapestry5.internal.services.ComponentInstantiatorSource;</a>
+<span class="sourceLineNo">027</span><a id="line.27">import org.apache.tapestry5.internal.services.ComponentTemplateSource;</a>
+<span class="sourceLineNo">028</span><a id="line.28">import org.apache.tapestry5.internal.services.ComponentTemplateSourceImpl;</a>
+<span class="sourceLineNo">029</span><a id="line.29">import org.apache.tapestry5.internal.services.InternalComponentInvalidationEventHub;</a>
+<span class="sourceLineNo">030</span><a id="line.30">import org.apache.tapestry5.internal.services.TemplateParser;</a>
+<span class="sourceLineNo">031</span><a id="line.31">import org.apache.tapestry5.internal.services.assets.ResourceChangeTracker;</a>
+<span class="sourceLineNo">032</span><a id="line.32">import org.apache.tapestry5.ioc.ServiceBinder;</a>
+<span class="sourceLineNo">033</span><a id="line.33">import org.apache.tapestry5.ioc.annotations.Marker;</a>
+<span class="sourceLineNo">034</span><a id="line.34">import org.apache.tapestry5.ioc.annotations.Order;</a>
+<span class="sourceLineNo">035</span><a id="line.35">import org.apache.tapestry5.ioc.annotations.Startup;</a>
+<span class="sourceLineNo">036</span><a id="line.36">import org.apache.tapestry5.ioc.annotations.Symbol;</a>
+<span class="sourceLineNo">037</span><a id="line.37">import org.apache.tapestry5.ioc.services.ChainBuilder;</a>
+<span class="sourceLineNo">038</span><a id="line.38">import org.apache.tapestry5.ioc.services.PerthreadManager;</a>
+<span class="sourceLineNo">039</span><a id="line.39">import org.apache.tapestry5.services.ComponentClassResolver;</a>
+<span class="sourceLineNo">040</span><a id="line.40">import org.apache.tapestry5.services.Core;</a>
+<span class="sourceLineNo">041</span><a id="line.41">import org.apache.tapestry5.services.pageload.ComponentRequestSelectorAnalyzer;</a>
+<span class="sourceLineNo">042</span><a id="line.42">import org.apache.tapestry5.services.pageload.ComponentResourceLocator;</a>
+<span class="sourceLineNo">043</span><a id="line.43">import org.apache.tapestry5.services.pageload.PageCachingReferenceTypeService;</a>
+<span class="sourceLineNo">044</span><a id="line.44">import org.apache.tapestry5.services.pageload.PageClassLoaderContextManager;</a>
+<span class="sourceLineNo">045</span><a id="line.45">import org.apache.tapestry5.services.pageload.PageClassLoaderContextManagerImpl;</a>
+<span class="sourceLineNo">046</span><a id="line.46">import org.apache.tapestry5.services.pageload.PagePreloader;</a>
+<span class="sourceLineNo">047</span><a id="line.47">import org.apache.tapestry5.services.pageload.PreloaderMode;</a>
+<span class="sourceLineNo">048</span><a id="line.48">import org.apache.tapestry5.services.pageload.ReferenceType;</a>
+<span class="sourceLineNo">049</span><a id="line.49">import org.apache.tapestry5.services.templates.ComponentTemplateLocator;</a>
+<span class="sourceLineNo">050</span><a id="line.50">import org.slf4j.LoggerFactory;</a>
+<span class="sourceLineNo">051</span><a id="line.51"></a>
+<span class="sourceLineNo">052</span><a id="line.52">/**</a>
+<span class="sourceLineNo">053</span><a id="line.53"> * @since 5.3</a>
+<span class="sourceLineNo">054</span><a id="line.54"> */</a>
+<span class="sourceLineNo">055</span><a id="line.55">@SuppressWarnings("deprecation")</a>
+<span class="sourceLineNo">056</span><a id="line.56">@Marker(Core.class)</a>
+<span class="sourceLineNo">057</span><a id="line.57">public class PageLoadModule</a>
+<span class="sourceLineNo">058</span><a id="line.58">{</a>
+<span class="sourceLineNo">059</span><a id="line.59">    </a>
+<span class="sourceLineNo">060</span><a id="line.60">    /**</a>
+<span class="sourceLineNo">061</span><a id="line.61">     * Contributes factory defaults that may be overridden.</a>
+<span class="sourceLineNo">062</span><a id="line.62">     */</a>
+<span class="sourceLineNo">063</span><a id="line.63">    public static void contributeFactoryDefaults(MappedConfiguration&lt;String, Object&gt; configuration)</a>
+<span class="sourceLineNo">064</span><a id="line.64">    {</a>
+<span class="sourceLineNo">065</span><a id="line.65">        configuration.add(SymbolConstants.MULTIPLE_CLASSLOADERS, false);</a>
+<span class="sourceLineNo">066</span><a id="line.66">        configuration.add(SymbolConstants.COMPONENT_DEPENDENCY_FILE, ComponentDependencyRegistry.FILENAME);</a>
+<span class="sourceLineNo">067</span><a id="line.67">    }</a>
+<span class="sourceLineNo">068</span><a id="line.68">    </a>
+<span class="sourceLineNo">069</span><a id="line.69">    public static void bind(ServiceBinder binder)</a>
+<span class="sourceLineNo">070</span><a id="line.70">    {</a>
+<span class="sourceLineNo">071</span><a id="line.71">        binder.bind(ComponentRequestSelectorAnalyzer.class, DefaultComponentRequestSelectorAnalyzer.class);</a>
+<span class="sourceLineNo">072</span><a id="line.72">        binder.bind(ComponentResourceLocator.class, DefaultComponentResourceLocator.class);</a>
+<span class="sourceLineNo">073</span><a id="line.73">        binder.bind(ComponentTemplateSource.class, ComponentTemplateSourceImpl.class);</a>
+<span class="sourceLineNo">074</span><a id="line.74">        binder.bind(PagePreloader.class, PagePreloaderImpl.class);</a>
+<span class="sourceLineNo">075</span><a id="line.75">        binder.bind(PageClassLoaderContextManager.class, PageClassLoaderContextManagerImpl.class);</a>
+<span class="sourceLineNo">076</span><a id="line.76">    }</a>
+<span class="sourceLineNo">077</span><a id="line.77"></a>
+<span class="sourceLineNo">078</span><a id="line.78">    @Startup</a>
+<span class="sourceLineNo">079</span><a id="line.79">    public static void preloadPages(PagePreloader preloader,</a>
+<span class="sourceLineNo">080</span><a id="line.80">                                    @Symbol(SymbolConstants.PRELOADER_MODE)</a>
+<span class="sourceLineNo">081</span><a id="line.81">                                    PreloaderMode mode,</a>
+<span class="sourceLineNo">082</span><a id="line.82">                                    @Symbol(TapestryHttpSymbolConstants.PRODUCTION_MODE)</a>
+<span class="sourceLineNo">083</span><a id="line.83">                                    boolean productionMode)</a>
+<span class="sourceLineNo">084</span><a id="line.84">    {</a>
+<span class="sourceLineNo">085</span><a id="line.85">        if (mode.isEnabledFor(productionMode))</a>
+<span class="sourceLineNo">086</span><a id="line.86">        {</a>
+<span class="sourceLineNo">087</span><a id="line.87">            preloader.preloadPages();</a>
+<span class="sourceLineNo">088</span><a id="line.88">        }</a>
+<span class="sourceLineNo">089</span><a id="line.89">    }</a>
+<span class="sourceLineNo">090</span><a id="line.90">    </a>
+<span class="sourceLineNo">091</span><a id="line.91">    @Startup</a>
+<span class="sourceLineNo">092</span><a id="line.92">    @Order("before:*")</a>
+<span class="sourceLineNo">093</span><a id="line.93">    public void preloadPageClassLoaderContexts(</a>
+<span class="sourceLineNo">094</span><a id="line.94">            PageClassLoaderContextManager pageClassLoaderContextManager,</a>
+<span class="sourceLineNo">095</span><a id="line.95">            ComponentDependencyRegistry componentDependencyRegistry,</a>
+<span class="sourceLineNo">096</span><a id="line.96">            @Symbol(SymbolConstants.PRODUCTION_MODE) boolean productionMode,</a>
+<span class="sourceLineNo">097</span><a id="line.97">            @Symbol(SymbolConstants.MULTIPLE_CLASSLOADERS) boolean multipleClassLoaders)</a>
+<span class="sourceLineNo">098</span><a id="line.98">    {</a>
+<span class="sourceLineNo">099</span><a id="line.99">        if (!productionMode &amp;&amp; multipleClassLoaders)</a>
+<span class="sourceLineNo">100</span><a id="line.100">        {</a>
+<span class="sourceLineNo">101</span><a id="line.101">            // If we have component dependency information previously stored in </a>
+<span class="sourceLineNo">102</span><a id="line.102">            // a file, then we just preload the page classloader contexts.</a>
+<span class="sourceLineNo">103</span><a id="line.103">            // Otherwise, we gather component dependency information then</a>
+<span class="sourceLineNo">104</span><a id="line.104">            // preload the page classloader contexts.</a>
+<span class="sourceLineNo">105</span><a id="line.105">            if (componentDependencyRegistry.isStoredDependencyInformationPresent())</a>
+<span class="sourceLineNo">106</span><a id="line.106">            {</a>
+<span class="sourceLineNo">107</span><a id="line.107">                pageClassLoaderContextManager.preloadContexts();</a>
+<span class="sourceLineNo">108</span><a id="line.108">            }</a>
+<span class="sourceLineNo">109</span><a id="line.109">            else </a>
+<span class="sourceLineNo">110</span><a id="line.110">            {</a>
+<span class="sourceLineNo">111</span><a id="line.111">                LoggerFactory.getLogger(PageClassLoaderContextManager.class)</a>
+<span class="sourceLineNo">112</span><a id="line.112">                    .warn("If the component dependency process is taking too long, "</a>
+<span class="sourceLineNo">113</span><a id="line.113">                            + "consider writing its results to a file using the "</a>
+<span class="sourceLineNo">114</span><a id="line.114">                            + " 'Store dependency information' button "</a>
+<span class="sourceLineNo">115</span><a id="line.115">                            + "in the /t5dashboard/pages page.");</a>
+<span class="sourceLineNo">116</span><a id="line.116">                pageClassLoaderContextManager.preload();</a>
+<span class="sourceLineNo">117</span><a id="line.117">            }</a>
+<span class="sourceLineNo">118</span><a id="line.118">        }</a>
+<span class="sourceLineNo">119</span><a id="line.119">    }</a>
+<span class="sourceLineNo">120</span><a id="line.120">    </a>
+<span class="sourceLineNo">121</span><a id="line.121">    public static PageCachingReferenceTypeService buildPageCachingReferenceTypeService(</a>
+<span class="sourceLineNo">122</span><a id="line.122">            List&lt;PageCachingReferenceTypeService&gt; configuration,</a>
+<span class="sourceLineNo">123</span><a id="line.123">            ChainBuilder chainBuilder) </a>
+<span class="sourceLineNo">124</span><a id="line.124">    {</a>
+<span class="sourceLineNo">125</span><a id="line.125">        return chainBuilder.build(PageCachingReferenceTypeService.class, configuration);</a>
+<span class="sourceLineNo">126</span><a id="line.126">    }</a>
+<span class="sourceLineNo">127</span><a id="line.127">    </a>
+<span class="sourceLineNo">128</span><a id="line.128">    public static void contributePageCachingReferenceTypeService(</a>
+<span class="sourceLineNo">129</span><a id="line.129">            OrderedConfiguration&lt;PageCachingReferenceTypeService&gt; configuration)</a>
+<span class="sourceLineNo">130</span><a id="line.130">    {</a>
+<span class="sourceLineNo">131</span><a id="line.131">        configuration.add("Fallback", p -&gt; ReferenceType.SOFT, "after:*");</a>
+<span class="sourceLineNo">132</span><a id="line.132">    }</a>
+<span class="sourceLineNo">133</span><a id="line.133">    </a>
+<span class="sourceLineNo">134</span><a id="line.134">    public static ComponentDependencyRegistry buildComponentDependencyRegistry(</a>
+<span class="sourceLineNo">135</span><a id="line.135">            InternalComponentInvalidationEventHub internalComponentInvalidationEventHub,</a>
+<span class="sourceLineNo">136</span><a id="line.136">            ResourceChangeTracker resourceChangeTracker,</a>
+<span class="sourceLineNo">137</span><a id="line.137">            ComponentTemplateSource componentTemplateSource,</a>
+<span class="sourceLineNo">138</span><a id="line.138">            PageClassLoaderContextManager pageClassLoaderContextManager,</a>
+<span class="sourceLineNo">139</span><a id="line.139">            ComponentInstantiatorSource componentInstantiatorSource,</a>
+<span class="sourceLineNo">140</span><a id="line.140">            ComponentClassResolver componentClassResolver,</a>
+<span class="sourceLineNo">141</span><a id="line.141">            TemplateParser templateParser,</a>
+<span class="sourceLineNo">142</span><a id="line.142">            ComponentTemplateLocator componentTemplateLocator,</a>
+<span class="sourceLineNo">143</span><a id="line.143">            PerthreadManager perthreadManager,</a>
+<span class="sourceLineNo">144</span><a id="line.144">            @Symbol(SymbolConstants.COMPONENT_DEPENDENCY_FILE) String componentDependencyFile,</a>
+<span class="sourceLineNo">145</span><a id="line.145">            @Symbol(SymbolConstants.PRODUCTION_MODE) boolean productionMode)</a>
+<span class="sourceLineNo">146</span><a id="line.146">    {</a>
+<span class="sourceLineNo">147</span><a id="line.147">        ComponentDependencyRegistryImpl componentDependencyRegistry = </a>
+<span class="sourceLineNo">148</span><a id="line.148">                new ComponentDependencyRegistryImpl(</a>
+<span class="sourceLineNo">149</span><a id="line.149">                        pageClassLoaderContextManager,</a>
+<span class="sourceLineNo">150</span><a id="line.150">                        componentInstantiatorSource.getProxyFactory().getPlasticManager(),</a>
+<span class="sourceLineNo">151</span><a id="line.151">                        componentClassResolver,</a>
+<span class="sourceLineNo">152</span><a id="line.152">                        templateParser,</a>
+<span class="sourceLineNo">153</span><a id="line.153">                        componentTemplateLocator,</a>
+<span class="sourceLineNo">154</span><a id="line.154">                        componentDependencyFile,</a>
+<span class="sourceLineNo">155</span><a id="line.155">                        productionMode);</a>
+<span class="sourceLineNo">156</span><a id="line.156">        componentDependencyRegistry.listen(internalComponentInvalidationEventHub);</a>
+<span class="sourceLineNo">157</span><a id="line.157">        componentDependencyRegistry.listen(resourceChangeTracker);</a>
+<span class="sourceLineNo">158</span><a id="line.158">        componentDependencyRegistry.listen(componentTemplateSource.getInvalidationEventHub());</a>
+<span class="sourceLineNo">159</span><a id="line.159">        // TODO: remove</a>
+<span class="sourceLineNo">160</span><a id="line.160">        componentDependencyRegistry.setupThreadCleanup(perthreadManager);</a>
+<span class="sourceLineNo">161</span><a id="line.161">        return componentDependencyRegistry;</a>
+<span class="sourceLineNo">162</span><a id="line.162">    }</a>
+<span class="sourceLineNo">163</span><a id="line.163"></a>
+<span class="sourceLineNo">164</span><a id="line.164">}</a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</pre>
+</div>
+</main>
+</body>
+</html>

@@ -1,0 +1,364 @@
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+<title>Source code</title>
+<link rel="stylesheet" type="text/css" href="../../../../../../stylesheet7.css" title="Style">
+</head>
+<body>
+<main role="main">
+<div class="sourceContainer">
+<pre><span class="sourceLineNo">001</span><a id="line.1">// Licensed under the Apache License, Version 2.0 (the "License");</a>
+<span class="sourceLineNo">002</span><a id="line.2">// you may not use this file except in compliance with the License.</a>
+<span class="sourceLineNo">003</span><a id="line.3">// You may obtain a copy of the License at</a>
+<span class="sourceLineNo">004</span><a id="line.4">//</a>
+<span class="sourceLineNo">005</span><a id="line.5">// http://www.apache.org/licenses/LICENSE-2.0</a>
+<span class="sourceLineNo">006</span><a id="line.6">//</a>
+<span class="sourceLineNo">007</span><a id="line.7">// Unless required by applicable law or agreed to in writing, software</a>
+<span class="sourceLineNo">008</span><a id="line.8">// distributed under the License is distributed on an "AS IS" BASIS,</a>
+<span class="sourceLineNo">009</span><a id="line.9">// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</a>
+<span class="sourceLineNo">010</span><a id="line.10">// See the License for the specific language governing permissions and</a>
+<span class="sourceLineNo">011</span><a id="line.11">// limitations under the License.</a>
+<span class="sourceLineNo">012</span><a id="line.12"></a>
+<span class="sourceLineNo">013</span><a id="line.13">package org.apache.tapestry5.corelib.components;</a>
+<span class="sourceLineNo">014</span><a id="line.14"></a>
+<span class="sourceLineNo">015</span><a id="line.15">import org.apache.tapestry5.*;</a>
+<span class="sourceLineNo">016</span><a id="line.16">import org.apache.tapestry5.annotations.*;</a>
+<span class="sourceLineNo">017</span><a id="line.17">import org.apache.tapestry5.beanmodel.services.*;</a>
+<span class="sourceLineNo">018</span><a id="line.18">import org.apache.tapestry5.corelib.internal.ComponentActionSink;</a>
+<span class="sourceLineNo">019</span><a id="line.19">import org.apache.tapestry5.corelib.internal.FormSupportAdapter;</a>
+<span class="sourceLineNo">020</span><a id="line.20">import org.apache.tapestry5.corelib.internal.HiddenFieldPositioner;</a>
+<span class="sourceLineNo">021</span><a id="line.21">import org.apache.tapestry5.dom.Element;</a>
+<span class="sourceLineNo">022</span><a id="line.22">import org.apache.tapestry5.internal.services.RequestConstants;</a>
+<span class="sourceLineNo">023</span><a id="line.23">import org.apache.tapestry5.ioc.annotations.Inject;</a>
+<span class="sourceLineNo">024</span><a id="line.24">import org.apache.tapestry5.ioc.annotations.Symbol;</a>
+<span class="sourceLineNo">025</span><a id="line.25">import org.apache.tapestry5.json.JSONObject;</a>
+<span class="sourceLineNo">026</span><a id="line.26">import org.apache.tapestry5.services.ClientDataEncoder;</a>
+<span class="sourceLineNo">027</span><a id="line.27">import org.apache.tapestry5.services.Environment;</a>
+<span class="sourceLineNo">028</span><a id="line.28">import org.apache.tapestry5.services.FormSupport;</a>
+<span class="sourceLineNo">029</span><a id="line.29">import org.apache.tapestry5.services.Heartbeat;</a>
+<span class="sourceLineNo">030</span><a id="line.30">import org.apache.tapestry5.services.HiddenFieldLocationRules;</a>
+<span class="sourceLineNo">031</span><a id="line.31">import org.apache.tapestry5.services.compatibility.DeprecationWarning;</a>
+<span class="sourceLineNo">032</span><a id="line.32">import org.apache.tapestry5.services.javascript.JavaScriptSupport;</a>
+<span class="sourceLineNo">033</span><a id="line.33">import org.slf4j.Logger;</a>
+<span class="sourceLineNo">034</span><a id="line.34"></a>
+<span class="sourceLineNo">035</span><a id="line.35">/**</a>
+<span class="sourceLineNo">036</span><a id="line.36"> * A Zone is portion of the output page designed for easy dynamic updating via Ajax or other client-side effects. A</a>
+<span class="sourceLineNo">037</span><a id="line.37"> * Zone renders out as a &amp;lt;div&amp;gt; element (or whatever is specified in the template) and may have content initially,</a>
+<span class="sourceLineNo">038</span><a id="line.38"> * or may only get its content as a result of client side activity.</a>
+<span class="sourceLineNo">039</span><a id="line.39"> *</a>
+<span class="sourceLineNo">040</span><a id="line.40"> * When a user clicks an {@link org.apache.tapestry5.corelib.components.ActionLink} whose zone parameter is set triggers a</a>
+<span class="sourceLineNo">041</span><a id="line.41"> * series of client-side behaviors, and an Ajax request to the server.</a>
+<span class="sourceLineNo">042</span><a id="line.42"> *</a>
+<span class="sourceLineNo">043</span><a id="line.43"> * The server side event handler can return a {@link org.apache.tapestry5.Block} or a component to render as the new</a>
+<span class="sourceLineNo">044</span><a id="line.44"> * content on the client side. Often, re-rendering the Zone's {@linkplain #getBody() body} is useful. Multiple</a>
+<span class="sourceLineNo">045</span><a id="line.45"> * client-side zones may be updated via the {@link org.apache.tapestry5.services.ajax.AjaxResponseRenderer} service.</a>
+<span class="sourceLineNo">046</span><a id="line.46"> *</a>
+<span class="sourceLineNo">047</span><a id="line.47"> * You will often want to specify the id parameter of the Zone, in addition to its Tapestry component id; this "locks</a>
+<span class="sourceLineNo">048</span><a id="line.48"> * down" the client-side id, so the same value is used even in later partial renders of the page (essential if the Zone</a>
+<span class="sourceLineNo">049</span><a id="line.49"> * is nested inside another Zone). When you specify the client-side id, it is used exactly as provided (meaning that you</a>
+<span class="sourceLineNo">050</span><a id="line.50"> * are responsible for ensuring that there will not be an id conflict even in the face of multiple partial renders of</a>
+<span class="sourceLineNo">051</span><a id="line.51"> * the page). Failure to provide an explicit id results in a new, and non-predictable, id being generated for each</a>
+<span class="sourceLineNo">052</span><a id="line.52"> * partial render, which will often result in client-side failures to locate the element to update when the Zone is</a>
+<span class="sourceLineNo">053</span><a id="line.53"> * triggered.</a>
+<span class="sourceLineNo">054</span><a id="line.54"> *</a>
+<span class="sourceLineNo">055</span><a id="line.55"> * In some cases, you may want to know (on the server side) the client id of the zone that was updated; this is passed</a>
+<span class="sourceLineNo">056</span><a id="line.56"> * as part of the Ajax request, as the {@link QueryParameterConstants#ZONE_ID} parameter. An example use of this would</a>
+<span class="sourceLineNo">057</span><a id="line.57"> * be to provide new content into a Zone that updates the same Zone, when the Zone's client-side id is dynamically</a>
+<span class="sourceLineNo">058</span><a id="line.58"> * allocated (rather than statically defined). In most cases, however, the programmer is responsible for assigning a</a>
+<span class="sourceLineNo">059</span><a id="line.59"> * specific client-side id, via the id parameter.</a>
+<span class="sourceLineNo">060</span><a id="line.60"> *</a>
+<span class="sourceLineNo">061</span><a id="line.61"> * A Zone starts and stops a {@link Heartbeat} when it renders (both normally, and when re-rendering).</a>
+<span class="sourceLineNo">062</span><a id="line.62"> *</a>
+<span class="sourceLineNo">063</span><a id="line.63"> * After the client-side content is updated, a client-side event is fired on the zone's element. The constant</a>
+<span class="sourceLineNo">064</span><a id="line.64"> * &lt;code&gt;core/events:zone.didUpdate&lt;/code&gt; can be used to listen to the event.</a>
+<span class="sourceLineNo">065</span><a id="line.65"> *</a>
+<span class="sourceLineNo">066</span><a id="line.66"> * @tapestrydoc</a>
+<span class="sourceLineNo">067</span><a id="line.67"> * @see AjaxFormLoop</a>
+<span class="sourceLineNo">068</span><a id="line.68"> * @see FormFragment</a>
+<span class="sourceLineNo">069</span><a id="line.69"> */</a>
+<span class="sourceLineNo">070</span><a id="line.70">@SupportsInformalParameters</a>
+<span class="sourceLineNo">071</span><a id="line.71">@Import(module = "t5/core/zone")</a>
+<span class="sourceLineNo">072</span><a id="line.72">public class Zone implements ClientBodyElement</a>
+<span class="sourceLineNo">073</span><a id="line.73">{</a>
+<span class="sourceLineNo">074</span><a id="line.74">    /**</a>
+<span class="sourceLineNo">075</span><a id="line.75">     * Name of a function on the client-side Tapestry.ElementEffect object that is invoked to make the Zone's</a>
+<span class="sourceLineNo">076</span><a id="line.76">     * &amp;lt;div&amp;gt; visible before being updated. If not specified, then the basic "show" method is used.</a>
+<span class="sourceLineNo">077</span><a id="line.77">     *</a>
+<span class="sourceLineNo">078</span><a id="line.78">     * @deprecated In 5.4, with no specific replacement, now does nothing (see notes on client-side JavaScript events, elsewhere)</a>
+<span class="sourceLineNo">079</span><a id="line.79">     */</a>
+<span class="sourceLineNo">080</span><a id="line.80">    @Parameter(defaultPrefix = BindingConstants.LITERAL)</a>
+<span class="sourceLineNo">081</span><a id="line.81">    private String show;</a>
+<span class="sourceLineNo">082</span><a id="line.82"></a>
+<span class="sourceLineNo">083</span><a id="line.83">    /**</a>
+<span class="sourceLineNo">084</span><a id="line.84">     * Name of a function on the client-side Tapestry.ElementEffect object that is invoked after the Zone's content has</a>
+<span class="sourceLineNo">085</span><a id="line.85">     * been updated. If not specified, then the basic "highlight" method is used, which performs a classic "yellow fade"</a>
+<span class="sourceLineNo">086</span><a id="line.86">     * to indicate to the user that and update has taken place.</a>
+<span class="sourceLineNo">087</span><a id="line.87">     *</a>
+<span class="sourceLineNo">088</span><a id="line.88">     * @deprecated In 5.4, with no specific replacement, now does nothing (see notes on client-side JavaScript events, elsewhere)</a>
+<span class="sourceLineNo">089</span><a id="line.89">     */</a>
+<span class="sourceLineNo">090</span><a id="line.90">    @Parameter(defaultPrefix = BindingConstants.LITERAL)</a>
+<span class="sourceLineNo">091</span><a id="line.91">    private String update;</a>
+<span class="sourceLineNo">092</span><a id="line.92"></a>
+<span class="sourceLineNo">093</span><a id="line.93">    /**</a>
+<span class="sourceLineNo">094</span><a id="line.94">     * The element name to render for the zone; this defaults to the element actually used in the template, or "div" if</a>
+<span class="sourceLineNo">095</span><a id="line.95">     * no specific element was specified.</a>
+<span class="sourceLineNo">096</span><a id="line.96">     */</a>
+<span class="sourceLineNo">097</span><a id="line.97">    @Parameter(required = true, allowNull = false, defaultPrefix = BindingConstants.LITERAL)</a>
+<span class="sourceLineNo">098</span><a id="line.98">    private String elementName;</a>
+<span class="sourceLineNo">099</span><a id="line.99"></a>
+<span class="sourceLineNo">100</span><a id="line.100">    /**</a>
+<span class="sourceLineNo">101</span><a id="line.101">     * If bound, then the id attribute of the rendered element will be this exact value. If not bound, then a unique id</a>
+<span class="sourceLineNo">102</span><a id="line.102">     * is generated for the element.</a>
+<span class="sourceLineNo">103</span><a id="line.103">     */</a>
+<span class="sourceLineNo">104</span><a id="line.104">    @Parameter(name = "id", defaultPrefix = BindingConstants.LITERAL)</a>
+<span class="sourceLineNo">105</span><a id="line.105">    private String idParameter;</a>
+<span class="sourceLineNo">106</span><a id="line.106"></a>
+<span class="sourceLineNo">107</span><a id="line.107">    @Environmental</a>
+<span class="sourceLineNo">108</span><a id="line.108">    private JavaScriptSupport javascriptSupport;</a>
+<span class="sourceLineNo">109</span><a id="line.109"></a>
+<span class="sourceLineNo">110</span><a id="line.110">    @Inject</a>
+<span class="sourceLineNo">111</span><a id="line.111">    private Environment environment;</a>
+<span class="sourceLineNo">112</span><a id="line.112"></a>
+<span class="sourceLineNo">113</span><a id="line.113">    /**</a>
+<span class="sourceLineNo">114</span><a id="line.114">     * In prior releases, this parameter could be overridden to false to force the outer element of the rendered</a>
+<span class="sourceLineNo">115</span><a id="line.115">     * Zone to be non-visible. This behavior is no longer supported.</a>
+<span class="sourceLineNo">116</span><a id="line.116">     *</a>
+<span class="sourceLineNo">117</span><a id="line.117">     * @deprecated Deprecated in 5.4 with no replacement.</a>
+<span class="sourceLineNo">118</span><a id="line.118">     */</a>
+<span class="sourceLineNo">119</span><a id="line.119">    @Parameter</a>
+<span class="sourceLineNo">120</span><a id="line.120">    private boolean visible;</a>
+<span class="sourceLineNo">121</span><a id="line.121"></a>
+<span class="sourceLineNo">122</span><a id="line.122">    /**</a>
+<span class="sourceLineNo">123</span><a id="line.123">     * if set to true, then Ajax updates related to this Zone will, when rending, use simple IDs (not namespaced ids).</a>
+<span class="sourceLineNo">124</span><a id="line.124">     * This is useful when the Zone contains a simple Form, as it (hopefully) ensures that the same ids used when</a>
+<span class="sourceLineNo">125</span><a id="line.125">     * initially rendering, and when processing the submission, are also used when re-rendering the Form (to present</a>
+<span class="sourceLineNo">126</span><a id="line.126">     * errors to the user).  The default is false, maintaining the same behavior as in Tapestry 5.3 and earlier.</a>
+<span class="sourceLineNo">127</span><a id="line.127">     *</a>
+<span class="sourceLineNo">128</span><a id="line.128">     * @since 5.4</a>
+<span class="sourceLineNo">129</span><a id="line.129">     */</a>
+<span class="sourceLineNo">130</span><a id="line.130">    @Parameter</a>
+<span class="sourceLineNo">131</span><a id="line.131">    private boolean simpleIds;</a>
+<span class="sourceLineNo">132</span><a id="line.132"></a>
+<span class="sourceLineNo">133</span><a id="line.133">    @Inject</a>
+<span class="sourceLineNo">134</span><a id="line.134">    private ComponentResources resources;</a>
+<span class="sourceLineNo">135</span><a id="line.135"></a>
+<span class="sourceLineNo">136</span><a id="line.136">    @Inject</a>
+<span class="sourceLineNo">137</span><a id="line.137">    private Heartbeat heartbeat;</a>
+<span class="sourceLineNo">138</span><a id="line.138"></a>
+<span class="sourceLineNo">139</span><a id="line.139">    @Inject</a>
+<span class="sourceLineNo">140</span><a id="line.140">    private Logger logger;</a>
+<span class="sourceLineNo">141</span><a id="line.141"></a>
+<span class="sourceLineNo">142</span><a id="line.142">    @Inject</a>
+<span class="sourceLineNo">143</span><a id="line.143">    private ClientDataEncoder clientDataEncoder;</a>
+<span class="sourceLineNo">144</span><a id="line.144"></a>
+<span class="sourceLineNo">145</span><a id="line.145">    @Inject</a>
+<span class="sourceLineNo">146</span><a id="line.146">    private HiddenFieldLocationRules rules;</a>
+<span class="sourceLineNo">147</span><a id="line.147"></a>
+<span class="sourceLineNo">148</span><a id="line.148">    private String clientId;</a>
+<span class="sourceLineNo">149</span><a id="line.149"></a>
+<span class="sourceLineNo">150</span><a id="line.150">    private boolean insideForm;</a>
+<span class="sourceLineNo">151</span><a id="line.151"></a>
+<span class="sourceLineNo">152</span><a id="line.152">    private HiddenFieldPositioner hiddenFieldPositioner;</a>
+<span class="sourceLineNo">153</span><a id="line.153"></a>
+<span class="sourceLineNo">154</span><a id="line.154">    private ComponentActionSink actionSink;</a>
+<span class="sourceLineNo">155</span><a id="line.155"></a>
+<span class="sourceLineNo">156</span><a id="line.156">    @Environmental(false)</a>
+<span class="sourceLineNo">157</span><a id="line.157">    private FormSupport formSupport;</a>
+<span class="sourceLineNo">158</span><a id="line.158"></a>
+<span class="sourceLineNo">159</span><a id="line.159">    @Inject</a>
+<span class="sourceLineNo">160</span><a id="line.160">    private DeprecationWarning deprecationWarning;</a>
+<span class="sourceLineNo">161</span><a id="line.161"></a>
+<span class="sourceLineNo">162</span><a id="line.162">    @Inject</a>
+<span class="sourceLineNo">163</span><a id="line.163">    @Symbol(SymbolConstants.COMPACT_JSON)</a>
+<span class="sourceLineNo">164</span><a id="line.164">    private boolean compactJSON;</a>
+<span class="sourceLineNo">165</span><a id="line.165"></a>
+<span class="sourceLineNo">166</span><a id="line.166">    String defaultElementName()</a>
+<span class="sourceLineNo">167</span><a id="line.167">    {</a>
+<span class="sourceLineNo">168</span><a id="line.168">        return resources.getElementName("div");</a>
+<span class="sourceLineNo">169</span><a id="line.169">    }</a>
+<span class="sourceLineNo">170</span><a id="line.170"></a>
+<span class="sourceLineNo">171</span><a id="line.171">    void pageLoaded()</a>
+<span class="sourceLineNo">172</span><a id="line.172">    {</a>
+<span class="sourceLineNo">173</span><a id="line.173">        deprecationWarning.ignoredComponentParameters(resources, "show", "update", "visible");</a>
+<span class="sourceLineNo">174</span><a id="line.174">    }</a>
+<span class="sourceLineNo">175</span><a id="line.175"></a>
+<span class="sourceLineNo">176</span><a id="line.176">    void beginRender(MarkupWriter writer)</a>
+<span class="sourceLineNo">177</span><a id="line.177">    {</a>
+<span class="sourceLineNo">178</span><a id="line.178">        clientId = resources.isBound("id") ? idParameter : javascriptSupport.allocateClientId(resources);</a>
+<span class="sourceLineNo">179</span><a id="line.179"></a>
+<span class="sourceLineNo">180</span><a id="line.180">        Element e = writer.element(elementName,</a>
+<span class="sourceLineNo">181</span><a id="line.181">                "id", clientId,</a>
+<span class="sourceLineNo">182</span><a id="line.182">                "data-container-type", "zone");</a>
+<span class="sourceLineNo">183</span><a id="line.183"></a>
+<span class="sourceLineNo">184</span><a id="line.184">        if (simpleIds)</a>
+<span class="sourceLineNo">185</span><a id="line.185">        {</a>
+<span class="sourceLineNo">186</span><a id="line.186">            e.attribute("data-simple-ids", "true");</a>
+<span class="sourceLineNo">187</span><a id="line.187">        }</a>
+<span class="sourceLineNo">188</span><a id="line.188"></a>
+<span class="sourceLineNo">189</span><a id="line.189">        resources.renderInformalParameters(writer);</a>
+<span class="sourceLineNo">190</span><a id="line.190"></a>
+<span class="sourceLineNo">191</span><a id="line.191">        insideForm = formSupport != null;</a>
+<span class="sourceLineNo">192</span><a id="line.192"></a>
+<span class="sourceLineNo">193</span><a id="line.193">        if (insideForm)</a>
+<span class="sourceLineNo">194</span><a id="line.194">        {</a>
+<span class="sourceLineNo">195</span><a id="line.195">            JSONObject parameters = new JSONObject(RequestConstants.FORM_CLIENTID_PARAMETER, formSupport.getClientId(),</a>
+<span class="sourceLineNo">196</span><a id="line.196">                    RequestConstants.FORM_COMPONENTID_PARAMETER, formSupport.getFormComponentId());</a>
+<span class="sourceLineNo">197</span><a id="line.197"></a>
+<span class="sourceLineNo">198</span><a id="line.198">            e.attribute("data-zone-parameters",</a>
+<span class="sourceLineNo">199</span><a id="line.199">                    parameters.toString(compactJSON));</a>
+<span class="sourceLineNo">200</span><a id="line.200"></a>
+<span class="sourceLineNo">201</span><a id="line.201">            hiddenFieldPositioner = new HiddenFieldPositioner(writer, rules);</a>
+<span class="sourceLineNo">202</span><a id="line.202"></a>
+<span class="sourceLineNo">203</span><a id="line.203">            actionSink = new ComponentActionSink(logger, clientDataEncoder);</a>
+<span class="sourceLineNo">204</span><a id="line.204"></a>
+<span class="sourceLineNo">205</span><a id="line.205">            environment.push(FormSupport.class, new FormSupportAdapter(formSupport)</a>
+<span class="sourceLineNo">206</span><a id="line.206">            {</a>
+<span class="sourceLineNo">207</span><a id="line.207">                @Override</a>
+<span class="sourceLineNo">208</span><a id="line.208">                public &lt;T&gt; void store(T component, ComponentAction&lt;T&gt; action)</a>
+<span class="sourceLineNo">209</span><a id="line.209">                {</a>
+<span class="sourceLineNo">210</span><a id="line.210">                    actionSink.store(component, action);</a>
+<span class="sourceLineNo">211</span><a id="line.211">                }</a>
+<span class="sourceLineNo">212</span><a id="line.212"></a>
+<span class="sourceLineNo">213</span><a id="line.213">                @Override</a>
+<span class="sourceLineNo">214</span><a id="line.214">                public &lt;T&gt; void storeCancel(T component, ComponentAction&lt;T&gt; action)</a>
+<span class="sourceLineNo">215</span><a id="line.215">                {</a>
+<span class="sourceLineNo">216</span><a id="line.216">                    actionSink.storeCancel(component, action);</a>
+<span class="sourceLineNo">217</span><a id="line.217">                }</a>
+<span class="sourceLineNo">218</span><a id="line.218"></a>
+<span class="sourceLineNo">219</span><a id="line.219">                @Override</a>
+<span class="sourceLineNo">220</span><a id="line.220">                public &lt;T&gt; void storeAndExecute(T component, ComponentAction&lt;T&gt; action)</a>
+<span class="sourceLineNo">221</span><a id="line.221">                {</a>
+<span class="sourceLineNo">222</span><a id="line.222">                    store(component, action);</a>
+<span class="sourceLineNo">223</span><a id="line.223"></a>
+<span class="sourceLineNo">224</span><a id="line.224">                    action.execute(component);</a>
+<span class="sourceLineNo">225</span><a id="line.225">                }</a>
+<span class="sourceLineNo">226</span><a id="line.226"></a>
+<span class="sourceLineNo">227</span><a id="line.227">            });</a>
+<span class="sourceLineNo">228</span><a id="line.228">        }</a>
+<span class="sourceLineNo">229</span><a id="line.229"></a>
+<span class="sourceLineNo">230</span><a id="line.230">        heartbeat.begin();</a>
+<span class="sourceLineNo">231</span><a id="line.231">    }</a>
+<span class="sourceLineNo">232</span><a id="line.232"></a>
+<span class="sourceLineNo">233</span><a id="line.233">    void afterRender(MarkupWriter writer)</a>
+<span class="sourceLineNo">234</span><a id="line.234">    {</a>
+<span class="sourceLineNo">235</span><a id="line.235">        heartbeat.end();</a>
+<span class="sourceLineNo">236</span><a id="line.236"></a>
+<span class="sourceLineNo">237</span><a id="line.237">        if (insideForm)</a>
+<span class="sourceLineNo">238</span><a id="line.238">        {</a>
+<span class="sourceLineNo">239</span><a id="line.239">            environment.pop(FormSupport.class);</a>
+<span class="sourceLineNo">240</span><a id="line.240"></a>
+<span class="sourceLineNo">241</span><a id="line.241">            if (actionSink.isEmpty())</a>
+<span class="sourceLineNo">242</span><a id="line.242">            {</a>
+<span class="sourceLineNo">243</span><a id="line.243">                hiddenFieldPositioner.discard();</a>
+<span class="sourceLineNo">244</span><a id="line.244">            } else</a>
+<span class="sourceLineNo">245</span><a id="line.245">            {</a>
+<span class="sourceLineNo">246</span><a id="line.246">                hiddenFieldPositioner.getElement().attributes("type", "hidden",</a>
+<span class="sourceLineNo">247</span><a id="line.247"></a>
+<span class="sourceLineNo">248</span><a id="line.248">                        "name", Form.FORM_DATA,</a>
+<span class="sourceLineNo">249</span><a id="line.249"></a>
+<span class="sourceLineNo">250</span><a id="line.250">                        "value", actionSink.getClientData());</a>
+<span class="sourceLineNo">251</span><a id="line.251">            }</a>
+<span class="sourceLineNo">252</span><a id="line.252">        }</a>
+<span class="sourceLineNo">253</span><a id="line.253"></a>
+<span class="sourceLineNo">254</span><a id="line.254">        writer.end(); // div</a>
+<span class="sourceLineNo">255</span><a id="line.255">    }</a>
+<span class="sourceLineNo">256</span><a id="line.256"></a>
+<span class="sourceLineNo">257</span><a id="line.257">    /**</a>
+<span class="sourceLineNo">258</span><a id="line.258">     * The client id of the Zone; this is set when the Zone renders and will either be the value bound to the id</a>
+<span class="sourceLineNo">259</span><a id="line.259">     * parameter, or an allocated unique id. When the id parameter is bound, this value is always accurate.</a>
+<span class="sourceLineNo">260</span><a id="line.260">     * When the id parameter is not bound, the clientId is set during the {@linkplain BeginRender begin render phase}</a>
+<span class="sourceLineNo">261</span><a id="line.261">     * and will be null or inaccurate before then.</a>
+<span class="sourceLineNo">262</span><a id="line.262">     *</a>
+<span class="sourceLineNo">263</span><a id="line.263">     * @return client-side element id</a>
+<span class="sourceLineNo">264</span><a id="line.264">     */</a>
+<span class="sourceLineNo">265</span><a id="line.265">    public String getClientId()</a>
+<span class="sourceLineNo">266</span><a id="line.266">    {</a>
+<span class="sourceLineNo">267</span><a id="line.267">        if (resources.isBound("id"))</a>
+<span class="sourceLineNo">268</span><a id="line.268">            return idParameter;</a>
+<span class="sourceLineNo">269</span><a id="line.269"></a>
+<span class="sourceLineNo">270</span><a id="line.270">        // TAP4-2342. I know this won't work with a Zone with no given clientId and that was already </a>
+<span class="sourceLineNo">271</span><a id="line.271">        // via AJAX inside an outer Zone, but it's still better than nothing.</a>
+<span class="sourceLineNo">272</span><a id="line.272">        if (clientId == null)</a>
+<span class="sourceLineNo">273</span><a id="line.273">        {</a>
+<span class="sourceLineNo">274</span><a id="line.274">            clientId = resources.getId();</a>
+<span class="sourceLineNo">275</span><a id="line.275">        }</a>
+<span class="sourceLineNo">276</span><a id="line.276"></a>
+<span class="sourceLineNo">277</span><a id="line.277">        return clientId;</a>
+<span class="sourceLineNo">278</span><a id="line.278">    }</a>
+<span class="sourceLineNo">279</span><a id="line.279"></a>
+<span class="sourceLineNo">280</span><a id="line.280">    /**</a>
+<span class="sourceLineNo">281</span><a id="line.281">     * Returns the zone's body (the content enclosed by its start and end tags). This is often used as part of an Ajax</a>
+<span class="sourceLineNo">282</span><a id="line.282">     * partial page render to update the client with a fresh render of the content inside the zone.</a>
+<span class="sourceLineNo">283</span><a id="line.283">     *</a>
+<span class="sourceLineNo">284</span><a id="line.284">     * @return the zone's body as a Block</a>
+<span class="sourceLineNo">285</span><a id="line.285">     */</a>
+<span class="sourceLineNo">286</span><a id="line.286">    public Block getBody()</a>
+<span class="sourceLineNo">287</span><a id="line.287">    {</a>
+<span class="sourceLineNo">288</span><a id="line.288">        return resources.getBody();</a>
+<span class="sourceLineNo">289</span><a id="line.289">    }</a>
+<span class="sourceLineNo">290</span><a id="line.290">}</a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</pre>
+</div>
+</main>
+</body>
+</html>

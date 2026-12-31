@@ -1,0 +1,447 @@
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+<title>Source code</title>
+<link rel="stylesheet" type="text/css" href="../../../../../../stylesheet7.css" title="Style">
+</head>
+<body>
+<main role="main">
+<div class="sourceContainer">
+<pre><span class="sourceLineNo">001</span><a id="line.1">// Licensed under the Apache License, Version 2.0 (the "License");</a>
+<span class="sourceLineNo">002</span><a id="line.2">// you may not use this file except in compliance with the License.</a>
+<span class="sourceLineNo">003</span><a id="line.3">// You may obtain a copy of the License at</a>
+<span class="sourceLineNo">004</span><a id="line.4">//</a>
+<span class="sourceLineNo">005</span><a id="line.5">//     http://www.apache.org/licenses/LICENSE-2.0</a>
+<span class="sourceLineNo">006</span><a id="line.6">//</a>
+<span class="sourceLineNo">007</span><a id="line.7">// Unless required by applicable law or agreed to in writing, software</a>
+<span class="sourceLineNo">008</span><a id="line.8">// distributed under the License is distributed on an "AS IS" BASIS,</a>
+<span class="sourceLineNo">009</span><a id="line.9">// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</a>
+<span class="sourceLineNo">010</span><a id="line.10">// See the License for the specific language governing permissions and</a>
+<span class="sourceLineNo">011</span><a id="line.11">// limitations under the License.</a>
+<span class="sourceLineNo">012</span><a id="line.12">// Copyright 2007, 2008 The Apache Software Foundation</a>
+<span class="sourceLineNo">013</span><a id="line.13">//</a>
+<span class="sourceLineNo">014</span><a id="line.14">// Licensed under the Apache License, Version 2.0 (the "License");</a>
+<span class="sourceLineNo">015</span><a id="line.15">// you may not use this file except in compliance with the License.</a>
+<span class="sourceLineNo">016</span><a id="line.16">// You may obtain a copy of the License at</a>
+<span class="sourceLineNo">017</span><a id="line.17">//</a>
+<span class="sourceLineNo">018</span><a id="line.18">//     http://www.apache.org/licenses/LICENSE-2.0</a>
+<span class="sourceLineNo">019</span><a id="line.19">//</a>
+<span class="sourceLineNo">020</span><a id="line.20">// Unless required by applicable law or agreed to in writing, software</a>
+<span class="sourceLineNo">021</span><a id="line.21">// distributed under the License is distributed on an "AS IS" BASIS,</a>
+<span class="sourceLineNo">022</span><a id="line.22">// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</a>
+<span class="sourceLineNo">023</span><a id="line.23">// See the License for the specific language governing permissions and</a>
+<span class="sourceLineNo">024</span><a id="line.24">// limitations under the License.</a>
+<span class="sourceLineNo">025</span><a id="line.25"></a>
+<span class="sourceLineNo">026</span><a id="line.26">package org.apache.tapestry5.corelib.components;</a>
+<span class="sourceLineNo">027</span><a id="line.27"></a>
+<span class="sourceLineNo">028</span><a id="line.28">import org.apache.tapestry5.ComponentAction;</a>
+<span class="sourceLineNo">029</span><a id="line.29">import org.apache.tapestry5.MarkupWriter;</a>
+<span class="sourceLineNo">030</span><a id="line.30">import org.apache.tapestry5.PropertyOverrides;</a>
+<span class="sourceLineNo">031</span><a id="line.31">import org.apache.tapestry5.ValueEncoder;</a>
+<span class="sourceLineNo">032</span><a id="line.32">import org.apache.tapestry5.annotations.Environmental;</a>
+<span class="sourceLineNo">033</span><a id="line.33">import org.apache.tapestry5.annotations.Parameter;</a>
+<span class="sourceLineNo">034</span><a id="line.34">import org.apache.tapestry5.annotations.Property;</a>
+<span class="sourceLineNo">035</span><a id="line.35">import org.apache.tapestry5.beanmodel.PropertyModel;</a>
+<span class="sourceLineNo">036</span><a id="line.36">import org.apache.tapestry5.grid.GridDataSource;</a>
+<span class="sourceLineNo">037</span><a id="line.37">import org.apache.tapestry5.grid.GridModel;</a>
+<span class="sourceLineNo">038</span><a id="line.38">import org.apache.tapestry5.services.FormSupport;</a>
+<span class="sourceLineNo">039</span><a id="line.39"></a>
+<span class="sourceLineNo">040</span><a id="line.40">import java.util.List;</a>
+<span class="sourceLineNo">041</span><a id="line.41"></a>
+<span class="sourceLineNo">042</span><a id="line.42">/**</a>
+<span class="sourceLineNo">043</span><a id="line.43"> * Renders out a series of rows within the table.</a>
+<span class="sourceLineNo">044</span><a id="line.44"> *</a>
+<span class="sourceLineNo">045</span><a id="line.45"> * Inside a {@link Form}, a series of row index numbers are stored into the form</a>
+<span class="sourceLineNo">046</span><a id="line.46"> * ( {@linkplain FormSupport#store(Object, ComponentAction) as</a>
+<span class="sourceLineNo">047</span><a id="line.47"> * ComponentActions}). This can be a problem in situations where the data set</a>
+<span class="sourceLineNo">048</span><a id="line.48"> * can shift between the form render and the form submission, with a risk of</a>
+<span class="sourceLineNo">049</span><a id="line.49"> * applying changes to the wrong objects.</a>
+<span class="sourceLineNo">050</span><a id="line.50"> *</a>
+<span class="sourceLineNo">051</span><a id="line.51"> * For this reason, when using GridRows inside a Form, you should generally</a>
+<span class="sourceLineNo">052</span><a id="line.52"> * provide a {@link org.apache.tapestry5.ValueEncoder} (via the encoder</a>
+<span class="sourceLineNo">053</span><a id="line.53"> * parameter), or use an entity type for the "row" parameter for which</a>
+<span class="sourceLineNo">054</span><a id="line.54"> * Tapestry can provide a ValueEncoder automatically. This will allow Tapestry</a>
+<span class="sourceLineNo">055</span><a id="line.55"> * to use a unique ID for each row that doesn't change when rows are reordered.</a>
+<span class="sourceLineNo">056</span><a id="line.56"> *</a>
+<span class="sourceLineNo">057</span><a id="line.57"> * @tapestrydoc</a>
+<span class="sourceLineNo">058</span><a id="line.58"> */</a>
+<span class="sourceLineNo">059</span><a id="line.59">@SuppressWarnings({"unchecked"})</a>
+<span class="sourceLineNo">060</span><a id="line.60">public class GridRows</a>
+<span class="sourceLineNo">061</span><a id="line.61">{</a>
+<span class="sourceLineNo">062</span><a id="line.62">    private int startRow;</a>
+<span class="sourceLineNo">063</span><a id="line.63"></a>
+<span class="sourceLineNo">064</span><a id="line.64">    private boolean recordStateByIndex;</a>
+<span class="sourceLineNo">065</span><a id="line.65"></a>
+<span class="sourceLineNo">066</span><a id="line.66">    private boolean recordStateByEncoder;</a>
+<span class="sourceLineNo">067</span><a id="line.67"></a>
+<span class="sourceLineNo">068</span><a id="line.68">    /**</a>
+<span class="sourceLineNo">069</span><a id="line.69">     * This action is used when a {@link org.apache.tapestry5.ValueEncoder} is not provided.</a>
+<span class="sourceLineNo">070</span><a id="line.70">     */</a>
+<span class="sourceLineNo">071</span><a id="line.71">    static class SetupForRowByIndex implements ComponentAction&lt;GridRows&gt;</a>
+<span class="sourceLineNo">072</span><a id="line.72">    {</a>
+<span class="sourceLineNo">073</span><a id="line.73">        private static final long serialVersionUID = -3216282071752371975L;</a>
+<span class="sourceLineNo">074</span><a id="line.74"></a>
+<span class="sourceLineNo">075</span><a id="line.75">        private final int rowIndex;</a>
+<span class="sourceLineNo">076</span><a id="line.76"></a>
+<span class="sourceLineNo">077</span><a id="line.77">        public SetupForRowByIndex(int rowIndex)</a>
+<span class="sourceLineNo">078</span><a id="line.78">        {</a>
+<span class="sourceLineNo">079</span><a id="line.79">            this.rowIndex = rowIndex;</a>
+<span class="sourceLineNo">080</span><a id="line.80">        }</a>
+<span class="sourceLineNo">081</span><a id="line.81"></a>
+<span class="sourceLineNo">082</span><a id="line.82">        public void execute(GridRows component)</a>
+<span class="sourceLineNo">083</span><a id="line.83">        {</a>
+<span class="sourceLineNo">084</span><a id="line.84">            component.setupForRow(rowIndex);</a>
+<span class="sourceLineNo">085</span><a id="line.85">        }</a>
+<span class="sourceLineNo">086</span><a id="line.86"></a>
+<span class="sourceLineNo">087</span><a id="line.87">        @Override</a>
+<span class="sourceLineNo">088</span><a id="line.88">        public String toString()</a>
+<span class="sourceLineNo">089</span><a id="line.89">        {</a>
+<span class="sourceLineNo">090</span><a id="line.90">            return String.format("GridRows.SetupForRowByIndex[%d]", rowIndex);</a>
+<span class="sourceLineNo">091</span><a id="line.91">        }</a>
+<span class="sourceLineNo">092</span><a id="line.92">    }</a>
+<span class="sourceLineNo">093</span><a id="line.93"></a>
+<span class="sourceLineNo">094</span><a id="line.94">    /**</a>
+<span class="sourceLineNo">095</span><a id="line.95">     * This action is used when a {@link org.apache.tapestry5.ValueEncoder} is provided.</a>
+<span class="sourceLineNo">096</span><a id="line.96">     */</a>
+<span class="sourceLineNo">097</span><a id="line.97">    static class SetupForRowWithClientValue implements ComponentAction&lt;GridRows&gt;</a>
+<span class="sourceLineNo">098</span><a id="line.98">    {</a>
+<span class="sourceLineNo">099</span><a id="line.99">        private final String clientValue;</a>
+<span class="sourceLineNo">100</span><a id="line.100"></a>
+<span class="sourceLineNo">101</span><a id="line.101">        SetupForRowWithClientValue(String clientValue)</a>
+<span class="sourceLineNo">102</span><a id="line.102">        {</a>
+<span class="sourceLineNo">103</span><a id="line.103">            this.clientValue = clientValue;</a>
+<span class="sourceLineNo">104</span><a id="line.104">        }</a>
+<span class="sourceLineNo">105</span><a id="line.105"></a>
+<span class="sourceLineNo">106</span><a id="line.106">        public void execute(GridRows component)</a>
+<span class="sourceLineNo">107</span><a id="line.107">        {</a>
+<span class="sourceLineNo">108</span><a id="line.108">            component.setupForRowWithClientValue(clientValue);</a>
+<span class="sourceLineNo">109</span><a id="line.109">        }</a>
+<span class="sourceLineNo">110</span><a id="line.110"></a>
+<span class="sourceLineNo">111</span><a id="line.111">        @Override</a>
+<span class="sourceLineNo">112</span><a id="line.112">        public String toString()</a>
+<span class="sourceLineNo">113</span><a id="line.113">        {</a>
+<span class="sourceLineNo">114</span><a id="line.114">            return String.format("GridRows.SetupForRowWithClientValue[%s]", clientValue);</a>
+<span class="sourceLineNo">115</span><a id="line.115">        }</a>
+<span class="sourceLineNo">116</span><a id="line.116">    }</a>
+<span class="sourceLineNo">117</span><a id="line.117"></a>
+<span class="sourceLineNo">118</span><a id="line.118">    /**</a>
+<span class="sourceLineNo">119</span><a id="line.119">     * Parameter used to set the CSS class for each row (each &amp;lt;tr&amp;gt; element) within the &amp;lt;tbody&amp;gt;). This is not</a>
+<span class="sourceLineNo">120</span><a id="line.120">     * cached, so it will be recomputed for each row.</a>
+<span class="sourceLineNo">121</span><a id="line.121">     */</a>
+<span class="sourceLineNo">122</span><a id="line.122">    @Parameter(cache = false)</a>
+<span class="sourceLineNo">123</span><a id="line.123">    private String rowClass;</a>
+<span class="sourceLineNo">124</span><a id="line.124"></a>
+<span class="sourceLineNo">125</span><a id="line.125">    /**</a>
+<span class="sourceLineNo">126</span><a id="line.126">     * Object that provides access to the bean and data models used to render the Grid.</a>
+<span class="sourceLineNo">127</span><a id="line.127">     */</a>
+<span class="sourceLineNo">128</span><a id="line.128">    @Parameter(value = "componentResources.container")</a>
+<span class="sourceLineNo">129</span><a id="line.129">    private GridModel gridModel;</a>
+<span class="sourceLineNo">130</span><a id="line.130"></a>
+<span class="sourceLineNo">131</span><a id="line.131">    /**</a>
+<span class="sourceLineNo">132</span><a id="line.132">     * Where to search for property override blocks.</a>
+<span class="sourceLineNo">133</span><a id="line.133">     */</a>
+<span class="sourceLineNo">134</span><a id="line.134">    @Parameter(required = true, allowNull = false)</a>
+<span class="sourceLineNo">135</span><a id="line.135">    @Property</a>
+<span class="sourceLineNo">136</span><a id="line.136">    private PropertyOverrides overrides;</a>
+<span class="sourceLineNo">137</span><a id="line.137"></a>
+<span class="sourceLineNo">138</span><a id="line.138">    /**</a>
+<span class="sourceLineNo">139</span><a id="line.139">     * Number of rows displayed on each page. Long result sets are split across multiple pages.</a>
+<span class="sourceLineNo">140</span><a id="line.140">     */</a>
+<span class="sourceLineNo">141</span><a id="line.141">    @Parameter(required = true)</a>
+<span class="sourceLineNo">142</span><a id="line.142">    private int rowsPerPage;</a>
+<span class="sourceLineNo">143</span><a id="line.143"></a>
+<span class="sourceLineNo">144</span><a id="line.144">    /**</a>
+<span class="sourceLineNo">145</span><a id="line.145">     * The current page number within the available pages (indexed from 1).</a>
+<span class="sourceLineNo">146</span><a id="line.146">     */</a>
+<span class="sourceLineNo">147</span><a id="line.147">    @Parameter(required = true)</a>
+<span class="sourceLineNo">148</span><a id="line.148">    private int currentPage;</a>
+<span class="sourceLineNo">149</span><a id="line.149"></a>
+<span class="sourceLineNo">150</span><a id="line.150">    /**</a>
+<span class="sourceLineNo">151</span><a id="line.151">     * The current row being rendered, this is primarily an output parameter used to allow the Grid, and the Grid's</a>
+<span class="sourceLineNo">152</span><a id="line.152">     * container, to know what object is being rendered.</a>
+<span class="sourceLineNo">153</span><a id="line.153">     */</a>
+<span class="sourceLineNo">154</span><a id="line.154">    @Parameter(required = true)</a>
+<span class="sourceLineNo">155</span><a id="line.155">    @Property(write = false)</a>
+<span class="sourceLineNo">156</span><a id="line.156">    private Object row;</a>
+<span class="sourceLineNo">157</span><a id="line.157"></a>
+<span class="sourceLineNo">158</span><a id="line.158">    /**</a>
+<span class="sourceLineNo">159</span><a id="line.159">     * If true, then the CSS class on each &amp;lt;TD&amp;gt; cell will be omitted, which can reduce the amount of output from</a>
+<span class="sourceLineNo">160</span><a id="line.160">     * the component overall by a considerable amount. Leave this as false, the default, when you are leveraging the CSS</a>
+<span class="sourceLineNo">161</span><a id="line.161">     * to customize the look and feel of particular columns.</a>
+<span class="sourceLineNo">162</span><a id="line.162">     */</a>
+<span class="sourceLineNo">163</span><a id="line.163">    @Parameter</a>
+<span class="sourceLineNo">164</span><a id="line.164">    private boolean lean;</a>
+<span class="sourceLineNo">165</span><a id="line.165"></a>
+<span class="sourceLineNo">166</span><a id="line.166">    /**</a>
+<span class="sourceLineNo">167</span><a id="line.167">     * If true and the component is enclosed by a Form, then the normal state saving logic is turned off. Defaults to</a>
+<span class="sourceLineNo">168</span><a id="line.168">     * false, enabling state saving logic within Forms. This can be set to false when form elements within the Grid are</a>
+<span class="sourceLineNo">169</span><a id="line.169">     * not related to the current row of the grid, or where another component (such as {@link</a>
+<span class="sourceLineNo">170</span><a id="line.170">     * org.apache.tapestry5.corelib.components.Hidden}) is used to maintain row state.</a>
+<span class="sourceLineNo">171</span><a id="line.171">     */</a>
+<span class="sourceLineNo">172</span><a id="line.172">    @Parameter(name = "volatile")</a>
+<span class="sourceLineNo">173</span><a id="line.173">    private boolean volatileState;</a>
+<span class="sourceLineNo">174</span><a id="line.174"></a>
+<span class="sourceLineNo">175</span><a id="line.175">    /**</a>
+<span class="sourceLineNo">176</span><a id="line.176">     * A ValueEncoder used to convert server-side objects (provided by the</a>
+<span class="sourceLineNo">177</span><a id="line.177">     * "row" parameter) into unique client-side strings (typically IDs) and</a>
+<span class="sourceLineNo">178</span><a id="line.178">     * back. In general, when using Grid and Form together, you should either</a>
+<span class="sourceLineNo">179</span><a id="line.179">     * provide the encoder parameter or use a "row" type for which Tapestry is</a>
+<span class="sourceLineNo">180</span><a id="line.180">     * configured to provide a ValueEncoder automatically. Otherwise Tapestry</a>
+<span class="sourceLineNo">181</span><a id="line.181">     * must fall back to using the plain index of each row, rather</a>
+<span class="sourceLineNo">182</span><a id="line.182">     * than the ValueEncoder-provided unique ID, for recording state into the</a>
+<span class="sourceLineNo">183</span><a id="line.183">     * form.</a>
+<span class="sourceLineNo">184</span><a id="line.184">     */</a>
+<span class="sourceLineNo">185</span><a id="line.185">    @Parameter</a>
+<span class="sourceLineNo">186</span><a id="line.186">    private ValueEncoder encoder;</a>
+<span class="sourceLineNo">187</span><a id="line.187"></a>
+<span class="sourceLineNo">188</span><a id="line.188"></a>
+<span class="sourceLineNo">189</span><a id="line.189">    /**</a>
+<span class="sourceLineNo">190</span><a id="line.190">     * Optional output parameter (only set during rendering) that identifies the current row index. This is the index on</a>
+<span class="sourceLineNo">191</span><a id="line.191">     * the page (i.e., always numbered from zero) as opposed to the row index inside the {@link</a>
+<span class="sourceLineNo">192</span><a id="line.192">     * org.apache.tapestry5.grid.GridDataSource}.</a>
+<span class="sourceLineNo">193</span><a id="line.193">     */</a>
+<span class="sourceLineNo">194</span><a id="line.194">    @Parameter</a>
+<span class="sourceLineNo">195</span><a id="line.195">    private int rowIndex;</a>
+<span class="sourceLineNo">196</span><a id="line.196"></a>
+<span class="sourceLineNo">197</span><a id="line.197">    /**</a>
+<span class="sourceLineNo">198</span><a id="line.198">     * Optional output parameter that stores the current column index.</a>
+<span class="sourceLineNo">199</span><a id="line.199">     */</a>
+<span class="sourceLineNo">200</span><a id="line.200">    @Parameter</a>
+<span class="sourceLineNo">201</span><a id="line.201">    @Property</a>
+<span class="sourceLineNo">202</span><a id="line.202">    private int columnIndex;</a>
+<span class="sourceLineNo">203</span><a id="line.203"></a>
+<span class="sourceLineNo">204</span><a id="line.204">    @Environmental(false)</a>
+<span class="sourceLineNo">205</span><a id="line.205">    private FormSupport formSupport;</a>
+<span class="sourceLineNo">206</span><a id="line.206"></a>
+<span class="sourceLineNo">207</span><a id="line.207"></a>
+<span class="sourceLineNo">208</span><a id="line.208">    private int endRow;</a>
+<span class="sourceLineNo">209</span><a id="line.209"></a>
+<span class="sourceLineNo">210</span><a id="line.210">    /**</a>
+<span class="sourceLineNo">211</span><a id="line.211">     * Index into the {@link org.apache.tapestry5.grid.GridDataSource}.</a>
+<span class="sourceLineNo">212</span><a id="line.212">     */</a>
+<span class="sourceLineNo">213</span><a id="line.213">    private int dataRowIndex;</a>
+<span class="sourceLineNo">214</span><a id="line.214"></a>
+<span class="sourceLineNo">215</span><a id="line.215">    private String propertyName;</a>
+<span class="sourceLineNo">216</span><a id="line.216"></a>
+<span class="sourceLineNo">217</span><a id="line.217">    @Property(write = false)</a>
+<span class="sourceLineNo">218</span><a id="line.218">    private PropertyModel columnModel;</a>
+<span class="sourceLineNo">219</span><a id="line.219"></a>
+<span class="sourceLineNo">220</span><a id="line.220">    void onBeginRenderFromRow(MarkupWriter writer)</a>
+<span class="sourceLineNo">221</span><a id="line.221">    {</a>
+<span class="sourceLineNo">222</span><a id="line.222"></a>
+<span class="sourceLineNo">223</span><a id="line.223">        if (dataRowIndex == startRow)</a>
+<span class="sourceLineNo">224</span><a id="line.224">        {</a>
+<span class="sourceLineNo">225</span><a id="line.225">            writer.attributes("data-grid-row", "first");</a>
+<span class="sourceLineNo">226</span><a id="line.226">        }</a>
+<span class="sourceLineNo">227</span><a id="line.227"></a>
+<span class="sourceLineNo">228</span><a id="line.228">        if (dataRowIndex == endRow)</a>
+<span class="sourceLineNo">229</span><a id="line.229">        {</a>
+<span class="sourceLineNo">230</span><a id="line.230">            writer.attributes("data-grid-row", "last");</a>
+<span class="sourceLineNo">231</span><a id="line.231">        }</a>
+<span class="sourceLineNo">232</span><a id="line.232"></a>
+<span class="sourceLineNo">233</span><a id="line.233">        // Not a cached parameter, so careful to only access it once.</a>
+<span class="sourceLineNo">234</span><a id="line.234"></a>
+<span class="sourceLineNo">235</span><a id="line.235">        String rc = rowClass;</a>
+<span class="sourceLineNo">236</span><a id="line.236"></a>
+<span class="sourceLineNo">237</span><a id="line.237">        if (rc != null)</a>
+<span class="sourceLineNo">238</span><a id="line.238">        {</a>
+<span class="sourceLineNo">239</span><a id="line.239">            writer.attributes("class", rc);</a>
+<span class="sourceLineNo">240</span><a id="line.240">        }</a>
+<span class="sourceLineNo">241</span><a id="line.241">    }</a>
+<span class="sourceLineNo">242</span><a id="line.242"></a>
+<span class="sourceLineNo">243</span><a id="line.243">    void onBeginRenderFromColumn(MarkupWriter writer)</a>
+<span class="sourceLineNo">244</span><a id="line.244">    {</a>
+<span class="sourceLineNo">245</span><a id="line.245"></a>
+<span class="sourceLineNo">246</span><a id="line.246">        String id = gridModel.getDataModel().get(propertyName).getId();</a>
+<span class="sourceLineNo">247</span><a id="line.247"></a>
+<span class="sourceLineNo">248</span><a id="line.248">        if (!lean)</a>
+<span class="sourceLineNo">249</span><a id="line.249">        {</a>
+<span class="sourceLineNo">250</span><a id="line.250">            writer.attributes("data-grid-property", id);</a>
+<span class="sourceLineNo">251</span><a id="line.251">        }</a>
+<span class="sourceLineNo">252</span><a id="line.252"></a>
+<span class="sourceLineNo">253</span><a id="line.253">        switch (gridModel.getSortModel().getColumnSort(id))</a>
+<span class="sourceLineNo">254</span><a id="line.254">        {</a>
+<span class="sourceLineNo">255</span><a id="line.255">            case ASCENDING:</a>
+<span class="sourceLineNo">256</span><a id="line.256">                writer.attributes("data-grid-column-sort", "ascending");</a>
+<span class="sourceLineNo">257</span><a id="line.257">                break;</a>
+<span class="sourceLineNo">258</span><a id="line.258"></a>
+<span class="sourceLineNo">259</span><a id="line.259">            case DESCENDING:</a>
+<span class="sourceLineNo">260</span><a id="line.260">                writer.attributes("data-grid-column-sort", "descending");</a>
+<span class="sourceLineNo">261</span><a id="line.261">                break;</a>
+<span class="sourceLineNo">262</span><a id="line.262"></a>
+<span class="sourceLineNo">263</span><a id="line.263">            default:</a>
+<span class="sourceLineNo">264</span><a id="line.264">        }</a>
+<span class="sourceLineNo">265</span><a id="line.265">    }</a>
+<span class="sourceLineNo">266</span><a id="line.266"></a>
+<span class="sourceLineNo">267</span><a id="line.267">    void setupRender()</a>
+<span class="sourceLineNo">268</span><a id="line.268">    {</a>
+<span class="sourceLineNo">269</span><a id="line.269">        GridDataSource dataSource = gridModel.getDataSource();</a>
+<span class="sourceLineNo">270</span><a id="line.270"></a>
+<span class="sourceLineNo">271</span><a id="line.271">        int numberOfRowsRequiredToShowCurrentPage = 1 + (currentPage - 1) * rowsPerPage;</a>
+<span class="sourceLineNo">272</span><a id="line.272">        int numberOfRowsRequiredToFillCurrentPage = currentPage * rowsPerPage;</a>
+<span class="sourceLineNo">273</span><a id="line.273"></a>
+<span class="sourceLineNo">274</span><a id="line.274">        int availableRowsWithLimit = dataSource.getAvailableRows(numberOfRowsRequiredToFillCurrentPage);</a>
+<span class="sourceLineNo">275</span><a id="line.275"></a>
+<span class="sourceLineNo">276</span><a id="line.276">        // This can sometimes happen when the number of items shifts between requests.</a>
+<span class="sourceLineNo">277</span><a id="line.277"></a>
+<span class="sourceLineNo">278</span><a id="line.278">        if (numberOfRowsRequiredToShowCurrentPage &gt; availableRowsWithLimit)</a>
+<span class="sourceLineNo">279</span><a id="line.279">        {</a>
+<span class="sourceLineNo">280</span><a id="line.280">            int maxPages = ((availableRowsWithLimit - 1) / rowsPerPage) + 1;</a>
+<span class="sourceLineNo">281</span><a id="line.281">            currentPage = maxPages;</a>
+<span class="sourceLineNo">282</span><a id="line.282">        }</a>
+<span class="sourceLineNo">283</span><a id="line.283">        startRow = (currentPage - 1) * rowsPerPage;</a>
+<span class="sourceLineNo">284</span><a id="line.284">        endRow = Math.min(availableRowsWithLimit - 1, startRow + rowsPerPage - 1);</a>
+<span class="sourceLineNo">285</span><a id="line.285"></a>
+<span class="sourceLineNo">286</span><a id="line.286">        dataRowIndex = startRow;</a>
+<span class="sourceLineNo">287</span><a id="line.287"></a>
+<span class="sourceLineNo">288</span><a id="line.288">        boolean recordingStateInsideForm = !volatileState &amp;&amp; formSupport != null;</a>
+<span class="sourceLineNo">289</span><a id="line.289"></a>
+<span class="sourceLineNo">290</span><a id="line.290">        recordStateByIndex = recordingStateInsideForm &amp;&amp; (encoder == null);</a>
+<span class="sourceLineNo">291</span><a id="line.291">        recordStateByEncoder = recordingStateInsideForm &amp;&amp; (encoder != null);</a>
+<span class="sourceLineNo">292</span><a id="line.292">    }</a>
+<span class="sourceLineNo">293</span><a id="line.293"></a>
+<span class="sourceLineNo">294</span><a id="line.294">    /**</a>
+<span class="sourceLineNo">295</span><a id="line.295">     * Callback method, used when recording state to a form, or called directly when not recording state.</a>
+<span class="sourceLineNo">296</span><a id="line.296">     */</a>
+<span class="sourceLineNo">297</span><a id="line.297">    void setupForRow(int rowIndex)</a>
+<span class="sourceLineNo">298</span><a id="line.298">    {</a>
+<span class="sourceLineNo">299</span><a id="line.299">        row = gridModel.getDataSource().getRowValue(rowIndex);</a>
+<span class="sourceLineNo">300</span><a id="line.300">    }</a>
+<span class="sourceLineNo">301</span><a id="line.301"></a>
+<span class="sourceLineNo">302</span><a id="line.302">    /**</a>
+<span class="sourceLineNo">303</span><a id="line.303">     * Callback method that bypasses the data source and converts a primary key back into a row value (via {@link</a>
+<span class="sourceLineNo">304</span><a id="line.304">     * org.apache.tapestry5.ValueEncoder#toValue(String)}).</a>
+<span class="sourceLineNo">305</span><a id="line.305">     */</a>
+<span class="sourceLineNo">306</span><a id="line.306">    void setupForRowWithClientValue(String clientValue)</a>
+<span class="sourceLineNo">307</span><a id="line.307">    {</a>
+<span class="sourceLineNo">308</span><a id="line.308">        row = encoder.toValue(clientValue);</a>
+<span class="sourceLineNo">309</span><a id="line.309"></a>
+<span class="sourceLineNo">310</span><a id="line.310">        if (row == null)</a>
+<span class="sourceLineNo">311</span><a id="line.311">            throw new IllegalArgumentException(</a>
+<span class="sourceLineNo">312</span><a id="line.312">                    String.format("%s returned null for client value '%s'.", encoder, clientValue));</a>
+<span class="sourceLineNo">313</span><a id="line.313">    }</a>
+<span class="sourceLineNo">314</span><a id="line.314"></a>
+<span class="sourceLineNo">315</span><a id="line.315"></a>
+<span class="sourceLineNo">316</span><a id="line.316">    boolean beginRender()</a>
+<span class="sourceLineNo">317</span><a id="line.317">    {</a>
+<span class="sourceLineNo">318</span><a id="line.318">        // Setup for this row.</a>
+<span class="sourceLineNo">319</span><a id="line.319"></a>
+<span class="sourceLineNo">320</span><a id="line.320">        setupForRow(dataRowIndex);</a>
+<span class="sourceLineNo">321</span><a id="line.321"></a>
+<span class="sourceLineNo">322</span><a id="line.322">        // Update the index parameter (which starts from zero).</a>
+<span class="sourceLineNo">323</span><a id="line.323">        rowIndex = dataRowIndex - startRow;</a>
+<span class="sourceLineNo">324</span><a id="line.324"></a>
+<span class="sourceLineNo">325</span><a id="line.325"></a>
+<span class="sourceLineNo">326</span><a id="line.326">        if (row != null)</a>
+<span class="sourceLineNo">327</span><a id="line.327">        {</a>
+<span class="sourceLineNo">328</span><a id="line.328">            // When needed, store a callback used when the form is submitted.</a>
+<span class="sourceLineNo">329</span><a id="line.329"></a>
+<span class="sourceLineNo">330</span><a id="line.330">            if (recordStateByIndex)</a>
+<span class="sourceLineNo">331</span><a id="line.331">                formSupport.store(this, new SetupForRowByIndex(dataRowIndex));</a>
+<span class="sourceLineNo">332</span><a id="line.332"></a>
+<span class="sourceLineNo">333</span><a id="line.333">            if (recordStateByEncoder)</a>
+<span class="sourceLineNo">334</span><a id="line.334">            {</a>
+<span class="sourceLineNo">335</span><a id="line.335">                String key = encoder.toClient(row);</a>
+<span class="sourceLineNo">336</span><a id="line.336">                formSupport.store(this, new SetupForRowWithClientValue(key));</a>
+<span class="sourceLineNo">337</span><a id="line.337">            }</a>
+<span class="sourceLineNo">338</span><a id="line.338">        }</a>
+<span class="sourceLineNo">339</span><a id="line.339"></a>
+<span class="sourceLineNo">340</span><a id="line.340">        // If the row is null, it's because the rowIndex is too large (see the notes</a>
+<span class="sourceLineNo">341</span><a id="line.341">        // on GridDataSource).  When row is null, return false to not render anything for this iteration</a>
+<span class="sourceLineNo">342</span><a id="line.342">        // of the loop.</a>
+<span class="sourceLineNo">343</span><a id="line.343"></a>
+<span class="sourceLineNo">344</span><a id="line.344">        return row != null;</a>
+<span class="sourceLineNo">345</span><a id="line.345">    }</a>
+<span class="sourceLineNo">346</span><a id="line.346"></a>
+<span class="sourceLineNo">347</span><a id="line.347">    boolean afterRender()</a>
+<span class="sourceLineNo">348</span><a id="line.348">    {</a>
+<span class="sourceLineNo">349</span><a id="line.349">        dataRowIndex++;</a>
+<span class="sourceLineNo">350</span><a id="line.350"></a>
+<span class="sourceLineNo">351</span><a id="line.351">        // Abort the loop when we hit a null row, or when we've exhausted the range we need to</a>
+<span class="sourceLineNo">352</span><a id="line.352">        // display.</a>
+<span class="sourceLineNo">353</span><a id="line.353"></a>
+<span class="sourceLineNo">354</span><a id="line.354">        return row == null || dataRowIndex &gt; endRow;</a>
+<span class="sourceLineNo">355</span><a id="line.355">    }</a>
+<span class="sourceLineNo">356</span><a id="line.356"></a>
+<span class="sourceLineNo">357</span><a id="line.357">    public List&lt;String&gt; getPropertyNames()</a>
+<span class="sourceLineNo">358</span><a id="line.358">    {</a>
+<span class="sourceLineNo">359</span><a id="line.359">        return gridModel.getDataModel().getPropertyNames();</a>
+<span class="sourceLineNo">360</span><a id="line.360">    }</a>
+<span class="sourceLineNo">361</span><a id="line.361"></a>
+<span class="sourceLineNo">362</span><a id="line.362">    public String getPropertyName()</a>
+<span class="sourceLineNo">363</span><a id="line.363">    {</a>
+<span class="sourceLineNo">364</span><a id="line.364">        return propertyName;</a>
+<span class="sourceLineNo">365</span><a id="line.365">    }</a>
+<span class="sourceLineNo">366</span><a id="line.366"></a>
+<span class="sourceLineNo">367</span><a id="line.367">    public void setPropertyName(String propertyName)</a>
+<span class="sourceLineNo">368</span><a id="line.368">    {</a>
+<span class="sourceLineNo">369</span><a id="line.369">        this.propertyName = propertyName;</a>
+<span class="sourceLineNo">370</span><a id="line.370"></a>
+<span class="sourceLineNo">371</span><a id="line.371">        columnModel = gridModel.getDataModel().get(propertyName);</a>
+<span class="sourceLineNo">372</span><a id="line.372">    }</a>
+<span class="sourceLineNo">373</span><a id="line.373">}</a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</pre>
+</div>
+</main>
+</body>
+</html>

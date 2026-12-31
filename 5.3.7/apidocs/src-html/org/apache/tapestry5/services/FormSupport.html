@@ -1,0 +1,169 @@
+<HTML>
+<BODY BGCOLOR="white">
+<PRE>
+<FONT color="green">001</FONT>    // Copyright 2006, 2007, 2008 The Apache Software Foundation<a name="line.1"></a>
+<FONT color="green">002</FONT>    //<a name="line.2"></a>
+<FONT color="green">003</FONT>    // Licensed under the Apache License, Version 2.0 (the "License");<a name="line.3"></a>
+<FONT color="green">004</FONT>    // you may not use this file except in compliance with the License.<a name="line.4"></a>
+<FONT color="green">005</FONT>    // You may obtain a copy of the License at<a name="line.5"></a>
+<FONT color="green">006</FONT>    //<a name="line.6"></a>
+<FONT color="green">007</FONT>    //     http://www.apache.org/licenses/LICENSE-2.0<a name="line.7"></a>
+<FONT color="green">008</FONT>    //<a name="line.8"></a>
+<FONT color="green">009</FONT>    // Unless required by applicable law or agreed to in writing, software<a name="line.9"></a>
+<FONT color="green">010</FONT>    // distributed under the License is distributed on an "AS IS" BASIS,<a name="line.10"></a>
+<FONT color="green">011</FONT>    // WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.<a name="line.11"></a>
+<FONT color="green">012</FONT>    // See the License for the specific language governing permissions and<a name="line.12"></a>
+<FONT color="green">013</FONT>    // limitations under the License.<a name="line.13"></a>
+<FONT color="green">014</FONT>    <a name="line.14"></a>
+<FONT color="green">015</FONT>    package org.apache.tapestry5.services;<a name="line.15"></a>
+<FONT color="green">016</FONT>    <a name="line.16"></a>
+<FONT color="green">017</FONT>    import org.apache.tapestry5.ClientElement;<a name="line.17"></a>
+<FONT color="green">018</FONT>    import org.apache.tapestry5.ComponentAction;<a name="line.18"></a>
+<FONT color="green">019</FONT>    import org.apache.tapestry5.Field;<a name="line.19"></a>
+<FONT color="green">020</FONT>    <a name="line.20"></a>
+<FONT color="green">021</FONT>    /**<a name="line.21"></a>
+<FONT color="green">022</FONT>     * Services provided by an enclosing Form control component to the various form element components it encloses.<a name="line.22"></a>
+<FONT color="green">023</FONT>     * Implements {@link org.apache.tapestry5.ClientElement}, to share the id of the enclosing form.<a name="line.23"></a>
+<FONT color="green">024</FONT>     *<a name="line.24"></a>
+<FONT color="green">025</FONT>     * @see org.apache.tapestry5.Field<a name="line.25"></a>
+<FONT color="green">026</FONT>     */<a name="line.26"></a>
+<FONT color="green">027</FONT>    public interface FormSupport extends ClientElement<a name="line.27"></a>
+<FONT color="green">028</FONT>    {<a name="line.28"></a>
+<FONT color="green">029</FONT>        /**<a name="line.29"></a>
+<FONT color="green">030</FONT>         * Allocates a unique (within the form) control name for some enclosed component, based on the component's id.<a name="line.30"></a>
+<FONT color="green">031</FONT>         *<a name="line.31"></a>
+<FONT color="green">032</FONT>         * @param id the component's id<a name="line.32"></a>
+<FONT color="green">033</FONT>         * @return a unique string, usually the component's id, but sometime extended with a unique number or string<a name="line.33"></a>
+<FONT color="green">034</FONT>         */<a name="line.34"></a>
+<FONT color="green">035</FONT>        String allocateControlName(String id);<a name="line.35"></a>
+<FONT color="green">036</FONT>    <a name="line.36"></a>
+<FONT color="green">037</FONT>        /**<a name="line.37"></a>
+<FONT color="green">038</FONT>         * Stores an action for execution during a later request.  If the action contains any mutable state, it should be in<a name="line.38"></a>
+<FONT color="green">039</FONT>         * its final state before invoking this method and its internal state should not be changed subsequently.<a name="line.39"></a>
+<FONT color="green">040</FONT>         */<a name="line.40"></a>
+<FONT color="green">041</FONT>        &lt;T&gt; void store(T component, ComponentAction&lt;T&gt; action);<a name="line.41"></a>
+<FONT color="green">042</FONT>    <a name="line.42"></a>
+<FONT color="green">043</FONT>        /**<a name="line.43"></a>
+<FONT color="green">044</FONT>         * As with {@link #store(Object, org.apache.tapestry5.ComponentAction)}}, but the action is also invoked<a name="line.44"></a>
+<FONT color="green">045</FONT>         * immediately. This is useful for defining an action that should occur symmetrically in both the render request and<a name="line.45"></a>
+<FONT color="green">046</FONT>         * the form submission's action request.<a name="line.46"></a>
+<FONT color="green">047</FONT>         *<a name="line.47"></a>
+<FONT color="green">048</FONT>         * @param component component against which to trigger the action<a name="line.48"></a>
+<FONT color="green">049</FONT>         * @param action    the action that will be triggered (and passed the component)<a name="line.49"></a>
+<FONT color="green">050</FONT>         */<a name="line.50"></a>
+<FONT color="green">051</FONT>        &lt;T&gt; void storeAndExecute(T component, ComponentAction&lt;T&gt; action);<a name="line.51"></a>
+<FONT color="green">052</FONT>    <a name="line.52"></a>
+<FONT color="green">053</FONT>        /**<a name="line.53"></a>
+<FONT color="green">054</FONT>         * Defers a command until the end of the form submission. The command will be executed &lt;em&gt;before&lt;/em&gt; the Form's<a name="line.54"></a>
+<FONT color="green">055</FONT>         * validate notification, but after all other submit actions for the form have been processed. This is used,<a name="line.55"></a>
+<FONT color="green">056</FONT>         * primarily, to coordinate validations or other operations that involve multiple components, when the order of the<a name="line.56"></a>
+<FONT color="green">057</FONT>         * components can not be determined. During a form render, runnables are executed after the body of the form has<a name="line.57"></a>
+<FONT color="green">058</FONT>         * rendered.<a name="line.58"></a>
+<FONT color="green">059</FONT>         *<a name="line.59"></a>
+<FONT color="green">060</FONT>         * @param command to be executed<a name="line.60"></a>
+<FONT color="green">061</FONT>         */<a name="line.61"></a>
+<FONT color="green">062</FONT>        void defer(Runnable command);<a name="line.62"></a>
+<FONT color="green">063</FONT>    <a name="line.63"></a>
+<FONT color="green">064</FONT>        /**<a name="line.64"></a>
+<FONT color="green">065</FONT>         * Sets the encoding type for the Form. This should only be set once, and if<a name="line.65"></a>
+<FONT color="green">066</FONT>         *<a name="line.66"></a>
+<FONT color="green">067</FONT>         * @param encodingType MIME type indicating type of encoding for the form<a name="line.67"></a>
+<FONT color="green">068</FONT>         * @throws IllegalStateException if the encoding type has already been set to a value different than the supplied<a name="line.68"></a>
+<FONT color="green">069</FONT>         */<a name="line.69"></a>
+<FONT color="green">070</FONT>        void setEncodingType(String encodingType);<a name="line.70"></a>
+<FONT color="green">071</FONT>    <a name="line.71"></a>
+<FONT color="green">072</FONT>        /**<a name="line.72"></a>
+<FONT color="green">073</FONT>         * Collects field validation information. A Form may turn off client-side validation, in which case these calls will<a name="line.73"></a>
+<FONT color="green">074</FONT>         * be ignored.<a name="line.74"></a>
+<FONT color="green">075</FONT>         *<a name="line.75"></a>
+<FONT color="green">076</FONT>         * @param field          for which validation is being generated<a name="line.76"></a>
+<FONT color="green">077</FONT>         * @param validationName name of validation method (see Tapestry.Validation in tapestry.js)<a name="line.77"></a>
+<FONT color="green">078</FONT>         * @param message        the error message to display if the field is invalid<a name="line.78"></a>
+<FONT color="green">079</FONT>         * @param constraint     additional constraint value, or null for validations that don't require a constraint<a name="line.79"></a>
+<FONT color="green">080</FONT>         */<a name="line.80"></a>
+<FONT color="green">081</FONT>        void addValidation(Field field, String validationName, String message, Object constraint);<a name="line.81"></a>
+<FONT color="green">082</FONT>    <a name="line.82"></a>
+<FONT color="green">083</FONT>        /**<a name="line.83"></a>
+<FONT color="green">084</FONT>         * Return true if client validation is enabled for this form, false otherwise.<a name="line.84"></a>
+<FONT color="green">085</FONT>         */<a name="line.85"></a>
+<FONT color="green">086</FONT>        boolean isClientValidationEnabled();<a name="line.86"></a>
+<FONT color="green">087</FONT>    <a name="line.87"></a>
+<FONT color="green">088</FONT>        /**<a name="line.88"></a>
+<FONT color="green">089</FONT>         * Returns the complete id of the underlying Form component.  This is needed by {@link<a name="line.89"></a>
+<FONT color="green">090</FONT>         * org.apache.tapestry5.corelib.components.FormInjector}.<a name="line.90"></a>
+<FONT color="green">091</FONT>         */<a name="line.91"></a>
+<FONT color="green">092</FONT>        String getFormComponentId();<a name="line.92"></a>
+<FONT color="green">093</FONT>    <a name="line.93"></a>
+<FONT color="green">094</FONT>        /**<a name="line.94"></a>
+<FONT color="green">095</FONT>         * Id used as a prefix when searching {@link org.apache.tapestry5.ioc.Messages} for validation messages and<a name="line.95"></a>
+<FONT color="green">096</FONT>         * constraints. This is normally the simple id of the form.<a name="line.96"></a>
+<FONT color="green">097</FONT>         *<a name="line.97"></a>
+<FONT color="green">098</FONT>         * @return validation id string<a name="line.98"></a>
+<FONT color="green">099</FONT>         * @see org.apache.tapestry5.services.FieldTranslatorSource<a name="line.99"></a>
+<FONT color="green">100</FONT>         * @see org.apache.tapestry5.services.FieldValidatorSource<a name="line.100"></a>
+<FONT color="green">101</FONT>         */<a name="line.101"></a>
+<FONT color="green">102</FONT>        String getFormValidationId();<a name="line.102"></a>
+<FONT color="green">103</FONT>    }<a name="line.103"></a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</PRE>
+</BODY>
+</HTML>

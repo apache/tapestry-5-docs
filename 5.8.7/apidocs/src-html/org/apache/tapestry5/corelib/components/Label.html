@@ -1,0 +1,230 @@
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+<title>Source code</title>
+<link rel="stylesheet" type="text/css" href="../../../../../../stylesheet7.css" title="Style">
+</head>
+<body>
+<main role="main">
+<div class="sourceContainer">
+<pre><span class="sourceLineNo">001</span><a id="line.1">// Licensed under the Apache License, Version 2.0 (the "License");</a>
+<span class="sourceLineNo">002</span><a id="line.2">// you may not use this file except in compliance with the License.</a>
+<span class="sourceLineNo">003</span><a id="line.3">// You may obtain a copy of the License at</a>
+<span class="sourceLineNo">004</span><a id="line.4">//</a>
+<span class="sourceLineNo">005</span><a id="line.5">// http://www.apache.org/licenses/LICENSE-2.0</a>
+<span class="sourceLineNo">006</span><a id="line.6">//</a>
+<span class="sourceLineNo">007</span><a id="line.7">// Unless required by applicable law or agreed to in writing, software</a>
+<span class="sourceLineNo">008</span><a id="line.8">// distributed under the License is distributed on an "AS IS" BASIS,</a>
+<span class="sourceLineNo">009</span><a id="line.9">// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</a>
+<span class="sourceLineNo">010</span><a id="line.10">// See the License for the specific language governing permissions and</a>
+<span class="sourceLineNo">011</span><a id="line.11">// limitations under the License.</a>
+<span class="sourceLineNo">012</span><a id="line.12"></a>
+<span class="sourceLineNo">013</span><a id="line.13">package org.apache.tapestry5.corelib.components;</a>
+<span class="sourceLineNo">014</span><a id="line.14"></a>
+<span class="sourceLineNo">015</span><a id="line.15">import org.apache.tapestry5.*;</a>
+<span class="sourceLineNo">016</span><a id="line.16">import org.apache.tapestry5.annotations.Environmental;</a>
+<span class="sourceLineNo">017</span><a id="line.17">import org.apache.tapestry5.annotations.HeartbeatDeferred;</a>
+<span class="sourceLineNo">018</span><a id="line.18">import org.apache.tapestry5.annotations.Parameter;</a>
+<span class="sourceLineNo">019</span><a id="line.19">import org.apache.tapestry5.annotations.SupportsInformalParameters;</a>
+<span class="sourceLineNo">020</span><a id="line.20">import org.apache.tapestry5.dom.Element;</a>
+<span class="sourceLineNo">021</span><a id="line.21">import org.apache.tapestry5.http.TapestryHttpSymbolConstants;</a>
+<span class="sourceLineNo">022</span><a id="line.22">import org.apache.tapestry5.ioc.annotations.Inject;</a>
+<span class="sourceLineNo">023</span><a id="line.23">import org.apache.tapestry5.ioc.annotations.Symbol;</a>
+<span class="sourceLineNo">024</span><a id="line.24">import org.apache.tapestry5.ioc.internal.util.InternalUtils;</a>
+<span class="sourceLineNo">025</span><a id="line.25">import org.apache.tapestry5.services.compatibility.Compatibility;</a>
+<span class="sourceLineNo">026</span><a id="line.26">import org.apache.tapestry5.services.compatibility.Trait;</a>
+<span class="sourceLineNo">027</span><a id="line.27">import org.apache.tapestry5.services.javascript.JavaScriptSupport;</a>
+<span class="sourceLineNo">028</span><a id="line.28"></a>
+<span class="sourceLineNo">029</span><a id="line.29">/**</a>
+<span class="sourceLineNo">030</span><a id="line.30"> * Generates a &amp;lt;label&amp;gt; element for a particular field. It writes the CSS class "control-label".</a>
+<span class="sourceLineNo">031</span><a id="line.31"> *</a>
+<span class="sourceLineNo">032</span><a id="line.32"> * A Label will render its body, if it has one. However, in most cases it will not have a body, and will render its</a>
+<span class="sourceLineNo">033</span><a id="line.33"> * {@linkplain org.apache.tapestry5.Field#getLabel() field's label} as its body. Remember, however, that it is the</a>
+<span class="sourceLineNo">034</span><a id="line.34"> * field label that will be used in any error messages. The Label component allows for client- and server-side</a>
+<span class="sourceLineNo">035</span><a id="line.35"> * validation error decorations.</a>
+<span class="sourceLineNo">036</span><a id="line.36"> *</a>
+<span class="sourceLineNo">037</span><a id="line.37"> * @tapestrydoc</a>
+<span class="sourceLineNo">038</span><a id="line.38"> */</a>
+<span class="sourceLineNo">039</span><a id="line.39">@SupportsInformalParameters</a>
+<span class="sourceLineNo">040</span><a id="line.40">public class Label</a>
+<span class="sourceLineNo">041</span><a id="line.41">{</a>
+<span class="sourceLineNo">042</span><a id="line.42">    /**</a>
+<span class="sourceLineNo">043</span><a id="line.43">     * The for parameter is used to identify the {@link Field} linked to this label (it is named this way because it</a>
+<span class="sourceLineNo">044</span><a id="line.44">     * results in the for attribute of the label element).</a>
+<span class="sourceLineNo">045</span><a id="line.45">     */</a>
+<span class="sourceLineNo">046</span><a id="line.46">    @Parameter(name = "for", required = true, allowNull = false, defaultPrefix = BindingConstants.COMPONENT)</a>
+<span class="sourceLineNo">047</span><a id="line.47">    private Field field;</a>
+<span class="sourceLineNo">048</span><a id="line.48"></a>
+<span class="sourceLineNo">049</span><a id="line.49">    /**</a>
+<span class="sourceLineNo">050</span><a id="line.50">     * Used to explicitly set the client-side id of the element for this component. Normally this is not</a>
+<span class="sourceLineNo">051</span><a id="line.51">     * bound (or null) and {@link org.apache.tapestry5.services.javascript.JavaScriptSupport#allocateClientId(org.apache.tapestry5.ComponentResources)}</a>
+<span class="sourceLineNo">052</span><a id="line.52">     * is used to generate a unique client-id based on the component's id. In some cases, when creating client-side</a>
+<span class="sourceLineNo">053</span><a id="line.53">     * behaviors, it is useful to explicitly set a unique id for an element using this parameter.</a>
+<span class="sourceLineNo">054</span><a id="line.54">     * </a>
+<span class="sourceLineNo">055</span><a id="line.55">     * Certain values, such as "submit", "method", "reset", etc., will cause client-side conflicts and are not allowed; using such will</a>
+<span class="sourceLineNo">056</span><a id="line.56">     * cause a runtime exception.</a>
+<span class="sourceLineNo">057</span><a id="line.57">     * @since 5.6.0</a>
+<span class="sourceLineNo">058</span><a id="line.58">     */</a>
+<span class="sourceLineNo">059</span><a id="line.59">    @Parameter(defaultPrefix = BindingConstants.LITERAL)</a>
+<span class="sourceLineNo">060</span><a id="line.60">    private String clientId;</a>
+<span class="sourceLineNo">061</span><a id="line.61"></a>
+<span class="sourceLineNo">062</span><a id="line.62">    @Environmental</a>
+<span class="sourceLineNo">063</span><a id="line.63">    private ValidationDecorator decorator;</a>
+<span class="sourceLineNo">064</span><a id="line.64"></a>
+<span class="sourceLineNo">065</span><a id="line.65">    @Inject</a>
+<span class="sourceLineNo">066</span><a id="line.66">    private ComponentResources resources;</a>
+<span class="sourceLineNo">067</span><a id="line.67"></a>
+<span class="sourceLineNo">068</span><a id="line.68">    @Inject</a>
+<span class="sourceLineNo">069</span><a id="line.69">    private JavaScriptSupport javaScriptSupport;</a>
+<span class="sourceLineNo">070</span><a id="line.70"></a>
+<span class="sourceLineNo">071</span><a id="line.71">    @Inject</a>
+<span class="sourceLineNo">072</span><a id="line.72">    @Symbol(TapestryHttpSymbolConstants.PRODUCTION_MODE)</a>
+<span class="sourceLineNo">073</span><a id="line.73">    private boolean productionMode;</a>
+<span class="sourceLineNo">074</span><a id="line.74"></a>
+<span class="sourceLineNo">075</span><a id="line.75">    /**</a>
+<span class="sourceLineNo">076</span><a id="line.76">     * If true, then the body of the label element (in the template) is ignored. This is used when a designer places a</a>
+<span class="sourceLineNo">077</span><a id="line.77">     * value inside the &amp;lt;label&amp;gt; element for WYSIWYG purposes, but it should be replaced with a different</a>
+<span class="sourceLineNo">078</span><a id="line.78">     * (probably, localized) value at runtime. The default is false, so a body will be used if present and the field's</a>
+<span class="sourceLineNo">079</span><a id="line.79">     * label will only be used if the body is empty or blank.</a>
+<span class="sourceLineNo">080</span><a id="line.80">     */</a>
+<span class="sourceLineNo">081</span><a id="line.81">    @Parameter</a>
+<span class="sourceLineNo">082</span><a id="line.82">    private boolean ignoreBody;</a>
+<span class="sourceLineNo">083</span><a id="line.83">    </a>
+<span class="sourceLineNo">084</span><a id="line.84">    @Inject</a>
+<span class="sourceLineNo">085</span><a id="line.85">    private Compatibility compatibility;</a>
+<span class="sourceLineNo">086</span><a id="line.86"></a>
+<span class="sourceLineNo">087</span><a id="line.87">    private Element labelElement;</a>
+<span class="sourceLineNo">088</span><a id="line.88">    </a>
+<span class="sourceLineNo">089</span><a id="line.89">    private String cssClass;</a>
+<span class="sourceLineNo">090</span><a id="line.90">    </a>
+<span class="sourceLineNo">091</span><a id="line.91">    void pageLoaded()</a>
+<span class="sourceLineNo">092</span><a id="line.92">    {</a>
+<span class="sourceLineNo">093</span><a id="line.93">        cssClass = compatibility.enabled(Trait.BOOTSTRAP_4) ? "form-check-label" : "control-label";</a>
+<span class="sourceLineNo">094</span><a id="line.94">    }</a>
+<span class="sourceLineNo">095</span><a id="line.95"></a>
+<span class="sourceLineNo">096</span><a id="line.96">    boolean beginRender(MarkupWriter writer)</a>
+<span class="sourceLineNo">097</span><a id="line.97">    {</a>
+<span class="sourceLineNo">098</span><a id="line.98">        decorator.beforeLabel(field);</a>
+<span class="sourceLineNo">099</span><a id="line.99">        </a>
+<span class="sourceLineNo">100</span><a id="line.100">        labelElement = writer.element("label", "class", cssClass);</a>
+<span class="sourceLineNo">101</span><a id="line.101"></a>
+<span class="sourceLineNo">102</span><a id="line.102">        resources.renderInformalParameters(writer);</a>
+<span class="sourceLineNo">103</span><a id="line.103"></a>
+<span class="sourceLineNo">104</span><a id="line.104">        // Since we don't know if the field has rendered yet, we need to defer writing the for and id</a>
+<span class="sourceLineNo">105</span><a id="line.105">        // attributes until we know the field has rendered (and set its clientId property). That's</a>
+<span class="sourceLineNo">106</span><a id="line.106">        // exactly what Heartbeat is for.</a>
+<span class="sourceLineNo">107</span><a id="line.107"></a>
+<span class="sourceLineNo">108</span><a id="line.108">        updateAttributes();</a>
+<span class="sourceLineNo">109</span><a id="line.109"></a>
+<span class="sourceLineNo">110</span><a id="line.110">        return !ignoreBody;</a>
+<span class="sourceLineNo">111</span><a id="line.111">    }</a>
+<span class="sourceLineNo">112</span><a id="line.112"></a>
+<span class="sourceLineNo">113</span><a id="line.113">    @HeartbeatDeferred</a>
+<span class="sourceLineNo">114</span><a id="line.114">    private void updateAttributes()</a>
+<span class="sourceLineNo">115</span><a id="line.115">    {</a>
+<span class="sourceLineNo">116</span><a id="line.116">        String fieldId = field.getClientId();</a>
+<span class="sourceLineNo">117</span><a id="line.117"></a>
+<span class="sourceLineNo">118</span><a id="line.118">        if (!productionMode &amp;&amp; fieldId == null)</a>
+<span class="sourceLineNo">119</span><a id="line.119">        {</a>
+<span class="sourceLineNo">120</span><a id="line.120">            // TAP5-2500</a>
+<span class="sourceLineNo">121</span><a id="line.121">            String warningText = "The Label component " + resources.getCompleteId()</a>
+<span class="sourceLineNo">122</span><a id="line.122">              + " is linked to a Field that failed to return a clientId. The 'for' attibute will not be rendered.";</a>
+<span class="sourceLineNo">123</span><a id="line.123">            javaScriptSupport.require("t5/core/console").invoke("warn").with(warningText);</a>
+<span class="sourceLineNo">124</span><a id="line.124">        }</a>
+<span class="sourceLineNo">125</span><a id="line.125">        </a>
+<span class="sourceLineNo">126</span><a id="line.126">        String id = clientId != null ? clientId : javaScriptSupport.allocateClientId(fieldId + "-label");</a>
+<span class="sourceLineNo">127</span><a id="line.127">        labelElement.attribute("id", id);</a>
+<span class="sourceLineNo">128</span><a id="line.128">        labelElement.forceAttributes("for", fieldId);</a>
+<span class="sourceLineNo">129</span><a id="line.129">        </a>
+<span class="sourceLineNo">130</span><a id="line.130">        if (fieldId != null)</a>
+<span class="sourceLineNo">131</span><a id="line.131">        {</a>
+<span class="sourceLineNo">132</span><a id="line.132">            Element input = labelElement.getDocument().getElementById(field.getClientId());</a>
+<span class="sourceLineNo">133</span><a id="line.133">            if (input != null) </a>
+<span class="sourceLineNo">134</span><a id="line.134">            {</a>
+<span class="sourceLineNo">135</span><a id="line.135">                input.attribute("aria-labelledby", id);</a>
+<span class="sourceLineNo">136</span><a id="line.136">            }</a>
+<span class="sourceLineNo">137</span><a id="line.137">        }</a>
+<span class="sourceLineNo">138</span><a id="line.138">        </a>
+<span class="sourceLineNo">139</span><a id="line.139">        decorator.insideLabel(field, labelElement);</a>
+<span class="sourceLineNo">140</span><a id="line.140">    }</a>
+<span class="sourceLineNo">141</span><a id="line.141"></a>
+<span class="sourceLineNo">142</span><a id="line.142">    void afterRender(MarkupWriter writer)</a>
+<span class="sourceLineNo">143</span><a id="line.143">    {</a>
+<span class="sourceLineNo">144</span><a id="line.144">        // If the Label element has a body that renders some non-blank output, that takes precedence</a>
+<span class="sourceLineNo">145</span><a id="line.145">        // over the label string provided by the field.</a>
+<span class="sourceLineNo">146</span><a id="line.146"></a>
+<span class="sourceLineNo">147</span><a id="line.147">        boolean bodyIsBlank = InternalUtils.isBlank(labelElement.getChildMarkup());</a>
+<span class="sourceLineNo">148</span><a id="line.148"></a>
+<span class="sourceLineNo">149</span><a id="line.149">        if (bodyIsBlank)</a>
+<span class="sourceLineNo">150</span><a id="line.150">            writer.write(field.getLabel());</a>
+<span class="sourceLineNo">151</span><a id="line.151"></a>
+<span class="sourceLineNo">152</span><a id="line.152">        writer.end(); // label</a>
+<span class="sourceLineNo">153</span><a id="line.153"></a>
+<span class="sourceLineNo">154</span><a id="line.154">        decorator.afterLabel(field);</a>
+<span class="sourceLineNo">155</span><a id="line.155">    }</a>
+<span class="sourceLineNo">156</span><a id="line.156">}</a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</pre>
+</div>
+</main>
+</body>
+</html>

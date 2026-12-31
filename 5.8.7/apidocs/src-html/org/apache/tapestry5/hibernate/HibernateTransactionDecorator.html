@@ -1,0 +1,112 @@
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+<title>Source code</title>
+<link rel="stylesheet" type="text/css" href="../../../../../stylesheet7.css" title="Style">
+</head>
+<body>
+<main role="main">
+<div class="sourceContainer">
+<pre><span class="sourceLineNo">001</span><a id="line.1">// Licensed under the Apache License, Version 2.0 (the "License");</a>
+<span class="sourceLineNo">002</span><a id="line.2">// you may not use this file except in compliance with the License.</a>
+<span class="sourceLineNo">003</span><a id="line.3">// You may obtain a copy of the License at</a>
+<span class="sourceLineNo">004</span><a id="line.4">//</a>
+<span class="sourceLineNo">005</span><a id="line.5">//     http://www.apache.org/licenses/LICENSE-2.0</a>
+<span class="sourceLineNo">006</span><a id="line.6">//</a>
+<span class="sourceLineNo">007</span><a id="line.7">// Unless required by applicable law or agreed to in writing, software</a>
+<span class="sourceLineNo">008</span><a id="line.8">// distributed under the License is distributed on an "AS IS" BASIS,</a>
+<span class="sourceLineNo">009</span><a id="line.9">// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</a>
+<span class="sourceLineNo">010</span><a id="line.10">// See the License for the specific language governing permissions and</a>
+<span class="sourceLineNo">011</span><a id="line.11">// limitations under the License.</a>
+<span class="sourceLineNo">012</span><a id="line.12"></a>
+<span class="sourceLineNo">013</span><a id="line.13">package org.apache.tapestry5.hibernate;</a>
+<span class="sourceLineNo">014</span><a id="line.14"></a>
+<span class="sourceLineNo">015</span><a id="line.15">/**</a>
+<span class="sourceLineNo">016</span><a id="line.16"> * Service that can create an interceptor that wraps around a service implementation. After invoking service methods</a>
+<span class="sourceLineNo">017</span><a id="line.17"> * marked by {@link org.apache.tapestry5.hibernate.annotations.CommitAfter} the current transaction is committed.</a>
+<span class="sourceLineNo">018</span><a id="line.18"> * Declared exceptions will also {@linkplain org.apache.tapestry5.hibernate.HibernateSessionManager#commit() commit the</a>
+<span class="sourceLineNo">019</span><a id="line.19"> * transaction}; runtime exceptions will {@linkplain org.apache.tapestry5.hibernate.HibernateSessionManager#abort() the</a>
+<span class="sourceLineNo">020</span><a id="line.20"> * transaction}.</a>
+<span class="sourceLineNo">021</span><a id="line.21"> *</a>
+<span class="sourceLineNo">022</span><a id="line.22"> * It is recommended that you switch from the use of decoration to the use of advice; use the {@link</a>
+<span class="sourceLineNo">023</span><a id="line.23"> * org.apache.tapestry5.hibernate.HibernateTransactionAdvisor} (from a service advisor method) instead.</a>
+<span class="sourceLineNo">024</span><a id="line.24"> */</a>
+<span class="sourceLineNo">025</span><a id="line.25">public interface HibernateTransactionDecorator</a>
+<span class="sourceLineNo">026</span><a id="line.26">{</a>
+<span class="sourceLineNo">027</span><a id="line.27">    /**</a>
+<span class="sourceLineNo">028</span><a id="line.28">     * Builds a transaction interceptor instance around the delegate.</a>
+<span class="sourceLineNo">029</span><a id="line.29">     *</a>
+<span class="sourceLineNo">030</span><a id="line.30">     * @param &lt;T&gt;</a>
+<span class="sourceLineNo">031</span><a id="line.31">     * @param serviceInterface interface implemented by the delegate</a>
+<span class="sourceLineNo">032</span><a id="line.32">     * @param delegate         existing object to be wrapped</a>
+<span class="sourceLineNo">033</span><a id="line.33">     * @param serviceId        id of service</a>
+<span class="sourceLineNo">034</span><a id="line.34">     * @return a new object implementing the interface that can be used in place of the delegate, providing</a>
+<span class="sourceLineNo">035</span><a id="line.35">     *         transactional behavior</a>
+<span class="sourceLineNo">036</span><a id="line.36">     */</a>
+<span class="sourceLineNo">037</span><a id="line.37">    &lt;T&gt; T build(Class&lt;T&gt; serviceInterface, T delegate, String serviceId);</a>
+<span class="sourceLineNo">038</span><a id="line.38">}</a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</pre>
+</div>
+</main>
+</body>
+</html>

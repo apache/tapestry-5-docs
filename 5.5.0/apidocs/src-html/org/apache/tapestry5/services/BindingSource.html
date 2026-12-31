@@ -1,0 +1,134 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html lang="en">
+<head>
+<title>Source code</title>
+<link rel="stylesheet" type="text/css" href="../../../../../stylesheet7.css" title="Style">
+</head>
+<body>
+<div class="sourceContainer">
+<pre><span class="sourceLineNo">001</span>// Licensed under the Apache License, Version 2.0 (the "License");<a name="line.1"></a>
+<span class="sourceLineNo">002</span>// you may not use this file except in compliance with the License.<a name="line.2"></a>
+<span class="sourceLineNo">003</span>// You may obtain a copy of the License at<a name="line.3"></a>
+<span class="sourceLineNo">004</span>//<a name="line.4"></a>
+<span class="sourceLineNo">005</span>//     http://www.apache.org/licenses/LICENSE-2.0<a name="line.5"></a>
+<span class="sourceLineNo">006</span>//<a name="line.6"></a>
+<span class="sourceLineNo">007</span>// Unless required by applicable law or agreed to in writing, software<a name="line.7"></a>
+<span class="sourceLineNo">008</span>// distributed under the License is distributed on an "AS IS" BASIS,<a name="line.8"></a>
+<span class="sourceLineNo">009</span>// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.<a name="line.9"></a>
+<span class="sourceLineNo">010</span>// See the License for the specific language governing permissions and<a name="line.10"></a>
+<span class="sourceLineNo">011</span>// limitations under the License.<a name="line.11"></a>
+<span class="sourceLineNo">012</span><a name="line.12"></a>
+<span class="sourceLineNo">013</span>package org.apache.tapestry5.services;<a name="line.13"></a>
+<span class="sourceLineNo">014</span><a name="line.14"></a>
+<span class="sourceLineNo">015</span>import org.apache.tapestry5.Binding;<a name="line.15"></a>
+<span class="sourceLineNo">016</span>import org.apache.tapestry5.ComponentResources;<a name="line.16"></a>
+<span class="sourceLineNo">017</span>import org.apache.tapestry5.ioc.Location;<a name="line.17"></a>
+<span class="sourceLineNo">018</span>import org.apache.tapestry5.ioc.annotations.UsesMappedConfiguration;<a name="line.18"></a>
+<span class="sourceLineNo">019</span><a name="line.19"></a>
+<span class="sourceLineNo">020</span>/**<a name="line.20"></a>
+<span class="sourceLineNo">021</span> * Used to acquire bindings for component parameters. The BindingSource service strips off the binding prefix to locate<a name="line.21"></a>
+<span class="sourceLineNo">022</span> * a {@link org.apache.tapestry5.services.BindingFactory}.<a name="line.22"></a>
+<span class="sourceLineNo">023</span> */<a name="line.23"></a>
+<span class="sourceLineNo">024</span>@UsesMappedConfiguration(BindingFactory.class)<a name="line.24"></a>
+<span class="sourceLineNo">025</span>public interface BindingSource<a name="line.25"></a>
+<span class="sourceLineNo">026</span>{<a name="line.26"></a>
+<span class="sourceLineNo">027</span>    /**<a name="line.27"></a>
+<span class="sourceLineNo">028</span>     * Examines the expression and strips off the leading prefix. The prefix is used to choose the appropriate {@link<a name="line.28"></a>
+<span class="sourceLineNo">029</span>     * BindingFactory}, which receives the description, the expression (after the prefix), and the location. If the<a name="line.29"></a>
+<span class="sourceLineNo">030</span>     * prefix doesn't exist, or if there's no prefix, then the factory for the default prefix (often "literal") is used<a name="line.30"></a>
+<span class="sourceLineNo">031</span>     * (and passed the full prefix).<a name="line.31"></a>
+<span class="sourceLineNo">032</span>     *<a name="line.32"></a>
+<span class="sourceLineNo">033</span>     * The binding represents a connection between the container and the component (the component is usually the child<a name="line.33"></a>
+<span class="sourceLineNo">034</span>     * of the container, though in a few cases, it is the component itself). In most cases, the expression is evaluated<a name="line.34"></a>
+<span class="sourceLineNo">035</span>     * in terms of the resources of the &lt;em&gt;container&lt;/em&gt; and the component is ignored.<a name="line.35"></a>
+<span class="sourceLineNo">036</span>     *<a name="line.36"></a>
+<span class="sourceLineNo">037</span>     * @param description   description of the binding, such as "parameter foo"<a name="line.37"></a>
+<span class="sourceLineNo">038</span>     * @param container     typically, the parent of the component<a name="line.38"></a>
+<span class="sourceLineNo">039</span>     * @param component     the component whose parameter is to be bound<a name="line.39"></a>
+<span class="sourceLineNo">040</span>     * @param defaultPrefix the default prefix used when the expression itself does not have a prefix<a name="line.40"></a>
+<span class="sourceLineNo">041</span>     * @param expression    the binding<a name="line.41"></a>
+<span class="sourceLineNo">042</span>     * @param location      location assigned to the binding (or null if not known)<a name="line.42"></a>
+<span class="sourceLineNo">043</span>     * @return a binding<a name="line.43"></a>
+<span class="sourceLineNo">044</span>     */<a name="line.44"></a>
+<span class="sourceLineNo">045</span>    Binding newBinding(String description, ComponentResources container, ComponentResources component,<a name="line.45"></a>
+<span class="sourceLineNo">046</span>                       String defaultPrefix, String expression, Location location);<a name="line.46"></a>
+<span class="sourceLineNo">047</span><a name="line.47"></a>
+<span class="sourceLineNo">048</span>    /**<a name="line.48"></a>
+<span class="sourceLineNo">049</span>     * A simpler version of {@link #newBinding(String, ComponentResources, ComponentResources, String, String,<a name="line.49"></a>
+<span class="sourceLineNo">050</span>     * Location)} that defaults the values for several parameters. This is used in most cases. The default binding<a name="line.50"></a>
+<span class="sourceLineNo">051</span>     * prefix will be "prop". Most often, this is used to create a new default binding.<a name="line.51"></a>
+<span class="sourceLineNo">052</span>     *<a name="line.52"></a>
+<span class="sourceLineNo">053</span>     * @param description   description of the binding, such as "parameter foo"<a name="line.53"></a>
+<span class="sourceLineNo">054</span>     * @param container     typically, the parent of the component. This value will be used as the container<a name="line.54"></a>
+<span class="sourceLineNo">055</span>     *                      &lt;em&gt;and&lt;/em&gt; the component, so whatever type of expression is evaluated, will be evaulated<a name="line.55"></a>
+<span class="sourceLineNo">056</span>     *                      in terms of this component<a name="line.56"></a>
+<span class="sourceLineNo">057</span>     * @param defaultPrefix the default prefix used when the expression itself does not have a prefix<a name="line.57"></a>
+<span class="sourceLineNo">058</span>     * @param expression    the binding<a name="line.58"></a>
+<span class="sourceLineNo">059</span>     * @return a binding<a name="line.59"></a>
+<span class="sourceLineNo">060</span>     */<a name="line.60"></a>
+<span class="sourceLineNo">061</span>    Binding newBinding(String description, ComponentResources container, String defaultPrefix, String expression);<a name="line.61"></a>
+<span class="sourceLineNo">062</span>}<a name="line.62"></a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</pre>
+</div>
+</body>
+</html>

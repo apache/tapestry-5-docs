@@ -1,0 +1,331 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html lang="en">
+<head>
+<title>Source code</title>
+<link rel="stylesheet" type="text/css" href="../../../../../../stylesheet7.css" title="Style">
+</head>
+<body>
+<div class="sourceContainer">
+<pre><span class="sourceLineNo">001</span>// Copyright 2007-2013 The Apache Software Foundation<a name="line.1"></a>
+<span class="sourceLineNo">002</span>//<a name="line.2"></a>
+<span class="sourceLineNo">003</span>// Licensed under the Apache License, Version 2.0 (the "License");<a name="line.3"></a>
+<span class="sourceLineNo">004</span>// you may not use this file except in compliance with the License.<a name="line.4"></a>
+<span class="sourceLineNo">005</span>// You may obtain a copy of the License at<a name="line.5"></a>
+<span class="sourceLineNo">006</span>//<a name="line.6"></a>
+<span class="sourceLineNo">007</span>// http://www.apache.org/licenses/LICENSE-2.0<a name="line.7"></a>
+<span class="sourceLineNo">008</span>//<a name="line.8"></a>
+<span class="sourceLineNo">009</span>// Unless required by applicable law or agreed to in writing, software<a name="line.9"></a>
+<span class="sourceLineNo">010</span>// distributed under the License is distributed on an "AS IS" BASIS,<a name="line.10"></a>
+<span class="sourceLineNo">011</span>// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.<a name="line.11"></a>
+<span class="sourceLineNo">012</span>// See the License for the specific language governing permissions and<a name="line.12"></a>
+<span class="sourceLineNo">013</span>// limitations under the License.<a name="line.13"></a>
+<span class="sourceLineNo">014</span><a name="line.14"></a>
+<span class="sourceLineNo">015</span>package org.apache.tapestry5.corelib.components;<a name="line.15"></a>
+<span class="sourceLineNo">016</span><a name="line.16"></a>
+<span class="sourceLineNo">017</span>import org.apache.tapestry5.*;<a name="line.17"></a>
+<span class="sourceLineNo">018</span>import org.apache.tapestry5.annotations.*;<a name="line.18"></a>
+<span class="sourceLineNo">019</span>import org.apache.tapestry5.corelib.SubmitMode;<a name="line.19"></a>
+<span class="sourceLineNo">020</span>import org.apache.tapestry5.internal.util.Holder;<a name="line.20"></a>
+<span class="sourceLineNo">021</span>import org.apache.tapestry5.ioc.annotations.Inject;<a name="line.21"></a>
+<span class="sourceLineNo">022</span>import org.apache.tapestry5.ioc.internal.util.InternalUtils;<a name="line.22"></a>
+<span class="sourceLineNo">023</span>import org.apache.tapestry5.json.JSONArray;<a name="line.23"></a>
+<span class="sourceLineNo">024</span>import org.apache.tapestry5.services.FormSupport;<a name="line.24"></a>
+<span class="sourceLineNo">025</span>import org.apache.tapestry5.services.Heartbeat;<a name="line.25"></a>
+<span class="sourceLineNo">026</span>import org.apache.tapestry5.services.Request;<a name="line.26"></a>
+<span class="sourceLineNo">027</span>import org.apache.tapestry5.services.javascript.JavaScriptSupport;<a name="line.27"></a>
+<span class="sourceLineNo">028</span><a name="line.28"></a>
+<span class="sourceLineNo">029</span>/**<a name="line.29"></a>
+<span class="sourceLineNo">030</span> * Corresponds to &amp;lt;input type="submit"&amp;gt; or &amp;lt;input type="image"&amp;gt;, a client-side element that can force the<a name="line.30"></a>
+<span class="sourceLineNo">031</span> * enclosing form to submit. The submit responsible for the form submission will post a notification that allows the<a name="line.31"></a>
+<span class="sourceLineNo">032</span> * application to know that it was the responsible entity. The notification is named<a name="line.32"></a>
+<span class="sourceLineNo">033</span> * {@linkplain EventConstants#SELECTED selected}, by default, and has no context.<a name="line.33"></a>
+<span class="sourceLineNo">034</span> *<a name="line.34"></a>
+<span class="sourceLineNo">035</span> * @tapestrydoc<a name="line.35"></a>
+<span class="sourceLineNo">036</span> */<a name="line.36"></a>
+<span class="sourceLineNo">037</span>@SupportsInformalParameters<a name="line.37"></a>
+<span class="sourceLineNo">038</span>@Events(EventConstants.SELECTED + " by default, may be overridden")<a name="line.38"></a>
+<span class="sourceLineNo">039</span>@Import(module="t5/core/forms")<a name="line.39"></a>
+<span class="sourceLineNo">040</span>public class Submit implements ClientElement<a name="line.40"></a>
+<span class="sourceLineNo">041</span>{<a name="line.41"></a>
+<span class="sourceLineNo">042</span>    /**<a name="line.42"></a>
+<span class="sourceLineNo">043</span>     * If true (the default), then any notification sent by the component will be deferred until the end of the form<a name="line.43"></a>
+<span class="sourceLineNo">044</span>     * submission (this is usually desirable). In general, this can be left as the default except when the Submit<a name="line.44"></a>
+<span class="sourceLineNo">045</span>     * component is rendering inside a {@link Loop}, in which case defer should be bound to false (otherwise, the<a name="line.45"></a>
+<span class="sourceLineNo">046</span>     * event context will always be the final value of the Loop).<a name="line.46"></a>
+<span class="sourceLineNo">047</span>     */<a name="line.47"></a>
+<span class="sourceLineNo">048</span>    @Parameter<a name="line.48"></a>
+<span class="sourceLineNo">049</span>    private boolean defer = true;<a name="line.49"></a>
+<span class="sourceLineNo">050</span><a name="line.50"></a>
+<span class="sourceLineNo">051</span>    /**<a name="line.51"></a>
+<span class="sourceLineNo">052</span>     * The name of the event that will be triggered if this component is the cause of the form submission. The default<a name="line.52"></a>
+<span class="sourceLineNo">053</span>     * is {@link EventConstants#SELECTED}.<a name="line.53"></a>
+<span class="sourceLineNo">054</span>     */<a name="line.54"></a>
+<span class="sourceLineNo">055</span>    @Parameter(allowNull = false, defaultPrefix = BindingConstants.LITERAL)<a name="line.55"></a>
+<span class="sourceLineNo">056</span>    private String event = EventConstants.SELECTED;<a name="line.56"></a>
+<span class="sourceLineNo">057</span><a name="line.57"></a>
+<span class="sourceLineNo">058</span>    /**<a name="line.58"></a>
+<span class="sourceLineNo">059</span>     * If true, then the field will render out with a disabled attribute<a name="line.59"></a>
+<span class="sourceLineNo">060</span>     * (to turn off client-side behavior). When the form is submitted, the<a name="line.60"></a>
+<span class="sourceLineNo">061</span>     * bound value is evaluated again and, if true, the field's value is<a name="line.61"></a>
+<span class="sourceLineNo">062</span>     * ignored (not even validated) and the component's events are not fired.<a name="line.62"></a>
+<span class="sourceLineNo">063</span>     */<a name="line.63"></a>
+<span class="sourceLineNo">064</span>    @Parameter("false")<a name="line.64"></a>
+<span class="sourceLineNo">065</span>    private boolean disabled;<a name="line.65"></a>
+<span class="sourceLineNo">066</span><a name="line.66"></a>
+<span class="sourceLineNo">067</span>    /**<a name="line.67"></a>
+<span class="sourceLineNo">068</span>     * The list of values that will be made available to event handler method of this component when the form is<a name="line.68"></a>
+<span class="sourceLineNo">069</span>     * submitted.<a name="line.69"></a>
+<span class="sourceLineNo">070</span>     *<a name="line.70"></a>
+<span class="sourceLineNo">071</span>     * @since 5.1.0.0<a name="line.71"></a>
+<span class="sourceLineNo">072</span>     */<a name="line.72"></a>
+<span class="sourceLineNo">073</span>    @Parameter<a name="line.73"></a>
+<span class="sourceLineNo">074</span>    private Object[] context;<a name="line.74"></a>
+<span class="sourceLineNo">075</span><a name="line.75"></a>
+<span class="sourceLineNo">076</span>    /**<a name="line.76"></a>
+<span class="sourceLineNo">077</span>     * If provided, the component renders an input tag with type "image". Otherwise "submit".<a name="line.77"></a>
+<span class="sourceLineNo">078</span>     *<a name="line.78"></a>
+<span class="sourceLineNo">079</span>     * @since 5.1.0.0<a name="line.79"></a>
+<span class="sourceLineNo">080</span>     */<a name="line.80"></a>
+<span class="sourceLineNo">081</span>    @Parameter(defaultPrefix = BindingConstants.ASSET)<a name="line.81"></a>
+<span class="sourceLineNo">082</span>    private Asset image;<a name="line.82"></a>
+<span class="sourceLineNo">083</span><a name="line.83"></a>
+<span class="sourceLineNo">084</span>    /**<a name="line.84"></a>
+<span class="sourceLineNo">085</span>     * Defines the mode, or client-side behavior, for the submit. The default is {@link SubmitMode#NORMAL}; clicking the<a name="line.85"></a>
+<span class="sourceLineNo">086</span>     * button submits the form with validation. {@link SubmitMode#CANCEL} indicates the form should be submitted as a cancel,<a name="line.86"></a>
+<span class="sourceLineNo">087</span>     * with no client-side validation. {@link SubmitMode#UNCONDITIONAL} bypasses client-side validation, but does not indicate<a name="line.87"></a>
+<span class="sourceLineNo">088</span>     * that the form was cancelled.<a name="line.88"></a>
+<span class="sourceLineNo">089</span>     *<a name="line.89"></a>
+<span class="sourceLineNo">090</span>     * @see EventConstants#CANCELED<a name="line.90"></a>
+<span class="sourceLineNo">091</span>     * @since 5.2.0<a name="line.91"></a>
+<span class="sourceLineNo">092</span>     */<a name="line.92"></a>
+<span class="sourceLineNo">093</span>    @Parameter(allowNull = false, defaultPrefix = BindingConstants.LITERAL)<a name="line.93"></a>
+<span class="sourceLineNo">094</span>    private SubmitMode mode = SubmitMode.NORMAL;<a name="line.94"></a>
+<span class="sourceLineNo">095</span><a name="line.95"></a>
+<span class="sourceLineNo">096</span>    /**<a name="line.96"></a>
+<span class="sourceLineNo">097</span>     * CSS class for the element.<a name="line.97"></a>
+<span class="sourceLineNo">098</span>     *<a name="line.98"></a>
+<span class="sourceLineNo">099</span>     * @since 5.4<a name="line.99"></a>
+<span class="sourceLineNo">100</span>     */<a name="line.100"></a>
+<span class="sourceLineNo">101</span>    @Parameter(name = "class", defaultPrefix = BindingConstants.LITERAL,<a name="line.101"></a>
+<span class="sourceLineNo">102</span>            value = "message:private-core-components.submit.class")<a name="line.102"></a>
+<span class="sourceLineNo">103</span>    private String cssClass;<a name="line.103"></a>
+<span class="sourceLineNo">104</span><a name="line.104"></a>
+<span class="sourceLineNo">105</span>    @Environmental<a name="line.105"></a>
+<span class="sourceLineNo">106</span>    private FormSupport formSupport;<a name="line.106"></a>
+<span class="sourceLineNo">107</span><a name="line.107"></a>
+<span class="sourceLineNo">108</span>    @Environmental<a name="line.108"></a>
+<span class="sourceLineNo">109</span>    private Heartbeat heartbeat;<a name="line.109"></a>
+<span class="sourceLineNo">110</span><a name="line.110"></a>
+<span class="sourceLineNo">111</span>    @Inject<a name="line.111"></a>
+<span class="sourceLineNo">112</span>    private ComponentResources resources;<a name="line.112"></a>
+<span class="sourceLineNo">113</span><a name="line.113"></a>
+<span class="sourceLineNo">114</span>    @Inject<a name="line.114"></a>
+<span class="sourceLineNo">115</span>    private Request request;<a name="line.115"></a>
+<span class="sourceLineNo">116</span><a name="line.116"></a>
+<span class="sourceLineNo">117</span>    @Inject<a name="line.117"></a>
+<span class="sourceLineNo">118</span>    private JavaScriptSupport javascriptSupport;<a name="line.118"></a>
+<span class="sourceLineNo">119</span><a name="line.119"></a>
+<span class="sourceLineNo">120</span>    @SuppressWarnings("unchecked")<a name="line.120"></a>
+<span class="sourceLineNo">121</span>    @Environmental<a name="line.121"></a>
+<span class="sourceLineNo">122</span>    private TrackableComponentEventCallback eventCallback;<a name="line.122"></a>
+<span class="sourceLineNo">123</span><a name="line.123"></a>
+<span class="sourceLineNo">124</span>    private String clientId;<a name="line.124"></a>
+<span class="sourceLineNo">125</span><a name="line.125"></a>
+<span class="sourceLineNo">126</span>    private static class ProcessSubmission implements ComponentAction&lt;Submit&gt;<a name="line.126"></a>
+<span class="sourceLineNo">127</span>    {<a name="line.127"></a>
+<span class="sourceLineNo">128</span>        private final String clientId, elementName;<a name="line.128"></a>
+<span class="sourceLineNo">129</span><a name="line.129"></a>
+<span class="sourceLineNo">130</span>        public ProcessSubmission(String clientId, String elementName)<a name="line.130"></a>
+<span class="sourceLineNo">131</span>        {<a name="line.131"></a>
+<span class="sourceLineNo">132</span>            this.clientId = clientId;<a name="line.132"></a>
+<span class="sourceLineNo">133</span>            this.elementName = elementName;<a name="line.133"></a>
+<span class="sourceLineNo">134</span>        }<a name="line.134"></a>
+<span class="sourceLineNo">135</span><a name="line.135"></a>
+<span class="sourceLineNo">136</span>        public void execute(Submit component)<a name="line.136"></a>
+<span class="sourceLineNo">137</span>        {<a name="line.137"></a>
+<span class="sourceLineNo">138</span>            component.processSubmission(clientId, elementName);<a name="line.138"></a>
+<span class="sourceLineNo">139</span>        }<a name="line.139"></a>
+<span class="sourceLineNo">140</span>    }<a name="line.140"></a>
+<span class="sourceLineNo">141</span><a name="line.141"></a>
+<span class="sourceLineNo">142</span>    public Submit()<a name="line.142"></a>
+<span class="sourceLineNo">143</span>    {<a name="line.143"></a>
+<span class="sourceLineNo">144</span>    }<a name="line.144"></a>
+<span class="sourceLineNo">145</span><a name="line.145"></a>
+<span class="sourceLineNo">146</span>    Submit(Request request)<a name="line.146"></a>
+<span class="sourceLineNo">147</span>    {<a name="line.147"></a>
+<span class="sourceLineNo">148</span>        this.request = request;<a name="line.148"></a>
+<span class="sourceLineNo">149</span>    }<a name="line.149"></a>
+<span class="sourceLineNo">150</span><a name="line.150"></a>
+<span class="sourceLineNo">151</span>    void beginRender(MarkupWriter writer)<a name="line.151"></a>
+<span class="sourceLineNo">152</span>    {<a name="line.152"></a>
+<span class="sourceLineNo">153</span>        clientId = javascriptSupport.allocateClientId(resources);<a name="line.153"></a>
+<span class="sourceLineNo">154</span><a name="line.154"></a>
+<span class="sourceLineNo">155</span>        String name = formSupport.allocateControlName(resources.getId());<a name="line.155"></a>
+<span class="sourceLineNo">156</span><a name="line.156"></a>
+<span class="sourceLineNo">157</span>        // Save the element, to see if an id is later requested.<a name="line.157"></a>
+<span class="sourceLineNo">158</span><a name="line.158"></a>
+<span class="sourceLineNo">159</span>        String type = image == null ? "submit" : "image";<a name="line.159"></a>
+<span class="sourceLineNo">160</span><a name="line.160"></a>
+<span class="sourceLineNo">161</span>        writer.element("input",<a name="line.161"></a>
+<span class="sourceLineNo">162</span><a name="line.162"></a>
+<span class="sourceLineNo">163</span>                "type", type,<a name="line.163"></a>
+<span class="sourceLineNo">164</span><a name="line.164"></a>
+<span class="sourceLineNo">165</span>                "name", name,<a name="line.165"></a>
+<span class="sourceLineNo">166</span><a name="line.166"></a>
+<span class="sourceLineNo">167</span>                "data-submit-mode", mode.name().toLowerCase(),<a name="line.167"></a>
+<span class="sourceLineNo">168</span><a name="line.168"></a>
+<span class="sourceLineNo">169</span>                "class", cssClass,<a name="line.169"></a>
+<span class="sourceLineNo">170</span><a name="line.170"></a>
+<span class="sourceLineNo">171</span>                "id", clientId);<a name="line.171"></a>
+<span class="sourceLineNo">172</span><a name="line.172"></a>
+<span class="sourceLineNo">173</span>        if (disabled)<a name="line.173"></a>
+<span class="sourceLineNo">174</span>        {<a name="line.174"></a>
+<span class="sourceLineNo">175</span>            writer.attributes("disabled", "disabled");<a name="line.175"></a>
+<span class="sourceLineNo">176</span>        }<a name="line.176"></a>
+<span class="sourceLineNo">177</span><a name="line.177"></a>
+<span class="sourceLineNo">178</span>        if (image != null)<a name="line.178"></a>
+<span class="sourceLineNo">179</span>        {<a name="line.179"></a>
+<span class="sourceLineNo">180</span>            writer.attributes("src", image.toClientURL());<a name="line.180"></a>
+<span class="sourceLineNo">181</span>        }<a name="line.181"></a>
+<span class="sourceLineNo">182</span><a name="line.182"></a>
+<span class="sourceLineNo">183</span>        formSupport.store(this, new ProcessSubmission(clientId, name));<a name="line.183"></a>
+<span class="sourceLineNo">184</span><a name="line.184"></a>
+<span class="sourceLineNo">185</span>        resources.renderInformalParameters(writer);<a name="line.185"></a>
+<span class="sourceLineNo">186</span>    }<a name="line.186"></a>
+<span class="sourceLineNo">187</span><a name="line.187"></a>
+<span class="sourceLineNo">188</span>    void afterRender(MarkupWriter writer)<a name="line.188"></a>
+<span class="sourceLineNo">189</span>    {<a name="line.189"></a>
+<span class="sourceLineNo">190</span>        writer.end();<a name="line.190"></a>
+<span class="sourceLineNo">191</span>    }<a name="line.191"></a>
+<span class="sourceLineNo">192</span><a name="line.192"></a>
+<span class="sourceLineNo">193</span>    void processSubmission(String clientId, String elementName)<a name="line.193"></a>
+<span class="sourceLineNo">194</span>    {<a name="line.194"></a>
+<span class="sourceLineNo">195</span>        if (disabled || !selected(clientId, elementName))<a name="line.195"></a>
+<span class="sourceLineNo">196</span>            return;<a name="line.196"></a>
+<span class="sourceLineNo">197</span><a name="line.197"></a>
+<span class="sourceLineNo">198</span>        // TAP5-1658: copy the context of the current Submit instance so we trigger the event with<a name="line.198"></a>
+<span class="sourceLineNo">199</span>        // the correct context later<a name="line.199"></a>
+<span class="sourceLineNo">200</span>        final Holder&lt;Object[]&gt; currentContextHolder = Holder.create();<a name="line.200"></a>
+<span class="sourceLineNo">201</span>        if (context != null)<a name="line.201"></a>
+<span class="sourceLineNo">202</span>        {<a name="line.202"></a>
+<span class="sourceLineNo">203</span>            Object[] currentContext = new Object[context.length];<a name="line.203"></a>
+<span class="sourceLineNo">204</span>            System.arraycopy(context, 0, currentContext, 0, context.length);<a name="line.204"></a>
+<span class="sourceLineNo">205</span>            currentContextHolder.put(currentContext);<a name="line.205"></a>
+<span class="sourceLineNo">206</span>        }<a name="line.206"></a>
+<span class="sourceLineNo">207</span><a name="line.207"></a>
+<span class="sourceLineNo">208</span>        Runnable sendNotification = new Runnable()<a name="line.208"></a>
+<span class="sourceLineNo">209</span>        {<a name="line.209"></a>
+<span class="sourceLineNo">210</span>            public void run()<a name="line.210"></a>
+<span class="sourceLineNo">211</span>            {<a name="line.211"></a>
+<span class="sourceLineNo">212</span>                // TAP5-1024: allow for navigation result from the event callback<a name="line.212"></a>
+<span class="sourceLineNo">213</span>                resources.triggerEvent(event, currentContextHolder.get(), eventCallback);<a name="line.213"></a>
+<span class="sourceLineNo">214</span>            }<a name="line.214"></a>
+<span class="sourceLineNo">215</span>        };<a name="line.215"></a>
+<span class="sourceLineNo">216</span><a name="line.216"></a>
+<span class="sourceLineNo">217</span>        // When not deferred, don't wait, fire the event now (actually, at the end of the current<a name="line.217"></a>
+<span class="sourceLineNo">218</span>        // heartbeat). This is most likely because the Submit is inside a Loop and some contextual<a name="line.218"></a>
+<span class="sourceLineNo">219</span>        // information will change if we defer.<a name="line.219"></a>
+<span class="sourceLineNo">220</span><a name="line.220"></a>
+<span class="sourceLineNo">221</span>        if (defer)<a name="line.221"></a>
+<span class="sourceLineNo">222</span>            formSupport.defer(sendNotification);<a name="line.222"></a>
+<span class="sourceLineNo">223</span>        else<a name="line.223"></a>
+<span class="sourceLineNo">224</span>            heartbeat.defer(sendNotification);<a name="line.224"></a>
+<span class="sourceLineNo">225</span>    }<a name="line.225"></a>
+<span class="sourceLineNo">226</span><a name="line.226"></a>
+<span class="sourceLineNo">227</span>    private boolean selected(String clientId, String elementName)<a name="line.227"></a>
+<span class="sourceLineNo">228</span>    {<a name="line.228"></a>
+<span class="sourceLineNo">229</span>        // Case #1: via JavaScript, the client id is passed up.<a name="line.229"></a>
+<span class="sourceLineNo">230</span><a name="line.230"></a>
+<span class="sourceLineNo">231</span>        String raw = request.getParameter(Form.SUBMITTING_ELEMENT_ID);<a name="line.231"></a>
+<span class="sourceLineNo">232</span><a name="line.232"></a>
+<span class="sourceLineNo">233</span>        if (InternalUtils.isNonBlank(raw) &amp;&amp;<a name="line.233"></a>
+<span class="sourceLineNo">234</span>                new JSONArray(raw).getString(0).equals(clientId))<a name="line.234"></a>
+<span class="sourceLineNo">235</span>        {<a name="line.235"></a>
+<span class="sourceLineNo">236</span>            return true;<a name="line.236"></a>
+<span class="sourceLineNo">237</span>        }<a name="line.237"></a>
+<span class="sourceLineNo">238</span><a name="line.238"></a>
+<span class="sourceLineNo">239</span>        // Case #2: No JavaScript, look for normal semantic (non-null value for the element's name).<a name="line.239"></a>
+<span class="sourceLineNo">240</span>        // If configured as an image submit, look for a value for the x position. Ah, the ugliness<a name="line.240"></a>
+<span class="sourceLineNo">241</span>        // of HTML.<a name="line.241"></a>
+<span class="sourceLineNo">242</span><a name="line.242"></a>
+<span class="sourceLineNo">243</span>        String name = image == null ? elementName : elementName + ".x";<a name="line.243"></a>
+<span class="sourceLineNo">244</span><a name="line.244"></a>
+<span class="sourceLineNo">245</span>        String value = request.getParameter(name);<a name="line.245"></a>
+<span class="sourceLineNo">246</span><a name="line.246"></a>
+<span class="sourceLineNo">247</span>        return value != null;<a name="line.247"></a>
+<span class="sourceLineNo">248</span>    }<a name="line.248"></a>
+<span class="sourceLineNo">249</span><a name="line.249"></a>
+<span class="sourceLineNo">250</span>    /**<a name="line.250"></a>
+<span class="sourceLineNo">251</span>     * Returns the component's client id. This must be called after the component has rendered.<a name="line.251"></a>
+<span class="sourceLineNo">252</span>     *<a name="line.252"></a>
+<span class="sourceLineNo">253</span>     * @return client id for the component<a name="line.253"></a>
+<span class="sourceLineNo">254</span>     */<a name="line.254"></a>
+<span class="sourceLineNo">255</span>    public String getClientId()<a name="line.255"></a>
+<span class="sourceLineNo">256</span>    {<a name="line.256"></a>
+<span class="sourceLineNo">257</span>        return clientId;<a name="line.257"></a>
+<span class="sourceLineNo">258</span>    }<a name="line.258"></a>
+<span class="sourceLineNo">259</span>}<a name="line.259"></a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</pre>
+</div>
+</body>
+</html>

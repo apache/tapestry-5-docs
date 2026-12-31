@@ -1,0 +1,225 @@
+<HTML>
+<BODY BGCOLOR="white">
+<PRE>
+<FONT color="green">001</FONT>    // Copyright 2006, 2007, 2008, 2009, 2010, 2011 The Apache Software Foundation<a name="line.1"></a>
+<FONT color="green">002</FONT>    //<a name="line.2"></a>
+<FONT color="green">003</FONT>    // Licensed under the Apache License, Version 2.0 (the "License");<a name="line.3"></a>
+<FONT color="green">004</FONT>    // you may not use this file except in compliance with the License.<a name="line.4"></a>
+<FONT color="green">005</FONT>    // You may obtain a copy of the License at<a name="line.5"></a>
+<FONT color="green">006</FONT>    //<a name="line.6"></a>
+<FONT color="green">007</FONT>    // http://www.apache.org/licenses/LICENSE-2.0<a name="line.7"></a>
+<FONT color="green">008</FONT>    //<a name="line.8"></a>
+<FONT color="green">009</FONT>    // Unless required by applicable law or agreed to in writing, software<a name="line.9"></a>
+<FONT color="green">010</FONT>    // distributed under the License is distributed on an "AS IS" BASIS,<a name="line.10"></a>
+<FONT color="green">011</FONT>    // WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.<a name="line.11"></a>
+<FONT color="green">012</FONT>    // See the License for the specific language governing permissions and<a name="line.12"></a>
+<FONT color="green">013</FONT>    // limitations under the License.<a name="line.13"></a>
+<FONT color="green">014</FONT>    <a name="line.14"></a>
+<FONT color="green">015</FONT>    package org.apache.tapestry5.internal;<a name="line.15"></a>
+<FONT color="green">016</FONT>    <a name="line.16"></a>
+<FONT color="green">017</FONT>    import org.apache.tapestry5.ioc.util.TimeInterval;<a name="line.17"></a>
+<FONT color="green">018</FONT>    import org.apache.tapestry5.services.javascript.JavaScriptStack;<a name="line.18"></a>
+<FONT color="green">019</FONT>    <a name="line.19"></a>
+<FONT color="green">020</FONT>    public final class InternalConstants<a name="line.20"></a>
+<FONT color="green">021</FONT>    {<a name="line.21"></a>
+<FONT color="green">022</FONT>        /**<a name="line.22"></a>
+<FONT color="green">023</FONT>         * Init parameter used to identify the package from which application classes are loaded. Such<a name="line.23"></a>
+<FONT color="green">024</FONT>         * classes are in the<a name="line.24"></a>
+<FONT color="green">025</FONT>         * pages, components and mixins sub-packages.<a name="line.25"></a>
+<FONT color="green">026</FONT>         */<a name="line.26"></a>
+<FONT color="green">027</FONT>        public static final String TAPESTRY_APP_PACKAGE_PARAM = "tapestry.app-package";<a name="line.27"></a>
+<FONT color="green">028</FONT>    <a name="line.28"></a>
+<FONT color="green">029</FONT>        /**<a name="line.29"></a>
+<FONT color="green">030</FONT>         * Turns off loading of default modules (as driven by JAR file Manifest entries).<a name="line.30"></a>
+<FONT color="green">031</FONT>         */<a name="line.31"></a>
+<FONT color="green">032</FONT>        public static final String DISABLE_DEFAULT_MODULES_PARAM = "tapestry.disable-default-modules";<a name="line.32"></a>
+<FONT color="green">033</FONT>    <a name="line.33"></a>
+<FONT color="green">034</FONT>        /**<a name="line.34"></a>
+<FONT color="green">035</FONT>         * The name of the query parameter that stores the page activation context inside an action<a name="line.35"></a>
+<FONT color="green">036</FONT>         * request.<a name="line.36"></a>
+<FONT color="green">037</FONT>         */<a name="line.37"></a>
+<FONT color="green">038</FONT>        public static final String PAGE_CONTEXT_NAME = "t:ac";<a name="line.38"></a>
+<FONT color="green">039</FONT>    <a name="line.39"></a>
+<FONT color="green">040</FONT>        /**<a name="line.40"></a>
+<FONT color="green">041</FONT>         * Name of event triggered by Grid sub-components when an in-place Grid is updated.<a name="line.41"></a>
+<FONT color="green">042</FONT>         */<a name="line.42"></a>
+<FONT color="green">043</FONT>        public static final String GRID_INPLACE_UPDATE = "inplaceupdate";<a name="line.43"></a>
+<FONT color="green">044</FONT>    <a name="line.44"></a>
+<FONT color="green">045</FONT>        /**<a name="line.45"></a>
+<FONT color="green">046</FONT>         * The name of a query parameter that stores the containing page (used in action links when the<a name="line.46"></a>
+<FONT color="green">047</FONT>         * page containing the<a name="line.47"></a>
+<FONT color="green">048</FONT>         * component is not the same as the page that was rendering). The active page (the page which<a name="line.48"></a>
+<FONT color="green">049</FONT>         * initiated the render)<a name="line.49"></a>
+<FONT color="green">050</FONT>         * is encoded into the URL, and the containing page is tacked on as this query parameter.<a name="line.50"></a>
+<FONT color="green">051</FONT>         */<a name="line.51"></a>
+<FONT color="green">052</FONT>        public static final String CONTAINER_PAGE_NAME = "t:cp";<a name="line.52"></a>
+<FONT color="green">053</FONT>    <a name="line.53"></a>
+<FONT color="green">054</FONT>        public static final String OBJECT_RENDER_DIV_SECTION = "t-env-data-section";<a name="line.54"></a>
+<FONT color="green">055</FONT>    <a name="line.55"></a>
+<FONT color="green">056</FONT>        public static final String MIXINS_SUBPACKAGE = "mixins";<a name="line.56"></a>
+<FONT color="green">057</FONT>    <a name="line.57"></a>
+<FONT color="green">058</FONT>        public static final String COMPONENTS_SUBPACKAGE = "components";<a name="line.58"></a>
+<FONT color="green">059</FONT>    <a name="line.59"></a>
+<FONT color="green">060</FONT>        public static final String PAGES_SUBPACKAGE = "pages";<a name="line.60"></a>
+<FONT color="green">061</FONT>    <a name="line.61"></a>
+<FONT color="green">062</FONT>        public static final String BASE_SUBPACKAGE = "base";<a name="line.62"></a>
+<FONT color="green">063</FONT>    <a name="line.63"></a>
+<FONT color="green">064</FONT>        /**<a name="line.64"></a>
+<FONT color="green">065</FONT>         * Used in some Ajax scenarios to set the content type for the response early, when the Page<a name="line.65"></a>
+<FONT color="green">066</FONT>         * instance (the authority<a name="line.66"></a>
+<FONT color="green">067</FONT>         * on content types) is known. The value is of type {@link org.apache.tapestry5.ContentType}.<a name="line.67"></a>
+<FONT color="green">068</FONT>         */<a name="line.68"></a>
+<FONT color="green">069</FONT>        public static final String CONTENT_TYPE_ATTRIBUTE_NAME = "content-type";<a name="line.69"></a>
+<FONT color="green">070</FONT>    <a name="line.70"></a>
+<FONT color="green">071</FONT>        public static final String CHARSET_CONTENT_TYPE_PARAMETER = "charset";<a name="line.71"></a>
+<FONT color="green">072</FONT>    <a name="line.72"></a>
+<FONT color="green">073</FONT>        /**<a name="line.73"></a>
+<FONT color="green">074</FONT>         * Request attribute that stores a {@link org.apache.tapestry5.internal.structure.Page} instance<a name="line.74"></a>
+<FONT color="green">075</FONT>         * that will be<a name="line.75"></a>
+<FONT color="green">076</FONT>         * rendered as the {@linkplain org.apache.tapestry5.SymbolConstants#SUPPRESS_REDIRECT_FROM_ACTION_REQUESTS<a name="line.76"></a>
+<FONT color="green">077</FONT>         * immediate<a name="line.77"></a>
+<FONT color="green">078</FONT>         * mode response}.<a name="line.78"></a>
+<FONT color="green">079</FONT>         */<a name="line.79"></a>
+<FONT color="green">080</FONT>        public static final String IMMEDIATE_RESPONSE_PAGE_ATTRIBUTE = "tapestry.immediate-response-page";<a name="line.80"></a>
+<FONT color="green">081</FONT>    <a name="line.81"></a>
+<FONT color="green">082</FONT>        /**<a name="line.82"></a>
+<FONT color="green">083</FONT>         * Required MIME type for JSON responses. If this MIME type is not used, the client-side<a name="line.83"></a>
+<FONT color="green">084</FONT>         * Prototype code will not<a name="line.84"></a>
+<FONT color="green">085</FONT>         * recognize the response as JSON, and the Ajax.Response.responseJSON property will be null.<a name="line.85"></a>
+<FONT color="green">086</FONT>         */<a name="line.86"></a>
+<FONT color="green">087</FONT>        public static final String JSON_MIME_TYPE = "application/json";<a name="line.87"></a>
+<FONT color="green">088</FONT>    <a name="line.88"></a>
+<FONT color="green">089</FONT>        /**<a name="line.89"></a>
+<FONT color="green">090</FONT>         * Request attribute key; if non-null, then automatic GZIP compression of response stream is<a name="line.90"></a>
+<FONT color="green">091</FONT>         * suppressed. This is<a name="line.91"></a>
+<FONT color="green">092</FONT>         * useful when the code opening the response stream wants to explicitly control whether GZIP<a name="line.92"></a>
+<FONT color="green">093</FONT>         * compression occurs or<a name="line.93"></a>
+<FONT color="green">094</FONT>         * not.<a name="line.94"></a>
+<FONT color="green">095</FONT>         *<a name="line.95"></a>
+<FONT color="green">096</FONT>         * @since 5.1.0.0<a name="line.96"></a>
+<FONT color="green">097</FONT>         */<a name="line.97"></a>
+<FONT color="green">098</FONT>        public static final String SUPPRESS_COMPRESSION = "tapestry.supress-compression";<a name="line.98"></a>
+<FONT color="green">099</FONT>    <a name="line.99"></a>
+<FONT color="green">100</FONT>        /**<a name="line.100"></a>
+<FONT color="green">101</FONT>         * Name of response header for content encoding.<a name="line.101"></a>
+<FONT color="green">102</FONT>         *<a name="line.102"></a>
+<FONT color="green">103</FONT>         * @since 5.1.0.0<a name="line.103"></a>
+<FONT color="green">104</FONT>         */<a name="line.104"></a>
+<FONT color="green">105</FONT>        public static final String CONTENT_ENCODING_HEADER = "Content-Encoding";<a name="line.105"></a>
+<FONT color="green">106</FONT>    <a name="line.106"></a>
+<FONT color="green">107</FONT>        /**<a name="line.107"></a>
+<FONT color="green">108</FONT>         * Response content encoding value indicating use of GZIP compression.<a name="line.108"></a>
+<FONT color="green">109</FONT>         *<a name="line.109"></a>
+<FONT color="green">110</FONT>         * @since 5.1.0.0<a name="line.110"></a>
+<FONT color="green">111</FONT>         */<a name="line.111"></a>
+<FONT color="green">112</FONT>        public static final String GZIP_CONTENT_ENCODING = "gzip";<a name="line.112"></a>
+<FONT color="green">113</FONT>    <a name="line.113"></a>
+<FONT color="green">114</FONT>        /**<a name="line.114"></a>
+<FONT color="green">115</FONT>         * Identifies the start of an expansion inside a template.<a name="line.115"></a>
+<FONT color="green">116</FONT>         */<a name="line.116"></a>
+<FONT color="green">117</FONT>        public static final String EXPANSION_START = "${";<a name="line.117"></a>
+<FONT color="green">118</FONT>    <a name="line.118"></a>
+<FONT color="green">119</FONT>        /**<a name="line.119"></a>
+<FONT color="green">120</FONT>         * Special prefix for parameters that are inherited from named parameters of their container.<a name="line.120"></a>
+<FONT color="green">121</FONT>         */<a name="line.121"></a>
+<FONT color="green">122</FONT>        public static final String INHERIT_BINDING_PREFIX = "inherit:";<a name="line.122"></a>
+<FONT color="green">123</FONT>    <a name="line.123"></a>
+<FONT color="green">124</FONT>        public static final long TEN_YEARS = new TimeInterval("10y").milliseconds();<a name="line.124"></a>
+<FONT color="green">125</FONT>    <a name="line.125"></a>
+<FONT color="green">126</FONT>        public static final String[] EMPTY_STRING_ARRAY = new String[0];<a name="line.126"></a>
+<FONT color="green">127</FONT>    <a name="line.127"></a>
+<FONT color="green">128</FONT>        /**<a name="line.128"></a>
+<FONT color="green">129</FONT>         * Name of the core {@link JavaScriptStack}, which supplies the basic JavaScript infrastructure<a name="line.129"></a>
+<FONT color="green">130</FONT>         * on the client.<a name="line.130"></a>
+<FONT color="green">131</FONT>         *<a name="line.131"></a>
+<FONT color="green">132</FONT>         * @since 5.2.0<a name="line.132"></a>
+<FONT color="green">133</FONT>         */<a name="line.133"></a>
+<FONT color="green">134</FONT>        public static final String CORE_STACK_NAME = "core";<a name="line.134"></a>
+<FONT color="green">135</FONT>    <a name="line.135"></a>
+<FONT color="green">136</FONT>        /**<a name="line.136"></a>
+<FONT color="green">137</FONT>         * Virtual folder name for the core library. The core library is special as any component not present in another<a name="line.137"></a>
+<FONT color="green">138</FONT>         * library (including the application library) is searched for inside core.<a name="line.138"></a>
+<FONT color="green">139</FONT>         *<a name="line.139"></a>
+<FONT color="green">140</FONT>         * @since 5.3<a name="line.140"></a>
+<FONT color="green">141</FONT>         */<a name="line.141"></a>
+<FONT color="green">142</FONT>        public static final String CORE_LIBRARY = "core";<a name="line.142"></a>
+<FONT color="green">143</FONT>    <a name="line.143"></a>
+<FONT color="green">144</FONT>        /**<a name="line.144"></a>
+<FONT color="green">145</FONT>         * The names of the standard controlled subpackages.<a name="line.145"></a>
+<FONT color="green">146</FONT>         *<a name="line.146"></a>
+<FONT color="green">147</FONT>         * @since 5.3<a name="line.147"></a>
+<FONT color="green">148</FONT>         */<a name="line.148"></a>
+<FONT color="green">149</FONT>        public static final String[] SUBPACKAGES =<a name="line.149"></a>
+<FONT color="green">150</FONT>                {PAGES_SUBPACKAGE, COMPONENTS_SUBPACKAGE, MIXINS_SUBPACKAGE, BASE_SUBPACKAGE};<a name="line.150"></a>
+<FONT color="green">151</FONT>    <a name="line.151"></a>
+<FONT color="green">152</FONT>        /**<a name="line.152"></a>
+<FONT color="green">153</FONT>         * The element name for a submit input element used to cancel the form (rather than<a name="line.153"></a>
+<FONT color="green">154</FONT>         * submit it normally).<a name="line.154"></a>
+<FONT color="green">155</FONT>         *<a name="line.155"></a>
+<FONT color="green">156</FONT>         * @since 5.3<a name="line.156"></a>
+<FONT color="green">157</FONT>         */<a name="line.157"></a>
+<FONT color="green">158</FONT>        public static final String CANCEL_NAME = "cancel";<a name="line.158"></a>
+<FONT color="green">159</FONT>    }<a name="line.159"></a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,217 @@
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+<title>Source code</title>
+<link rel="stylesheet" type="text/css" href="../../../../../../stylesheet7.css" title="Style">
+</head>
+<body>
+<main role="main">
+<div class="sourceContainer">
+<pre><span class="sourceLineNo">001</span><a id="line.1">// Copyright 2006, 2007, 2008, 2009, 2011 The Apache Software Foundation</a>
+<span class="sourceLineNo">002</span><a id="line.2">//</a>
+<span class="sourceLineNo">003</span><a id="line.3">// Licensed under the Apache License, Version 2.0 (the "License");</a>
+<span class="sourceLineNo">004</span><a id="line.4">// you may not use this file except in compliance with the License.</a>
+<span class="sourceLineNo">005</span><a id="line.5">// You may obtain a copy of the License at</a>
+<span class="sourceLineNo">006</span><a id="line.6">//</a>
+<span class="sourceLineNo">007</span><a id="line.7">// http://www.apache.org/licenses/LICENSE-2.0</a>
+<span class="sourceLineNo">008</span><a id="line.8">//</a>
+<span class="sourceLineNo">009</span><a id="line.9">// Unless required by applicable law or agreed to in writing, software</a>
+<span class="sourceLineNo">010</span><a id="line.10">// distributed under the License is distributed on an "AS IS" BASIS,</a>
+<span class="sourceLineNo">011</span><a id="line.11">// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</a>
+<span class="sourceLineNo">012</span><a id="line.12">// See the License for the specific language governing permissions and</a>
+<span class="sourceLineNo">013</span><a id="line.13">// limitations under the License.</a>
+<span class="sourceLineNo">014</span><a id="line.14"></a>
+<span class="sourceLineNo">015</span><a id="line.15">package org.apache.tapestry5.ioc.internal;</a>
+<span class="sourceLineNo">016</span><a id="line.16"></a>
+<span class="sourceLineNo">017</span><a id="line.17">import org.apache.tapestry5.commons.*;</a>
+<span class="sourceLineNo">018</span><a id="line.18">import org.apache.tapestry5.ioc.OperationTracker;</a>
+<span class="sourceLineNo">019</span><a id="line.19">import org.apache.tapestry5.ioc.Registry;</a>
+<span class="sourceLineNo">020</span><a id="line.20">import org.apache.tapestry5.ioc.ServiceAdvisor;</a>
+<span class="sourceLineNo">021</span><a id="line.21">import org.apache.tapestry5.ioc.ServiceDecorator;</a>
+<span class="sourceLineNo">022</span><a id="line.22">import org.apache.tapestry5.ioc.ServiceLifecycle2;</a>
+<span class="sourceLineNo">023</span><a id="line.23">import org.apache.tapestry5.ioc.def.ServiceDef3;</a>
+<span class="sourceLineNo">024</span><a id="line.24">import org.apache.tapestry5.ioc.services.RegistryShutdownHub;</a>
+<span class="sourceLineNo">025</span><a id="line.25">import org.slf4j.Logger;</a>
+<span class="sourceLineNo">026</span><a id="line.26"></a>
+<span class="sourceLineNo">027</span><a id="line.27">import java.util.Collection;</a>
+<span class="sourceLineNo">028</span><a id="line.28">import java.util.List;</a>
+<span class="sourceLineNo">029</span><a id="line.29">import java.util.Map;</a>
+<span class="sourceLineNo">030</span><a id="line.30">import java.util.Set;</a>
+<span class="sourceLineNo">031</span><a id="line.31"></a>
+<span class="sourceLineNo">032</span><a id="line.32">/**</a>
+<span class="sourceLineNo">033</span><a id="line.33"> * Internal view of the module registry, adding additional methods needed by modules.</a>
+<span class="sourceLineNo">034</span><a id="line.34"> */</a>
+<span class="sourceLineNo">035</span><a id="line.35">public interface InternalRegistry extends Registry, RegistryShutdownHub, OperationTracker</a>
+<span class="sourceLineNo">036</span><a id="line.36">{</a>
+<span class="sourceLineNo">037</span><a id="line.37">    /**</a>
+<span class="sourceLineNo">038</span><a id="line.38">     * As with {@link org.apache.tapestry5.ioc.Registry#getObject(Class, org.apache.tapestry5.commons.AnnotationProvider)},</a>
+<span class="sourceLineNo">039</span><a id="line.39">     * but handles the {@link org.apache.tapestry5.ioc.annotations.Local} annotation.</a>
+<span class="sourceLineNo">040</span><a id="line.40">     *</a>
+<span class="sourceLineNo">041</span><a id="line.41">     * @param objectType         type of object o be injected</a>
+<span class="sourceLineNo">042</span><a id="line.42">     * @param annotationProvider access to annotations at point of injection</a>
+<span class="sourceLineNo">043</span><a id="line.43">     * @param locator            used to resolve any subsequent injections</a>
+<span class="sourceLineNo">044</span><a id="line.44">     * @param localModule        module to limit services to, if Local annotaton present</a>
+<span class="sourceLineNo">045</span><a id="line.45">     * @return the service or object</a>
+<span class="sourceLineNo">046</span><a id="line.46">     */</a>
+<span class="sourceLineNo">047</span><a id="line.47">    &lt;T&gt; T getObject(Class&lt;T&gt; objectType, AnnotationProvider annotationProvider, ObjectLocator locator,</a>
+<span class="sourceLineNo">048</span><a id="line.48">                    Module localModule);</a>
+<span class="sourceLineNo">049</span><a id="line.49"></a>
+<span class="sourceLineNo">050</span><a id="line.50">    /**</a>
+<span class="sourceLineNo">051</span><a id="line.51">     * Returns a service lifecycle by service scope name.</a>
+<span class="sourceLineNo">052</span><a id="line.52">     *</a>
+<span class="sourceLineNo">053</span><a id="line.53">     * @param scope the name of the service scope (case insensitive)</a>
+<span class="sourceLineNo">054</span><a id="line.54">     * @return the lifecycle corresponding to the scope</a>
+<span class="sourceLineNo">055</span><a id="line.55">     * @throws RuntimeException if the lifecycle name does not match a known lifecycle</a>
+<span class="sourceLineNo">056</span><a id="line.56">     */</a>
+<span class="sourceLineNo">057</span><a id="line.57">    ServiceLifecycle2 getServiceLifecycle(String scope);</a>
+<span class="sourceLineNo">058</span><a id="line.58"></a>
+<span class="sourceLineNo">059</span><a id="line.59">    /**</a>
+<span class="sourceLineNo">060</span><a id="line.60">     * Searches for decorators for a particular service. The resulting {@link org.apache.tapestry5.ioc.def.DecoratorDef}</a>
+<span class="sourceLineNo">061</span><a id="line.61">     * s</a>
+<span class="sourceLineNo">062</span><a id="line.62">     * are ordered, then converted into {@link ServiceDecorator}s.</a>
+<span class="sourceLineNo">063</span><a id="line.63">     */</a>
+<span class="sourceLineNo">064</span><a id="line.64">    List&lt;ServiceDecorator&gt; findDecoratorsForService(ServiceDef3 serviceDef);</a>
+<span class="sourceLineNo">065</span><a id="line.65"></a>
+<span class="sourceLineNo">066</span><a id="line.66">    /**</a>
+<span class="sourceLineNo">067</span><a id="line.67">     * Searches for advisors for a particular service, returning them in order of application.</a>
+<span class="sourceLineNo">068</span><a id="line.68">     *</a>
+<span class="sourceLineNo">069</span><a id="line.69">     * @since 5.1.0.0</a>
+<span class="sourceLineNo">070</span><a id="line.70">     */</a>
+<span class="sourceLineNo">071</span><a id="line.71">    List&lt;ServiceAdvisor&gt; findAdvisorsForService(ServiceDef3 serviceDef);</a>
+<span class="sourceLineNo">072</span><a id="line.72"></a>
+<span class="sourceLineNo">073</span><a id="line.73">    /**</a>
+<span class="sourceLineNo">074</span><a id="line.74">     * Builds up an unordered collection by invoking service contributor methods that target the service (from any</a>
+<span class="sourceLineNo">075</span><a id="line.75">     * module, unless the service is private).</a>
+<span class="sourceLineNo">076</span><a id="line.76">     *</a>
+<span class="sourceLineNo">077</span><a id="line.77">     * @param &lt;T&gt;</a>
+<span class="sourceLineNo">078</span><a id="line.78">     * @param serviceDef defines the service for which configuration data is being assembled</a>
+<span class="sourceLineNo">079</span><a id="line.79">     * @param valueType  identifies the type of object allowed into the collection</a>
+<span class="sourceLineNo">080</span><a id="line.80">     * @return the final collection</a>
+<span class="sourceLineNo">081</span><a id="line.81">     */</a>
+<span class="sourceLineNo">082</span><a id="line.82">    &lt;T&gt; Collection&lt;T&gt; getUnorderedConfiguration(ServiceDef3 serviceDef, Class&lt;T&gt; valueType);</a>
+<span class="sourceLineNo">083</span><a id="line.83"></a>
+<span class="sourceLineNo">084</span><a id="line.84">    /**</a>
+<span class="sourceLineNo">085</span><a id="line.85">     * Builds up an ordered collection by invoking service contributor methods that target the service (from any module,</a>
+<span class="sourceLineNo">086</span><a id="line.86">     * unless the service is private). Once all values have been added (each with an id, and pre/post constraints), the</a>
+<span class="sourceLineNo">087</span><a id="line.87">     * values are ordered, null values dropped, and the final sorted list is returned.</a>
+<span class="sourceLineNo">088</span><a id="line.88">     *</a>
+<span class="sourceLineNo">089</span><a id="line.89">     * @param &lt;T&gt;</a>
+<span class="sourceLineNo">090</span><a id="line.90">     * @param serviceDef defines the service for which configuration data is being assembled</a>
+<span class="sourceLineNo">091</span><a id="line.91">     * @param valueType  identifies the type of object allowed into the collection</a>
+<span class="sourceLineNo">092</span><a id="line.92">     * @return the final ordered list</a>
+<span class="sourceLineNo">093</span><a id="line.93">     */</a>
+<span class="sourceLineNo">094</span><a id="line.94">    &lt;T&gt; List&lt;T&gt; getOrderedConfiguration(ServiceDef3 serviceDef, Class&lt;T&gt; valueType);</a>
+<span class="sourceLineNo">095</span><a id="line.95"></a>
+<span class="sourceLineNo">096</span><a id="line.96">    /**</a>
+<span class="sourceLineNo">097</span><a id="line.97">     * Builds up a map of key/value pairs by invoking service contribution methods that target the service (from any</a>
+<span class="sourceLineNo">098</span><a id="line.98">     * module, unless the service is private). Values and keys may not be null. Invalid values (keys or values that are</a>
+<span class="sourceLineNo">099</span><a id="line.99">     * the wrong type, or duplicate keys) result in warnings and are ignored.</a>
+<span class="sourceLineNo">100</span><a id="line.100">     *</a>
+<span class="sourceLineNo">101</span><a id="line.101">     * @param &lt;K&gt;</a>
+<span class="sourceLineNo">102</span><a id="line.102">     * @param &lt;V&gt;</a>
+<span class="sourceLineNo">103</span><a id="line.103">     * @param serviceDef defines the service for which configuration data is being assembled</a>
+<span class="sourceLineNo">104</span><a id="line.104">     * @param keyType    identifies the type of key object allowed into the map</a>
+<span class="sourceLineNo">105</span><a id="line.105">     * @param valueType  identifies the type of value object allowed into the map</a>
+<span class="sourceLineNo">106</span><a id="line.106">     * @return the final ordered list</a>
+<span class="sourceLineNo">107</span><a id="line.107">     */</a>
+<span class="sourceLineNo">108</span><a id="line.108">    &lt;K, V&gt; Map&lt;K, V&gt; getMappedConfiguration(ServiceDef3 serviceDef, Class&lt;K&gt; keyType, Class&lt;V&gt; valueType);</a>
+<span class="sourceLineNo">109</span><a id="line.109"></a>
+<span class="sourceLineNo">110</span><a id="line.110"></a>
+<span class="sourceLineNo">111</span><a id="line.111">    /**</a>
+<span class="sourceLineNo">112</span><a id="line.112">     * Given an input string that &lt;em&gt;may&lt;/em&gt; contain symbols, returns the string with any and all symbols fully</a>
+<span class="sourceLineNo">113</span><a id="line.113">     * expanded.</a>
+<span class="sourceLineNo">114</span><a id="line.114">     *</a>
+<span class="sourceLineNo">115</span><a id="line.115">     * @param input</a>
+<span class="sourceLineNo">116</span><a id="line.116">     * @return expanded input</a>
+<span class="sourceLineNo">117</span><a id="line.117">     */</a>
+<span class="sourceLineNo">118</span><a id="line.118">    String expandSymbols(String input);</a>
+<span class="sourceLineNo">119</span><a id="line.119"></a>
+<span class="sourceLineNo">120</span><a id="line.120">    /**</a>
+<span class="sourceLineNo">121</span><a id="line.121">     * Returns a logger for the service, which consists of the Module's {@link Module#getLoggerName() log name} suffixed</a>
+<span class="sourceLineNo">122</span><a id="line.122">     * with a period and the service id.</a>
+<span class="sourceLineNo">123</span><a id="line.123">     *</a>
+<span class="sourceLineNo">124</span><a id="line.124">     * @param serviceId</a>
+<span class="sourceLineNo">125</span><a id="line.125">     * @return the logger for the service</a>
+<span class="sourceLineNo">126</span><a id="line.126">     */</a>
+<span class="sourceLineNo">127</span><a id="line.127">    Logger getServiceLogger(String serviceId);</a>
+<span class="sourceLineNo">128</span><a id="line.128"></a>
+<span class="sourceLineNo">129</span><a id="line.129">    /**</a>
+<span class="sourceLineNo">130</span><a id="line.130">     * Creates a just-in-time (and possibly, live reloading) proxy for the indicated class and interface, using the</a>
+<span class="sourceLineNo">131</span><a id="line.131">     * provided locator to autobuild the implementationClass (when necessary).</a>
+<span class="sourceLineNo">132</span><a id="line.132">     *</a>
+<span class="sourceLineNo">133</span><a id="line.133">     * @since 5.2.0</a>
+<span class="sourceLineNo">134</span><a id="line.134">     */</a>
+<span class="sourceLineNo">135</span><a id="line.135">    &lt;T&gt; T proxy(Class&lt;T&gt; interfaceClass, Class&lt;? extends T&gt; implementationClass, ObjectLocator locator);</a>
+<span class="sourceLineNo">136</span><a id="line.136"></a>
+<span class="sourceLineNo">137</span><a id="line.137">    /**</a>
+<span class="sourceLineNo">138</span><a id="line.138">     * Returns a Set of Annotation classes that are used as service markers.</a>
+<span class="sourceLineNo">139</span><a id="line.139">     *</a>
+<span class="sourceLineNo">140</span><a id="line.140">     * @since 5.2.0</a>
+<span class="sourceLineNo">141</span><a id="line.141">     */</a>
+<span class="sourceLineNo">142</span><a id="line.142">    Set&lt;Class&gt; getMarkerAnnotations();</a>
+<span class="sourceLineNo">143</span><a id="line.143">}</a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</pre>
+</div>
+</main>
+</body>
+</html>

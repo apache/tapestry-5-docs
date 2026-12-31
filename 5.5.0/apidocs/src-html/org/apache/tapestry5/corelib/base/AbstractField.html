@@ -1,0 +1,437 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html lang="en">
+<head>
+<title>Source code</title>
+<link rel="stylesheet" type="text/css" href="../../../../../../stylesheet7.css" title="Style">
+</head>
+<body>
+<div class="sourceContainer">
+<pre><span class="sourceLineNo">001</span>// Licensed under the Apache License, Version 2.0 (the "License");<a name="line.1"></a>
+<span class="sourceLineNo">002</span>// you may not use this file except in compliance with the License.<a name="line.2"></a>
+<span class="sourceLineNo">003</span>// You may obtain a copy of the License at<a name="line.3"></a>
+<span class="sourceLineNo">004</span>//<a name="line.4"></a>
+<span class="sourceLineNo">005</span>// http://www.apache.org/licenses/LICENSE-2.0<a name="line.5"></a>
+<span class="sourceLineNo">006</span>//<a name="line.6"></a>
+<span class="sourceLineNo">007</span>// Unless required by applicable law or agreed to in writing, software<a name="line.7"></a>
+<span class="sourceLineNo">008</span>// distributed under the License is distributed on an "AS IS" BASIS,<a name="line.8"></a>
+<span class="sourceLineNo">009</span>// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.<a name="line.9"></a>
+<span class="sourceLineNo">010</span>// See the License for the specific language governing permissions and<a name="line.10"></a>
+<span class="sourceLineNo">011</span>// limitations under the License.<a name="line.11"></a>
+<span class="sourceLineNo">012</span><a name="line.12"></a>
+<span class="sourceLineNo">013</span>package org.apache.tapestry5.corelib.base;<a name="line.13"></a>
+<span class="sourceLineNo">014</span><a name="line.14"></a>
+<span class="sourceLineNo">015</span>import org.apache.tapestry5.*;<a name="line.15"></a>
+<span class="sourceLineNo">016</span>import org.apache.tapestry5.annotations.*;<a name="line.16"></a>
+<span class="sourceLineNo">017</span>import org.apache.tapestry5.corelib.mixins.DiscardBody;<a name="line.17"></a>
+<span class="sourceLineNo">018</span>import org.apache.tapestry5.corelib.mixins.RenderInformals;<a name="line.18"></a>
+<span class="sourceLineNo">019</span>import org.apache.tapestry5.internal.BeanValidationContext;<a name="line.19"></a>
+<span class="sourceLineNo">020</span>import org.apache.tapestry5.internal.InternalComponentResources;<a name="line.20"></a>
+<span class="sourceLineNo">021</span>import org.apache.tapestry5.internal.services.FormControlNameManager;<a name="line.21"></a>
+<span class="sourceLineNo">022</span>import org.apache.tapestry5.ioc.annotations.Inject;<a name="line.22"></a>
+<span class="sourceLineNo">023</span>import org.apache.tapestry5.ioc.annotations.Symbol;<a name="line.23"></a>
+<span class="sourceLineNo">024</span>import org.apache.tapestry5.ioc.internal.util.InternalUtils;<a name="line.24"></a>
+<span class="sourceLineNo">025</span>import org.apache.tapestry5.ioc.internal.util.TapestryException;<a name="line.25"></a>
+<span class="sourceLineNo">026</span>import org.apache.tapestry5.services.ComponentDefaultProvider;<a name="line.26"></a>
+<span class="sourceLineNo">027</span>import org.apache.tapestry5.services.Environment;<a name="line.27"></a>
+<span class="sourceLineNo">028</span>import org.apache.tapestry5.services.FormSupport;<a name="line.28"></a>
+<span class="sourceLineNo">029</span>import org.apache.tapestry5.services.Request;<a name="line.29"></a>
+<span class="sourceLineNo">030</span>import org.apache.tapestry5.services.javascript.JavaScriptSupport;<a name="line.30"></a>
+<span class="sourceLineNo">031</span><a name="line.31"></a>
+<span class="sourceLineNo">032</span>import java.io.Serializable;<a name="line.32"></a>
+<span class="sourceLineNo">033</span><a name="line.33"></a>
+<span class="sourceLineNo">034</span>/**<a name="line.34"></a>
+<span class="sourceLineNo">035</span> * Provides initialization of the clientId and elementName properties. In addition, adds the {@link RenderInformals},<a name="line.35"></a>
+<span class="sourceLineNo">036</span> * and {@link DiscardBody} mixins.<a name="line.36"></a>
+<span class="sourceLineNo">037</span> *<a name="line.37"></a>
+<span class="sourceLineNo">038</span> * @tapestrydoc<a name="line.38"></a>
+<span class="sourceLineNo">039</span> */<a name="line.39"></a>
+<span class="sourceLineNo">040</span>@SupportsInformalParameters<a name="line.40"></a>
+<span class="sourceLineNo">041</span>public abstract class AbstractField implements Field<a name="line.41"></a>
+<span class="sourceLineNo">042</span>{<a name="line.42"></a>
+<span class="sourceLineNo">043</span>    /**<a name="line.43"></a>
+<span class="sourceLineNo">044</span>     * The user presentable label for the field. If not provided, a reasonable label is generated from the component's<a name="line.44"></a>
+<span class="sourceLineNo">045</span>     * id, first by looking for a message key named "id-label" (substituting the component's actual id), then by<a name="line.45"></a>
+<span class="sourceLineNo">046</span>     * converting the actual id to a presentable string (for example, "userId" to "User Id").<a name="line.46"></a>
+<span class="sourceLineNo">047</span>     */<a name="line.47"></a>
+<span class="sourceLineNo">048</span>    @Parameter(defaultPrefix = BindingConstants.LITERAL)<a name="line.48"></a>
+<span class="sourceLineNo">049</span>    protected String label;<a name="line.49"></a>
+<span class="sourceLineNo">050</span><a name="line.50"></a>
+<span class="sourceLineNo">051</span>    /**<a name="line.51"></a>
+<span class="sourceLineNo">052</span>     * If true, then the field will render out with a disabled attribute<a name="line.52"></a>
+<span class="sourceLineNo">053</span>     * (to turn off client-side behavior). When the form is submitted, the<a name="line.53"></a>
+<span class="sourceLineNo">054</span>     * bound value is evaluated again and, if true, the field's value is<a name="line.54"></a>
+<span class="sourceLineNo">055</span>     * ignored (not even validated) and the component's events are not fired.<a name="line.55"></a>
+<span class="sourceLineNo">056</span>     */<a name="line.56"></a>
+<span class="sourceLineNo">057</span>    @Parameter("false")<a name="line.57"></a>
+<span class="sourceLineNo">058</span>    protected boolean disabled;<a name="line.58"></a>
+<span class="sourceLineNo">059</span><a name="line.59"></a>
+<span class="sourceLineNo">060</span>    @SuppressWarnings("unused")<a name="line.60"></a>
+<span class="sourceLineNo">061</span>    @Mixin<a name="line.61"></a>
+<span class="sourceLineNo">062</span>    private DiscardBody discardBody;<a name="line.62"></a>
+<span class="sourceLineNo">063</span><a name="line.63"></a>
+<span class="sourceLineNo">064</span>    @Environmental<a name="line.64"></a>
+<span class="sourceLineNo">065</span>    protected ValidationDecorator decorator;<a name="line.65"></a>
+<span class="sourceLineNo">066</span><a name="line.66"></a>
+<span class="sourceLineNo">067</span>    @Inject<a name="line.67"></a>
+<span class="sourceLineNo">068</span>    protected Environment environment;<a name="line.68"></a>
+<span class="sourceLineNo">069</span><a name="line.69"></a>
+<span class="sourceLineNo">070</span>    @Inject<a name="line.70"></a>
+<span class="sourceLineNo">071</span>    @Symbol(SymbolConstants.FORM_FIELD_CSS_CLASS)<a name="line.71"></a>
+<span class="sourceLineNo">072</span>    protected String cssClass;<a name="line.72"></a>
+<span class="sourceLineNo">073</span><a name="line.73"></a>
+<span class="sourceLineNo">074</span>    static class Setup implements ComponentAction&lt;AbstractField&gt;, Serializable<a name="line.74"></a>
+<span class="sourceLineNo">075</span>    {<a name="line.75"></a>
+<span class="sourceLineNo">076</span>        private static final long serialVersionUID = 2690270808212097020L;<a name="line.76"></a>
+<span class="sourceLineNo">077</span><a name="line.77"></a>
+<span class="sourceLineNo">078</span>        private final String controlName;<a name="line.78"></a>
+<span class="sourceLineNo">079</span><a name="line.79"></a>
+<span class="sourceLineNo">080</span>        public Setup(String controlName)<a name="line.80"></a>
+<span class="sourceLineNo">081</span>        {<a name="line.81"></a>
+<span class="sourceLineNo">082</span>            this.controlName = controlName;<a name="line.82"></a>
+<span class="sourceLineNo">083</span>        }<a name="line.83"></a>
+<span class="sourceLineNo">084</span><a name="line.84"></a>
+<span class="sourceLineNo">085</span>        public void execute(AbstractField component)<a name="line.85"></a>
+<span class="sourceLineNo">086</span>        {<a name="line.86"></a>
+<span class="sourceLineNo">087</span>            component.setupControlName(controlName);<a name="line.87"></a>
+<span class="sourceLineNo">088</span>        }<a name="line.88"></a>
+<span class="sourceLineNo">089</span><a name="line.89"></a>
+<span class="sourceLineNo">090</span>        @Override<a name="line.90"></a>
+<span class="sourceLineNo">091</span>        public String toString()<a name="line.91"></a>
+<span class="sourceLineNo">092</span>        {<a name="line.92"></a>
+<span class="sourceLineNo">093</span>            return String.format("AbstractField.Setup[%s]", controlName);<a name="line.93"></a>
+<span class="sourceLineNo">094</span>        }<a name="line.94"></a>
+<span class="sourceLineNo">095</span>    }<a name="line.95"></a>
+<span class="sourceLineNo">096</span><a name="line.96"></a>
+<span class="sourceLineNo">097</span>    static class ProcessSubmission implements ComponentAction&lt;AbstractField&gt;, Serializable<a name="line.97"></a>
+<span class="sourceLineNo">098</span>    {<a name="line.98"></a>
+<span class="sourceLineNo">099</span>        private static final long serialVersionUID = -4346426414137434418L;<a name="line.99"></a>
+<span class="sourceLineNo">100</span><a name="line.100"></a>
+<span class="sourceLineNo">101</span>        public void execute(AbstractField component)<a name="line.101"></a>
+<span class="sourceLineNo">102</span>        {<a name="line.102"></a>
+<span class="sourceLineNo">103</span>            component.processSubmission();<a name="line.103"></a>
+<span class="sourceLineNo">104</span>        }<a name="line.104"></a>
+<span class="sourceLineNo">105</span><a name="line.105"></a>
+<span class="sourceLineNo">106</span>        @Override<a name="line.106"></a>
+<span class="sourceLineNo">107</span>        public String toString()<a name="line.107"></a>
+<span class="sourceLineNo">108</span>        {<a name="line.108"></a>
+<span class="sourceLineNo">109</span>            return "AbstractField.ProcessSubmission";<a name="line.109"></a>
+<span class="sourceLineNo">110</span>        }<a name="line.110"></a>
+<span class="sourceLineNo">111</span>    }<a name="line.111"></a>
+<span class="sourceLineNo">112</span><a name="line.112"></a>
+<span class="sourceLineNo">113</span>    /**<a name="line.113"></a>
+<span class="sourceLineNo">114</span>     * Used a shared instance for all types of fields, for efficiency.<a name="line.114"></a>
+<span class="sourceLineNo">115</span>     */<a name="line.115"></a>
+<span class="sourceLineNo">116</span>    private static final ProcessSubmission PROCESS_SUBMISSION_ACTION = new ProcessSubmission();<a name="line.116"></a>
+<span class="sourceLineNo">117</span><a name="line.117"></a>
+<span class="sourceLineNo">118</span>    /**<a name="line.118"></a>
+<span class="sourceLineNo">119</span>     * Used to explicitly set the client-side id of the element for this component. Normally this is not<a name="line.119"></a>
+<span class="sourceLineNo">120</span>     * bound (or null) and {@link org.apache.tapestry5.services.javascript.JavaScriptSupport#allocateClientId(org.apache.tapestry5.ComponentResources)}<a name="line.120"></a>
+<span class="sourceLineNo">121</span>     * is used to generate a unique client-id based on the component's id. In some cases, when creating client-side<a name="line.121"></a>
+<span class="sourceLineNo">122</span>     * behaviors, it is useful to explicitly set a unique id for an element using this parameter.<a name="line.122"></a>
+<span class="sourceLineNo">123</span>     * <a name="line.123"></a>
+<span class="sourceLineNo">124</span>     * Certain values, such as "submit", "method", "reset", etc., will cause client-side conflicts and are not allowed; using such will<a name="line.124"></a>
+<span class="sourceLineNo">125</span>     * cause a runtime exception.<a name="line.125"></a>
+<span class="sourceLineNo">126</span>     */<a name="line.126"></a>
+<span class="sourceLineNo">127</span>    @Parameter(defaultPrefix = BindingConstants.LITERAL)<a name="line.127"></a>
+<span class="sourceLineNo">128</span>    private String clientId;<a name="line.128"></a>
+<span class="sourceLineNo">129</span><a name="line.129"></a>
+<span class="sourceLineNo">130</span>    /**<a name="line.130"></a>
+<span class="sourceLineNo">131</span>     * A rarely used option that indicates that the actual client id should start with the clientId parameter (if non-null)<a name="line.131"></a>
+<span class="sourceLineNo">132</span>     * but should still pass that Id through {@link org.apache.tapestry5.services.javascript.JavaScriptSupport#allocateClientId(String)}<a name="line.132"></a>
+<span class="sourceLineNo">133</span>     * to generate the final id.<a name="line.133"></a>
+<span class="sourceLineNo">134</span>     * <a name="line.134"></a>
+<span class="sourceLineNo">135</span>     * An example of this are the components used inside a {@link org.apache.tapestry5.corelib.components.BeanEditor} which<a name="line.135"></a>
+<span class="sourceLineNo">136</span>     * will specify a clientId (based on the property name) but still require that it be unique.<a name="line.136"></a>
+<span class="sourceLineNo">137</span>     * <a name="line.137"></a>
+<span class="sourceLineNo">138</span>     * Defaults to false.<a name="line.138"></a>
+<span class="sourceLineNo">139</span>     *<a name="line.139"></a>
+<span class="sourceLineNo">140</span>     * @since 5.4<a name="line.140"></a>
+<span class="sourceLineNo">141</span>     */<a name="line.141"></a>
+<span class="sourceLineNo">142</span>    @Parameter<a name="line.142"></a>
+<span class="sourceLineNo">143</span>    private boolean ensureClientIdUnique;<a name="line.143"></a>
+<span class="sourceLineNo">144</span><a name="line.144"></a>
+<span class="sourceLineNo">145</span><a name="line.145"></a>
+<span class="sourceLineNo">146</span>    private String assignedClientId;<a name="line.146"></a>
+<span class="sourceLineNo">147</span><a name="line.147"></a>
+<span class="sourceLineNo">148</span>    private String controlName;<a name="line.148"></a>
+<span class="sourceLineNo">149</span><a name="line.149"></a>
+<span class="sourceLineNo">150</span>    @Environmental(false)<a name="line.150"></a>
+<span class="sourceLineNo">151</span>    protected FormSupport formSupport;<a name="line.151"></a>
+<span class="sourceLineNo">152</span><a name="line.152"></a>
+<span class="sourceLineNo">153</span>    @Environmental<a name="line.153"></a>
+<span class="sourceLineNo">154</span>    protected JavaScriptSupport javaScriptSupport;<a name="line.154"></a>
+<span class="sourceLineNo">155</span><a name="line.155"></a>
+<span class="sourceLineNo">156</span>    @Environmental<a name="line.156"></a>
+<span class="sourceLineNo">157</span>    protected ValidationTracker validationTracker;<a name="line.157"></a>
+<span class="sourceLineNo">158</span><a name="line.158"></a>
+<span class="sourceLineNo">159</span>    @Inject<a name="line.159"></a>
+<span class="sourceLineNo">160</span>    protected ComponentResources resources;<a name="line.160"></a>
+<span class="sourceLineNo">161</span><a name="line.161"></a>
+<span class="sourceLineNo">162</span>    @Inject<a name="line.162"></a>
+<span class="sourceLineNo">163</span>    protected ComponentDefaultProvider defaultProvider;<a name="line.163"></a>
+<span class="sourceLineNo">164</span><a name="line.164"></a>
+<span class="sourceLineNo">165</span>    @Inject<a name="line.165"></a>
+<span class="sourceLineNo">166</span>    protected Request request;<a name="line.166"></a>
+<span class="sourceLineNo">167</span><a name="line.167"></a>
+<span class="sourceLineNo">168</span>    @Inject<a name="line.168"></a>
+<span class="sourceLineNo">169</span>    protected FieldValidationSupport fieldValidationSupport;<a name="line.169"></a>
+<span class="sourceLineNo">170</span><a name="line.170"></a>
+<span class="sourceLineNo">171</span>    @Inject<a name="line.171"></a>
+<span class="sourceLineNo">172</span>    private FormControlNameManager formControlNameManager;<a name="line.172"></a>
+<span class="sourceLineNo">173</span><a name="line.173"></a>
+<span class="sourceLineNo">174</span>    final String defaultLabel()<a name="line.174"></a>
+<span class="sourceLineNo">175</span>    {<a name="line.175"></a>
+<span class="sourceLineNo">176</span>        return defaultProvider.defaultLabel(resources);<a name="line.176"></a>
+<span class="sourceLineNo">177</span>    }<a name="line.177"></a>
+<span class="sourceLineNo">178</span><a name="line.178"></a>
+<span class="sourceLineNo">179</span>    public final String getLabel()<a name="line.179"></a>
+<span class="sourceLineNo">180</span>    {<a name="line.180"></a>
+<span class="sourceLineNo">181</span>        return label;<a name="line.181"></a>
+<span class="sourceLineNo">182</span>    }<a name="line.182"></a>
+<span class="sourceLineNo">183</span><a name="line.183"></a>
+<span class="sourceLineNo">184</span>    @SetupRender<a name="line.184"></a>
+<span class="sourceLineNo">185</span>    final void setup()<a name="line.185"></a>
+<span class="sourceLineNo">186</span>    {<a name="line.186"></a>
+<span class="sourceLineNo">187</span>        // Often, these controlName and clientId will end up as the same value. There are many<a name="line.187"></a>
+<span class="sourceLineNo">188</span>        // exceptions, including a form that renders inside a loop, or a form inside a component<a name="line.188"></a>
+<span class="sourceLineNo">189</span>        // that is used multiple times.<a name="line.189"></a>
+<span class="sourceLineNo">190</span><a name="line.190"></a>
+<span class="sourceLineNo">191</span>        if (formSupport == null)<a name="line.191"></a>
+<span class="sourceLineNo">192</span>            throw new RuntimeException(String.format("Component %s must be enclosed by a Form component.",<a name="line.192"></a>
+<span class="sourceLineNo">193</span>                    resources.getCompleteId()));<a name="line.193"></a>
+<span class="sourceLineNo">194</span><a name="line.194"></a>
+<span class="sourceLineNo">195</span>        assignedClientId = allocateClientId();<a name="line.195"></a>
+<span class="sourceLineNo">196</span><a name="line.196"></a>
+<span class="sourceLineNo">197</span>        String controlName = formSupport.allocateControlName(assignedClientId);<a name="line.197"></a>
+<span class="sourceLineNo">198</span><a name="line.198"></a>
+<span class="sourceLineNo">199</span>        formSupport.storeAndExecute(this, new Setup(controlName));<a name="line.199"></a>
+<span class="sourceLineNo">200</span>        formSupport.store(this, PROCESS_SUBMISSION_ACTION);<a name="line.200"></a>
+<span class="sourceLineNo">201</span>    }<a name="line.201"></a>
+<span class="sourceLineNo">202</span><a name="line.202"></a>
+<span class="sourceLineNo">203</span>    private String allocateClientId()<a name="line.203"></a>
+<span class="sourceLineNo">204</span>    {<a name="line.204"></a>
+<span class="sourceLineNo">205</span>        if (clientId == null)<a name="line.205"></a>
+<span class="sourceLineNo">206</span>        {<a name="line.206"></a>
+<span class="sourceLineNo">207</span>            return javaScriptSupport.allocateClientId(resources);<a name="line.207"></a>
+<span class="sourceLineNo">208</span>        }<a name="line.208"></a>
+<span class="sourceLineNo">209</span><a name="line.209"></a>
+<span class="sourceLineNo">210</span><a name="line.210"></a>
+<span class="sourceLineNo">211</span>        if (ensureClientIdUnique)<a name="line.211"></a>
+<span class="sourceLineNo">212</span>        {<a name="line.212"></a>
+<span class="sourceLineNo">213</span>            return javaScriptSupport.allocateClientId(clientId);<a name="line.213"></a>
+<span class="sourceLineNo">214</span>        } else<a name="line.214"></a>
+<span class="sourceLineNo">215</span>        {<a name="line.215"></a>
+<span class="sourceLineNo">216</span>            // See https://issues.apache.org/jira/browse/TAP5-1632<a name="line.216"></a>
+<span class="sourceLineNo">217</span>            // Basically, on the client, there can be a convenience lookup inside a HTMLFormElement<a name="line.217"></a>
+<span class="sourceLineNo">218</span>            // by id OR name; so an id of "submit" (for example) will mask the HTMLFormElement.submit()<a name="line.218"></a>
+<span class="sourceLineNo">219</span>            // function.<a name="line.219"></a>
+<span class="sourceLineNo">220</span><a name="line.220"></a>
+<span class="sourceLineNo">221</span>            if (formControlNameManager.isReserved(clientId))<a name="line.221"></a>
+<span class="sourceLineNo">222</span>            {<a name="line.222"></a>
+<span class="sourceLineNo">223</span>                throw new TapestryException(String.format(<a name="line.223"></a>
+<span class="sourceLineNo">224</span>                        "The value '%s' for parameter clientId is not allowed as it causes a naming conflict in the client-side DOM. " +<a name="line.224"></a>
+<span class="sourceLineNo">225</span>                                "Select an id not in the list: %s.",<a name="line.225"></a>
+<span class="sourceLineNo">226</span>                        clientId,<a name="line.226"></a>
+<span class="sourceLineNo">227</span>                        InternalUtils.joinSorted(formControlNameManager.getReservedNames())), this, null);<a name="line.227"></a>
+<span class="sourceLineNo">228</span>            }<a name="line.228"></a>
+<span class="sourceLineNo">229</span>        }<a name="line.229"></a>
+<span class="sourceLineNo">230</span><a name="line.230"></a>
+<span class="sourceLineNo">231</span>        return clientId;<a name="line.231"></a>
+<span class="sourceLineNo">232</span>    }<a name="line.232"></a>
+<span class="sourceLineNo">233</span><a name="line.233"></a>
+<span class="sourceLineNo">234</span>    public final String getClientId()<a name="line.234"></a>
+<span class="sourceLineNo">235</span>    {<a name="line.235"></a>
+<span class="sourceLineNo">236</span>        return assignedClientId;<a name="line.236"></a>
+<span class="sourceLineNo">237</span>    }<a name="line.237"></a>
+<span class="sourceLineNo">238</span><a name="line.238"></a>
+<span class="sourceLineNo">239</span>    public final String getControlName()<a name="line.239"></a>
+<span class="sourceLineNo">240</span>    {<a name="line.240"></a>
+<span class="sourceLineNo">241</span>        return controlName;<a name="line.241"></a>
+<span class="sourceLineNo">242</span>    }<a name="line.242"></a>
+<span class="sourceLineNo">243</span><a name="line.243"></a>
+<span class="sourceLineNo">244</span>    public final boolean isDisabled()<a name="line.244"></a>
+<span class="sourceLineNo">245</span>    {<a name="line.245"></a>
+<span class="sourceLineNo">246</span>        return disabled;<a name="line.246"></a>
+<span class="sourceLineNo">247</span>    }<a name="line.247"></a>
+<span class="sourceLineNo">248</span><a name="line.248"></a>
+<span class="sourceLineNo">249</span>    /**<a name="line.249"></a>
+<span class="sourceLineNo">250</span>     * Invoked from within a ComponentCommand callback, to restore the component's elementName.<a name="line.250"></a>
+<span class="sourceLineNo">251</span>     */<a name="line.251"></a>
+<span class="sourceLineNo">252</span>    private void setupControlName(String controlName)<a name="line.252"></a>
+<span class="sourceLineNo">253</span>    {<a name="line.253"></a>
+<span class="sourceLineNo">254</span>        this.controlName = controlName;<a name="line.254"></a>
+<span class="sourceLineNo">255</span>    }<a name="line.255"></a>
+<span class="sourceLineNo">256</span><a name="line.256"></a>
+<span class="sourceLineNo">257</span>    private void processSubmission()<a name="line.257"></a>
+<span class="sourceLineNo">258</span>    {<a name="line.258"></a>
+<span class="sourceLineNo">259</span>        if (!disabled)<a name="line.259"></a>
+<span class="sourceLineNo">260</span>            processSubmission(controlName);<a name="line.260"></a>
+<span class="sourceLineNo">261</span>    }<a name="line.261"></a>
+<span class="sourceLineNo">262</span><a name="line.262"></a>
+<span class="sourceLineNo">263</span>    /**<a name="line.263"></a>
+<span class="sourceLineNo">264</span>     * Method implemented by subclasses to actually do the work of processing the submission of the form. The element's<a name="line.264"></a>
+<span class="sourceLineNo">265</span>     * controlName property will already have been set. This method is only invoked if the field is &lt;strong&gt;not<a name="line.265"></a>
+<span class="sourceLineNo">266</span>     * {@link #isDisabled() disabled}&lt;/strong&gt;.<a name="line.266"></a>
+<span class="sourceLineNo">267</span>     *<a name="line.267"></a>
+<span class="sourceLineNo">268</span>     * @param controlName<a name="line.268"></a>
+<span class="sourceLineNo">269</span>     *         the control name of the rendered element (used to find the correct parameter in the request)<a name="line.269"></a>
+<span class="sourceLineNo">270</span>     */<a name="line.270"></a>
+<span class="sourceLineNo">271</span>    protected abstract void processSubmission(String controlName);<a name="line.271"></a>
+<span class="sourceLineNo">272</span><a name="line.272"></a>
+<span class="sourceLineNo">273</span>    /**<a name="line.273"></a>
+<span class="sourceLineNo">274</span>     * Allows the validation decorator to write markup before the field itself writes markup.<a name="line.274"></a>
+<span class="sourceLineNo">275</span>     */<a name="line.275"></a>
+<span class="sourceLineNo">276</span>    @BeginRender<a name="line.276"></a>
+<span class="sourceLineNo">277</span>    final void beforeDecorator()<a name="line.277"></a>
+<span class="sourceLineNo">278</span>    {<a name="line.278"></a>
+<span class="sourceLineNo">279</span>        decorator.beforeField(this);<a name="line.279"></a>
+<span class="sourceLineNo">280</span>    }<a name="line.280"></a>
+<span class="sourceLineNo">281</span><a name="line.281"></a>
+<span class="sourceLineNo">282</span>    /**<a name="line.282"></a>
+<span class="sourceLineNo">283</span>     * Allows the validation decorator to write markup after the field has written all of its markup.<a name="line.283"></a>
+<span class="sourceLineNo">284</span>     * In addition, may invoke the &lt;code&gt;core/fields:showValidationError&lt;/code&gt; function to present<a name="line.284"></a>
+<span class="sourceLineNo">285</span>     * the field's error (if it has one) to the user.<a name="line.285"></a>
+<span class="sourceLineNo">286</span>     */<a name="line.286"></a>
+<span class="sourceLineNo">287</span>    @AfterRender<a name="line.287"></a>
+<span class="sourceLineNo">288</span>    final void afterDecorator()<a name="line.288"></a>
+<span class="sourceLineNo">289</span>    {<a name="line.289"></a>
+<span class="sourceLineNo">290</span>        decorator.afterField(this);<a name="line.290"></a>
+<span class="sourceLineNo">291</span><a name="line.291"></a>
+<span class="sourceLineNo">292</span>        String error = validationTracker.getError(this);<a name="line.292"></a>
+<span class="sourceLineNo">293</span><a name="line.293"></a>
+<span class="sourceLineNo">294</span>        if (error != null)<a name="line.294"></a>
+<span class="sourceLineNo">295</span>        {<a name="line.295"></a>
+<span class="sourceLineNo">296</span>            javaScriptSupport.require("t5/core/fields").invoke("showValidationError").with(assignedClientId, error);<a name="line.296"></a>
+<span class="sourceLineNo">297</span>        }<a name="line.297"></a>
+<span class="sourceLineNo">298</span>    }<a name="line.298"></a>
+<span class="sourceLineNo">299</span><a name="line.299"></a>
+<span class="sourceLineNo">300</span>    /**<a name="line.300"></a>
+<span class="sourceLineNo">301</span>     * Invoked from subclasses after they have written their tag and (where appropriate) their informal parameters<a name="line.301"></a>
+<span class="sourceLineNo">302</span>     * &lt;em&gt;and&lt;/em&gt; have allowed their {@link Validator} to write markup as well.<a name="line.302"></a>
+<span class="sourceLineNo">303</span>     */<a name="line.303"></a>
+<span class="sourceLineNo">304</span>    protected final void decorateInsideField()<a name="line.304"></a>
+<span class="sourceLineNo">305</span>    {<a name="line.305"></a>
+<span class="sourceLineNo">306</span>        decorator.insideField(this);<a name="line.306"></a>
+<span class="sourceLineNo">307</span>    }<a name="line.307"></a>
+<span class="sourceLineNo">308</span><a name="line.308"></a>
+<span class="sourceLineNo">309</span>    protected final void setDecorator(ValidationDecorator decorator)<a name="line.309"></a>
+<span class="sourceLineNo">310</span>    {<a name="line.310"></a>
+<span class="sourceLineNo">311</span>        this.decorator = decorator;<a name="line.311"></a>
+<span class="sourceLineNo">312</span>    }<a name="line.312"></a>
+<span class="sourceLineNo">313</span><a name="line.313"></a>
+<span class="sourceLineNo">314</span>    protected final void setFormSupport(FormSupport formSupport)<a name="line.314"></a>
+<span class="sourceLineNo">315</span>    {<a name="line.315"></a>
+<span class="sourceLineNo">316</span>        this.formSupport = formSupport;<a name="line.316"></a>
+<span class="sourceLineNo">317</span>    }<a name="line.317"></a>
+<span class="sourceLineNo">318</span><a name="line.318"></a>
+<span class="sourceLineNo">319</span>    /**<a name="line.319"></a>
+<span class="sourceLineNo">320</span>     * Returns false; most components do not support declarative validation.<a name="line.320"></a>
+<span class="sourceLineNo">321</span>     */<a name="line.321"></a>
+<span class="sourceLineNo">322</span>    public boolean isRequired()<a name="line.322"></a>
+<span class="sourceLineNo">323</span>    {<a name="line.323"></a>
+<span class="sourceLineNo">324</span>        return false;<a name="line.324"></a>
+<span class="sourceLineNo">325</span>    }<a name="line.325"></a>
+<span class="sourceLineNo">326</span><a name="line.326"></a>
+<span class="sourceLineNo">327</span>    // This is set to true for some unit test.<a name="line.327"></a>
+<span class="sourceLineNo">328</span>    private boolean beanValidationDisabled = false;<a name="line.328"></a>
+<span class="sourceLineNo">329</span><a name="line.329"></a>
+<span class="sourceLineNo">330</span>    protected void putPropertyNameIntoBeanValidationContext(String parameterName)<a name="line.330"></a>
+<span class="sourceLineNo">331</span>    {<a name="line.331"></a>
+<span class="sourceLineNo">332</span>        if (beanValidationDisabled)<a name="line.332"></a>
+<span class="sourceLineNo">333</span>        {<a name="line.333"></a>
+<span class="sourceLineNo">334</span>            return;<a name="line.334"></a>
+<span class="sourceLineNo">335</span>        }<a name="line.335"></a>
+<span class="sourceLineNo">336</span><a name="line.336"></a>
+<span class="sourceLineNo">337</span>        String propertyName = ((InternalComponentResources) resources).getPropertyName(parameterName);<a name="line.337"></a>
+<span class="sourceLineNo">338</span><a name="line.338"></a>
+<span class="sourceLineNo">339</span>        BeanValidationContext beanValidationContext = environment.peek(BeanValidationContext.class);<a name="line.339"></a>
+<span class="sourceLineNo">340</span><a name="line.340"></a>
+<span class="sourceLineNo">341</span>        if (beanValidationContext == null)<a name="line.341"></a>
+<span class="sourceLineNo">342</span>            return;<a name="line.342"></a>
+<span class="sourceLineNo">343</span><a name="line.343"></a>
+<span class="sourceLineNo">344</span>        // If field is inside BeanEditForm, then property is already set<a name="line.344"></a>
+<span class="sourceLineNo">345</span>        if (beanValidationContext.getCurrentProperty() == null)<a name="line.345"></a>
+<span class="sourceLineNo">346</span>        {<a name="line.346"></a>
+<span class="sourceLineNo">347</span>            beanValidationContext.setCurrentProperty(propertyName);<a name="line.347"></a>
+<span class="sourceLineNo">348</span>        }<a name="line.348"></a>
+<span class="sourceLineNo">349</span>    }<a name="line.349"></a>
+<span class="sourceLineNo">350</span><a name="line.350"></a>
+<span class="sourceLineNo">351</span>    protected void removePropertyNameFromBeanValidationContext()<a name="line.351"></a>
+<span class="sourceLineNo">352</span>    {<a name="line.352"></a>
+<span class="sourceLineNo">353</span>        if (beanValidationDisabled)<a name="line.353"></a>
+<span class="sourceLineNo">354</span>        {<a name="line.354"></a>
+<span class="sourceLineNo">355</span>            return;<a name="line.355"></a>
+<span class="sourceLineNo">356</span>        }<a name="line.356"></a>
+<span class="sourceLineNo">357</span><a name="line.357"></a>
+<span class="sourceLineNo">358</span>        BeanValidationContext beanValidationContext = environment.peek(BeanValidationContext.class);<a name="line.358"></a>
+<span class="sourceLineNo">359</span><a name="line.359"></a>
+<span class="sourceLineNo">360</span>        if (beanValidationContext == null)<a name="line.360"></a>
+<span class="sourceLineNo">361</span>            return;<a name="line.361"></a>
+<span class="sourceLineNo">362</span><a name="line.362"></a>
+<span class="sourceLineNo">363</span>        beanValidationContext.setCurrentProperty(null);<a name="line.363"></a>
+<span class="sourceLineNo">364</span>    }<a name="line.364"></a>
+<span class="sourceLineNo">365</span>}<a name="line.365"></a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</pre>
+</div>
+</body>
+</html>

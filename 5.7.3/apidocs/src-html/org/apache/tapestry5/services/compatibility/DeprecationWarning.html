@@ -1,0 +1,145 @@
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+<title>Source code</title>
+<link rel="stylesheet" type="text/css" href="../../../../../../stylesheet7.css" title="Style">
+</head>
+<body>
+<main role="main">
+<div class="sourceContainer">
+<pre><span class="sourceLineNo">001</span><a id="line.1">// Copyright 2012 The Apache Software Foundation</a>
+<span class="sourceLineNo">002</span><a id="line.2">//</a>
+<span class="sourceLineNo">003</span><a id="line.3">// Licensed under the Apache License, Version 2.0 (the "License");</a>
+<span class="sourceLineNo">004</span><a id="line.4">// you may not use this file except in compliance with the License.</a>
+<span class="sourceLineNo">005</span><a id="line.5">// You may obtain a copy of the License at</a>
+<span class="sourceLineNo">006</span><a id="line.6">//</a>
+<span class="sourceLineNo">007</span><a id="line.7">//     http://www.apache.org/licenses/LICENSE-2.0</a>
+<span class="sourceLineNo">008</span><a id="line.8">//</a>
+<span class="sourceLineNo">009</span><a id="line.9">// Unless required by applicable law or agreed to in writing, software</a>
+<span class="sourceLineNo">010</span><a id="line.10">// distributed under the License is distributed on an "AS IS" BASIS,</a>
+<span class="sourceLineNo">011</span><a id="line.11">// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</a>
+<span class="sourceLineNo">012</span><a id="line.12">// See the License for the specific language governing permissions and</a>
+<span class="sourceLineNo">013</span><a id="line.13">// limitations under the License.</a>
+<span class="sourceLineNo">014</span><a id="line.14"></a>
+<span class="sourceLineNo">015</span><a id="line.15">package org.apache.tapestry5.services.compatibility;</a>
+<span class="sourceLineNo">016</span><a id="line.16"></a>
+<span class="sourceLineNo">017</span><a id="line.17">import org.apache.tapestry5.ComponentResources;</a>
+<span class="sourceLineNo">018</span><a id="line.18"></a>
+<span class="sourceLineNo">019</span><a id="line.19">/**</a>
+<span class="sourceLineNo">020</span><a id="line.20"> * Used to report deprecation warnings for components.</a>
+<span class="sourceLineNo">021</span><a id="line.21"> *</a>
+<span class="sourceLineNo">022</span><a id="line.22"> * @since 5.4</a>
+<span class="sourceLineNo">023</span><a id="line.23"> */</a>
+<span class="sourceLineNo">024</span><a id="line.24">public interface DeprecationWarning</a>
+<span class="sourceLineNo">025</span><a id="line.25">{</a>
+<span class="sourceLineNo">026</span><a id="line.26"></a>
+<span class="sourceLineNo">027</span><a id="line.27">    /**</a>
+<span class="sourceLineNo">028</span><a id="line.28">     * Used to identify a component parameter that has been deprecated. Typically, such parameters are simply</a>
+<span class="sourceLineNo">029</span><a id="line.29">     * ignored, but the message should be specific about this.</a>
+<span class="sourceLineNo">030</span><a id="line.30">     *</a>
+<span class="sourceLineNo">031</span><a id="line.31">     * @param resources</a>
+<span class="sourceLineNo">032</span><a id="line.32">     *         identifies the component, including its location</a>
+<span class="sourceLineNo">033</span><a id="line.33">     * @param parameterName</a>
+<span class="sourceLineNo">034</span><a id="line.34">     *         name of the deprecated parameter</a>
+<span class="sourceLineNo">035</span><a id="line.35">     * @param message</a>
+<span class="sourceLineNo">036</span><a id="line.36">     *         message to display; typically explains what action will be taken, such as simply ignoring the parameter entirely. This should clarify</a>
+<span class="sourceLineNo">037</span><a id="line.37">     *         the issue to the developer, guiding them towards resolving the deprecation, typically be eliminating</a>
+<span class="sourceLineNo">038</span><a id="line.38">     *         the parameter entirely.</a>
+<span class="sourceLineNo">039</span><a id="line.39">     */</a>
+<span class="sourceLineNo">040</span><a id="line.40">    void componentParameter(ComponentResources resources, String parameterName, String message);</a>
+<span class="sourceLineNo">041</span><a id="line.41"></a>
+<span class="sourceLineNo">042</span><a id="line.42">    /**</a>
+<span class="sourceLineNo">043</span><a id="line.43">     * The most common case: checks to see if the parameter name is bound and if so emits a warning that the parameter</a>
+<span class="sourceLineNo">044</span><a id="line.44">     * is ignored and will be removed.</a>
+<span class="sourceLineNo">045</span><a id="line.45">     *</a>
+<span class="sourceLineNo">046</span><a id="line.46">     * @param resources</a>
+<span class="sourceLineNo">047</span><a id="line.47">     *         identifies the component, including its location</a>
+<span class="sourceLineNo">048</span><a id="line.48">     * @param parameterNames</a>
+<span class="sourceLineNo">049</span><a id="line.49">     *         names of the deprecated parameters</a>
+<span class="sourceLineNo">050</span><a id="line.50">     */</a>
+<span class="sourceLineNo">051</span><a id="line.51">    void ignoredComponentParameters(ComponentResources resources, String... parameterNames);</a>
+<span class="sourceLineNo">052</span><a id="line.52"></a>
+<span class="sourceLineNo">053</span><a id="line.53">    /**</a>
+<span class="sourceLineNo">054</span><a id="line.54">     * Used to identify a specific parameter value that is no longer supported. The first time this combination of</a>
+<span class="sourceLineNo">055</span><a id="line.55">     * component, parameter name, and parameter value are provided, an error is logged against this service's</a>
+<span class="sourceLineNo">056</span><a id="line.56">     * logger, including the component type and complete id, name of parameter (but not the value), the message, and the location of</a>
+<span class="sourceLineNo">057</span><a id="line.57">     * the component.</a>
+<span class="sourceLineNo">058</span><a id="line.58">     *</a>
+<span class="sourceLineNo">059</span><a id="line.59">     * @param resources</a>
+<span class="sourceLineNo">060</span><a id="line.60">     *         identifies the component, including its location.</a>
+<span class="sourceLineNo">061</span><a id="line.61">     * @param parameterName</a>
+<span class="sourceLineNo">062</span><a id="line.62">     *         name of parameter containing illegal value.</a>
+<span class="sourceLineNo">063</span><a id="line.63">     * @param parameterValue</a>
+<span class="sourceLineNo">064</span><a id="line.64">     *         value that is not supported (typically, an enum type). May be null.</a>
+<span class="sourceLineNo">065</span><a id="line.65">     * @param message</a>
+<span class="sourceLineNo">066</span><a id="line.66">     *         message to display; typically explains that action will be taken, such as treating the value as an alternate value,</a>
+<span class="sourceLineNo">067</span><a id="line.67">     *         or simply ignoring the value. This should clarify the issue to the developer, guiding them towards resolving</a>
+<span class="sourceLineNo">068</span><a id="line.68">     *         the deprecation, by changing the value, or eliminating the use of the parameter entirely.</a>
+<span class="sourceLineNo">069</span><a id="line.69">     */</a>
+<span class="sourceLineNo">070</span><a id="line.70">    void componentParameterValue(ComponentResources resources, String parameterName, Object parameterValue, String message);</a>
+<span class="sourceLineNo">071</span><a id="line.71">}</a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</pre>
+</div>
+</main>
+</body>
+</html>

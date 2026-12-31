@@ -1,0 +1,4 @@
+staging:
+  profile: ~
+  whoami: asf-staging
+  subdir: docs

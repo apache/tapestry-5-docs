@@ -1,0 +1,327 @@
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+<title>Source code</title>
+<link rel="stylesheet" type="text/css" href="../../../../../../stylesheet7.css" title="Style">
+</head>
+<body>
+<main role="main">
+<div class="sourceContainer">
+<pre><span class="sourceLineNo">001</span><a id="line.1">// Licensed under the Apache License, Version 2.0 (the "License");</a>
+<span class="sourceLineNo">002</span><a id="line.2">// you may not use this file except in compliance with the License.</a>
+<span class="sourceLineNo">003</span><a id="line.3">// You may obtain a copy of the License at</a>
+<span class="sourceLineNo">004</span><a id="line.4">//</a>
+<span class="sourceLineNo">005</span><a id="line.5">// http://www.apache.org/licenses/LICENSE-2.0</a>
+<span class="sourceLineNo">006</span><a id="line.6">//</a>
+<span class="sourceLineNo">007</span><a id="line.7">// Unless required by applicable law or agreed to in writing, software</a>
+<span class="sourceLineNo">008</span><a id="line.8">// distributed under the License is distributed on an "AS IS" BASIS,</a>
+<span class="sourceLineNo">009</span><a id="line.9">// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</a>
+<span class="sourceLineNo">010</span><a id="line.10">// See the License for the specific language governing permissions and</a>
+<span class="sourceLineNo">011</span><a id="line.11">// limitations under the License.</a>
+<span class="sourceLineNo">012</span><a id="line.12"></a>
+<span class="sourceLineNo">013</span><a id="line.13">package org.apache.tapestry5.services.javascript;</a>
+<span class="sourceLineNo">014</span><a id="line.14"></a>
+<span class="sourceLineNo">015</span><a id="line.15">import org.apache.tapestry5.commons.Resource;</a>
+<span class="sourceLineNo">016</span><a id="line.16">import org.apache.tapestry5.func.F;</a>
+<span class="sourceLineNo">017</span><a id="line.17">import org.apache.tapestry5.func.Flow;</a>
+<span class="sourceLineNo">018</span><a id="line.18">import org.apache.tapestry5.func.Mapper;</a>
+<span class="sourceLineNo">019</span><a id="line.19">import org.apache.tapestry5.func.Predicate;</a>
+<span class="sourceLineNo">020</span><a id="line.20">import org.apache.tapestry5.internal.util.VirtualResource;</a>
+<span class="sourceLineNo">021</span><a id="line.21">import org.apache.tapestry5.ioc.internal.util.InternalUtils;</a>
+<span class="sourceLineNo">022</span><a id="line.22"></a>
+<span class="sourceLineNo">023</span><a id="line.23">import java.io.ByteArrayInputStream;</a>
+<span class="sourceLineNo">024</span><a id="line.24">import java.io.IOException;</a>
+<span class="sourceLineNo">025</span><a id="line.25">import java.io.InputStream;</a>
+<span class="sourceLineNo">026</span><a id="line.26">import java.io.SequenceInputStream;</a>
+<span class="sourceLineNo">027</span><a id="line.27">import java.net.URL;</a>
+<span class="sourceLineNo">028</span><a id="line.28">import java.util.LinkedHashMap;</a>
+<span class="sourceLineNo">029</span><a id="line.29">import java.util.Map;</a>
+<span class="sourceLineNo">030</span><a id="line.30">import java.util.Map.Entry;</a>
+<span class="sourceLineNo">031</span><a id="line.31">import java.util.Vector;</a>
+<span class="sourceLineNo">032</span><a id="line.32"></a>
+<span class="sourceLineNo">033</span><a id="line.33">/**</a>
+<span class="sourceLineNo">034</span><a id="line.34"> * Used to wrap plain JavaScript libraries as AMD modules. The underlying</a>
+<span class="sourceLineNo">035</span><a id="line.35"> * resource is transformed before it is sent to the client.</a>
+<span class="sourceLineNo">036</span><a id="line.36"> *</a>
+<span class="sourceLineNo">037</span><a id="line.37"> * This is an alternative to configuring RequireJS module shims for the</a>
+<span class="sourceLineNo">038</span><a id="line.38"> * libraries. As opposed to shimmed libraries, the modules created using the</a>
+<span class="sourceLineNo">039</span><a id="line.39"> * AMDWrapper can be added to JavaScript stacks.</a>
+<span class="sourceLineNo">040</span><a id="line.40"> *</a>
+<span class="sourceLineNo">041</span><a id="line.41"> * If the library depends on global variables, these can be added as module</a>
+<span class="sourceLineNo">042</span><a id="line.42"> * dependencies. For a library that expects jQuery to be available as</a>
+<span class="sourceLineNo">043</span><a id="line.43"> * &lt;code&gt;$&lt;/code&gt;, the wrapper should be setup calling &lt;code&gt;require("jQuery", "$")&lt;/code&gt;</a>
+<span class="sourceLineNo">044</span><a id="line.44"> * on the respective wrapper.</a>
+<span class="sourceLineNo">045</span><a id="line.45"> *</a>
+<span class="sourceLineNo">046</span><a id="line.46"> * @since 5.4</a>
+<span class="sourceLineNo">047</span><a id="line.47"> * @see JavaScriptModuleConfiguration</a>
+<span class="sourceLineNo">048</span><a id="line.48"> * @see ModuleManager</a>
+<span class="sourceLineNo">049</span><a id="line.49"> */</a>
+<span class="sourceLineNo">050</span><a id="line.50">public class AMDWrapper {</a>
+<span class="sourceLineNo">051</span><a id="line.51"></a>
+<span class="sourceLineNo">052</span><a id="line.52">    /**</a>
+<span class="sourceLineNo">053</span><a id="line.53">     * The underlying resource, usually a JavaScript library</a>
+<span class="sourceLineNo">054</span><a id="line.54">     */</a>
+<span class="sourceLineNo">055</span><a id="line.55">    private final Resource resource;</a>
+<span class="sourceLineNo">056</span><a id="line.56"></a>
+<span class="sourceLineNo">057</span><a id="line.57">    /**</a>
+<span class="sourceLineNo">058</span><a id="line.58">     * The modules that this module requires, the keys being module names and</a>
+<span class="sourceLineNo">059</span><a id="line.59">     * the values being the respective parameter names for the module's factory</a>
+<span class="sourceLineNo">060</span><a id="line.60">     * function.</a>
+<span class="sourceLineNo">061</span><a id="line.61">     */</a>
+<span class="sourceLineNo">062</span><a id="line.62">    private final Map&lt;String, String&gt; requireConfig = new LinkedHashMap&lt;String, String&gt;();</a>
+<span class="sourceLineNo">063</span><a id="line.63"></a>
+<span class="sourceLineNo">064</span><a id="line.64">    /**</a>
+<span class="sourceLineNo">065</span><a id="line.65">     * The expression that determines what is returned from the factory function</a>
+<span class="sourceLineNo">066</span><a id="line.66">     */</a>
+<span class="sourceLineNo">067</span><a id="line.67">    private String returnExpression;</a>
+<span class="sourceLineNo">068</span><a id="line.68"></a>
+<span class="sourceLineNo">069</span><a id="line.69">    public AMDWrapper(final Resource resource) {</a>
+<span class="sourceLineNo">070</span><a id="line.70">        this.resource = resource;</a>
+<span class="sourceLineNo">071</span><a id="line.71">    }</a>
+<span class="sourceLineNo">072</span><a id="line.72"></a>
+<span class="sourceLineNo">073</span><a id="line.73">    /**</a>
+<span class="sourceLineNo">074</span><a id="line.74">     * Add a dependency on another module. The module will be passed into the</a>
+<span class="sourceLineNo">075</span><a id="line.75">     * generated factory function as a parameter.</a>
+<span class="sourceLineNo">076</span><a id="line.76">     *</a>
+<span class="sourceLineNo">077</span><a id="line.77">     * @param moduleName</a>
+<span class="sourceLineNo">078</span><a id="line.78">     *            the name of the required module, e.g. &lt;code&gt;jQuery&lt;/code&gt;</a>
+<span class="sourceLineNo">079</span><a id="line.79">     * @param parameterName</a>
+<span class="sourceLineNo">080</span><a id="line.80">     *            the module's corresponding parameter name of the factory</a>
+<span class="sourceLineNo">081</span><a id="line.81">     *            function, e.g. &lt;code&gt;$&lt;/code&gt;</a>
+<span class="sourceLineNo">082</span><a id="line.82">     * @return this AMDWrapper for further configuration</a>
+<span class="sourceLineNo">083</span><a id="line.83">     */</a>
+<span class="sourceLineNo">084</span><a id="line.84">    public AMDWrapper require(final String moduleName,</a>
+<span class="sourceLineNo">085</span><a id="line.85">            final String parameterName) {</a>
+<span class="sourceLineNo">086</span><a id="line.86">        requireConfig.put(moduleName, parameterName);</a>
+<span class="sourceLineNo">087</span><a id="line.87">        return this;</a>
+<span class="sourceLineNo">088</span><a id="line.88">    }</a>
+<span class="sourceLineNo">089</span><a id="line.89"></a>
+<span class="sourceLineNo">090</span><a id="line.90">    /**</a>
+<span class="sourceLineNo">091</span><a id="line.91">     * Add a dependency on another module. The module will be loaded but not</a>
+<span class="sourceLineNo">092</span><a id="line.92">     * passed to the factory function. This is useful for dependencies on other</a>
+<span class="sourceLineNo">093</span><a id="line.93">     * modules that do not actually return a value.</a>
+<span class="sourceLineNo">094</span><a id="line.94">     *</a>
+<span class="sourceLineNo">095</span><a id="line.95">     * @param moduleName</a>
+<span class="sourceLineNo">096</span><a id="line.96">     *            the name of the required module, e.g.</a>
+<span class="sourceLineNo">097</span><a id="line.97">     *            &lt;code&gt;bootstrap/transition&lt;/code&gt;</a>
+<span class="sourceLineNo">098</span><a id="line.98">     * @return this AMDWrapper for further configuration</a>
+<span class="sourceLineNo">099</span><a id="line.99">     */</a>
+<span class="sourceLineNo">100</span><a id="line.100">    public AMDWrapper require(final String moduleName) {</a>
+<span class="sourceLineNo">101</span><a id="line.101">        requireConfig.put(moduleName, null);</a>
+<span class="sourceLineNo">102</span><a id="line.102">        return this;</a>
+<span class="sourceLineNo">103</span><a id="line.103">    }</a>
+<span class="sourceLineNo">104</span><a id="line.104"></a>
+<span class="sourceLineNo">105</span><a id="line.105">    /**</a>
+<span class="sourceLineNo">106</span><a id="line.106">     * Optionally sets a return expression for this module. If the underlying</a>
+<span class="sourceLineNo">107</span><a id="line.107">     * library creates a global variable, this is usually what is returned here.</a>
+<span class="sourceLineNo">108</span><a id="line.108">     *</a>
+<span class="sourceLineNo">109</span><a id="line.109">     * @param returnExpression</a>
+<span class="sourceLineNo">110</span><a id="line.110">     *            the expression that is returned from this module (e.g.</a>
+<span class="sourceLineNo">111</span><a id="line.111">     *            &lt;code&gt;Raphael&lt;/code&gt;)</a>
+<span class="sourceLineNo">112</span><a id="line.112">     * @return this AMDWrapper for further configuration</a>
+<span class="sourceLineNo">113</span><a id="line.113">     */</a>
+<span class="sourceLineNo">114</span><a id="line.114">    public AMDWrapper setReturnExpression(final String returnExpression) {</a>
+<span class="sourceLineNo">115</span><a id="line.115">        this.returnExpression = returnExpression;</a>
+<span class="sourceLineNo">116</span><a id="line.116">        return this;</a>
+<span class="sourceLineNo">117</span><a id="line.117">    }</a>
+<span class="sourceLineNo">118</span><a id="line.118"></a>
+<span class="sourceLineNo">119</span><a id="line.119">    /**</a>
+<span class="sourceLineNo">120</span><a id="line.120">     * Return this wrapper instance as a {@link JavaScriptModuleConfiguration},</a>
+<span class="sourceLineNo">121</span><a id="line.121">     * so it can be contributed to the {@link ModuleManager}'s configuration.</a>
+<span class="sourceLineNo">122</span><a id="line.122">     * The resulting {@link JavaScriptModuleConfiguration} should not be</a>
+<span class="sourceLineNo">123</span><a id="line.123">     * changed.</a>
+<span class="sourceLineNo">124</span><a id="line.124">     *</a>
+<span class="sourceLineNo">125</span><a id="line.125">     * @return a {@link JavaScriptModuleConfiguration} for this AMD wrapper</a>
+<span class="sourceLineNo">126</span><a id="line.126">     */</a>
+<span class="sourceLineNo">127</span><a id="line.127">    public JavaScriptModuleConfiguration asJavaScriptModuleConfiguration() {</a>
+<span class="sourceLineNo">128</span><a id="line.128">        return new JavaScriptModuleConfiguration(transformResource());</a>
+<span class="sourceLineNo">129</span><a id="line.129">    }</a>
+<span class="sourceLineNo">130</span><a id="line.130"></a>
+<span class="sourceLineNo">131</span><a id="line.131">    private Resource transformResource() {</a>
+<span class="sourceLineNo">132</span><a id="line.132">        return new AMDModuleWrapperResource(resource, requireConfig,</a>
+<span class="sourceLineNo">133</span><a id="line.133">                returnExpression);</a>
+<span class="sourceLineNo">134</span><a id="line.134">    }</a>
+<span class="sourceLineNo">135</span><a id="line.135"></a>
+<span class="sourceLineNo">136</span><a id="line.136">    /**</a>
+<span class="sourceLineNo">137</span><a id="line.137">     * A virtual resource that wraps a plain JavaScript library as an AMD</a>
+<span class="sourceLineNo">138</span><a id="line.138">     * module.</a>
+<span class="sourceLineNo">139</span><a id="line.139">     *</a>
+<span class="sourceLineNo">140</span><a id="line.140">     */</a>
+<span class="sourceLineNo">141</span><a id="line.141">    private final static class AMDModuleWrapperResource extends VirtualResource {</a>
+<span class="sourceLineNo">142</span><a id="line.142">        private final Resource resource;</a>
+<span class="sourceLineNo">143</span><a id="line.143">        private final Map&lt;String, String&gt; requireConfig;</a>
+<span class="sourceLineNo">144</span><a id="line.144">        private final String returnExpression;</a>
+<span class="sourceLineNo">145</span><a id="line.145"></a>
+<span class="sourceLineNo">146</span><a id="line.146">        public AMDModuleWrapperResource(final Resource resource,</a>
+<span class="sourceLineNo">147</span><a id="line.147">                final Map&lt;String, String&gt; requireConfig,</a>
+<span class="sourceLineNo">148</span><a id="line.148">                final String returnExpression) {</a>
+<span class="sourceLineNo">149</span><a id="line.149">            this.resource = resource;</a>
+<span class="sourceLineNo">150</span><a id="line.150">            this.requireConfig = requireConfig;</a>
+<span class="sourceLineNo">151</span><a id="line.151">            this.returnExpression = returnExpression;</a>
+<span class="sourceLineNo">152</span><a id="line.152"></a>
+<span class="sourceLineNo">153</span><a id="line.153">        }</a>
+<span class="sourceLineNo">154</span><a id="line.154"></a>
+<span class="sourceLineNo">155</span><a id="line.155">        @Override</a>
+<span class="sourceLineNo">156</span><a id="line.156">        public InputStream openStream() throws IOException {</a>
+<span class="sourceLineNo">157</span><a id="line.157">            InputStream leaderStream;</a>
+<span class="sourceLineNo">158</span><a id="line.158">            InputStream trailerStream;</a>
+<span class="sourceLineNo">159</span><a id="line.159"></a>
+<span class="sourceLineNo">160</span><a id="line.160">            StringBuilder sb = new StringBuilder();</a>
+<span class="sourceLineNo">161</span><a id="line.161"></a>
+<span class="sourceLineNo">162</span><a id="line.162">            // create a Flow of map entries (module name to factory function</a>
+<span class="sourceLineNo">163</span><a id="line.163">            // parameter name)</a>
+<span class="sourceLineNo">164</span><a id="line.164">            Flow&lt;Entry&lt;String, String&gt;&gt; requiredModulesToNames = F</a>
+<span class="sourceLineNo">165</span><a id="line.165">                    .flow(requireConfig.entrySet());</a>
+<span class="sourceLineNo">166</span><a id="line.166"></a>
+<span class="sourceLineNo">167</span><a id="line.167">            // some of the modules are not passed to the factory, sort them last</a>
+<span class="sourceLineNo">168</span><a id="line.168">            Flow&lt;Entry&lt;String, String&gt;&gt; requiredModulesToNamesNamedFirst = requiredModulesToNames</a>
+<span class="sourceLineNo">169</span><a id="line.169">                    .remove(VALUE_IS_NULL).concat(</a>
+<span class="sourceLineNo">170</span><a id="line.170">                            requiredModulesToNames.filter(VALUE_IS_NULL));</a>
+<span class="sourceLineNo">171</span><a id="line.171"></a>
+<span class="sourceLineNo">172</span><a id="line.172">            sb.append("define([");</a>
+<span class="sourceLineNo">173</span><a id="line.173">            sb.append(InternalUtils.join(requiredModulesToNamesNamedFirst</a>
+<span class="sourceLineNo">174</span><a id="line.174">                    .map(GET_KEY).map(QUOTE).toList()));</a>
+<span class="sourceLineNo">175</span><a id="line.175">            sb.append("], function(");</a>
+<span class="sourceLineNo">176</span><a id="line.176"></a>
+<span class="sourceLineNo">177</span><a id="line.177">            // append only the modules that should be passed to the factory</a>
+<span class="sourceLineNo">178</span><a id="line.178">            // function, i.e. those whose map entry value is not null</a>
+<span class="sourceLineNo">179</span><a id="line.179">            sb.append(InternalUtils.join(F.flow(requireConfig.values())</a>
+<span class="sourceLineNo">180</span><a id="line.180">                    .filter(F.notNull()).toList()));</a>
+<span class="sourceLineNo">181</span><a id="line.181">            sb.append("){\n");</a>
+<span class="sourceLineNo">182</span><a id="line.182">            leaderStream = toInputStream(sb);</a>
+<span class="sourceLineNo">183</span><a id="line.183">            sb.setLength(0);</a>
+<span class="sourceLineNo">184</span><a id="line.184"></a>
+<span class="sourceLineNo">185</span><a id="line.185">            if (returnExpression != null)</a>
+<span class="sourceLineNo">186</span><a id="line.186">            {</a>
+<span class="sourceLineNo">187</span><a id="line.187">                sb.append("\nreturn ");</a>
+<span class="sourceLineNo">188</span><a id="line.188">                sb.append(returnExpression);</a>
+<span class="sourceLineNo">189</span><a id="line.189">                sb.append(';');</a>
+<span class="sourceLineNo">190</span><a id="line.190">            }</a>
+<span class="sourceLineNo">191</span><a id="line.191">            sb.append("\n});");</a>
+<span class="sourceLineNo">192</span><a id="line.192">            trailerStream = toInputStream(sb);</a>
+<span class="sourceLineNo">193</span><a id="line.193"></a>
+<span class="sourceLineNo">194</span><a id="line.194">            Vector&lt;InputStream&gt; v = new Vector&lt;InputStream&gt;(3);</a>
+<span class="sourceLineNo">195</span><a id="line.195">            v.add(leaderStream);</a>
+<span class="sourceLineNo">196</span><a id="line.196">            v.add(resource.openStream());</a>
+<span class="sourceLineNo">197</span><a id="line.197">            v.add(trailerStream);</a>
+<span class="sourceLineNo">198</span><a id="line.198"></a>
+<span class="sourceLineNo">199</span><a id="line.199">            return new SequenceInputStream(v.elements());</a>
+<span class="sourceLineNo">200</span><a id="line.200">        }</a>
+<span class="sourceLineNo">201</span><a id="line.201"></a>
+<span class="sourceLineNo">202</span><a id="line.202">        @Override</a>
+<span class="sourceLineNo">203</span><a id="line.203">        public String getFile() {</a>
+<span class="sourceLineNo">204</span><a id="line.204">            return "generated-module-for-" + resource.getFile();</a>
+<span class="sourceLineNo">205</span><a id="line.205">        }</a>
+<span class="sourceLineNo">206</span><a id="line.206"></a>
+<span class="sourceLineNo">207</span><a id="line.207">        @Override</a>
+<span class="sourceLineNo">208</span><a id="line.208">        public URL toURL() {</a>
+<span class="sourceLineNo">209</span><a id="line.209">            return null;</a>
+<span class="sourceLineNo">210</span><a id="line.210">        }</a>
+<span class="sourceLineNo">211</span><a id="line.211"></a>
+<span class="sourceLineNo">212</span><a id="line.212">        @Override</a>
+<span class="sourceLineNo">213</span><a id="line.213">        public String toString() {</a>
+<span class="sourceLineNo">214</span><a id="line.214">            return "AMD module wrapper for " + resource.toString();</a>
+<span class="sourceLineNo">215</span><a id="line.215">        }</a>
+<span class="sourceLineNo">216</span><a id="line.216"></a>
+<span class="sourceLineNo">217</span><a id="line.217">        private static InputStream toInputStream(final StringBuilder sb) {</a>
+<span class="sourceLineNo">218</span><a id="line.218">            return new ByteArrayInputStream(sb.toString().getBytes(UTF8));</a>
+<span class="sourceLineNo">219</span><a id="line.219"></a>
+<span class="sourceLineNo">220</span><a id="line.220">        }</a>
+<span class="sourceLineNo">221</span><a id="line.221">    }</a>
+<span class="sourceLineNo">222</span><a id="line.222"></a>
+<span class="sourceLineNo">223</span><a id="line.223">    private final static Mapper&lt;Entry&lt;String, String&gt;, String&gt; GET_KEY = new Mapper&lt;Entry&lt;String, String&gt;, String&gt;() {</a>
+<span class="sourceLineNo">224</span><a id="line.224"></a>
+<span class="sourceLineNo">225</span><a id="line.225">        @Override</a>
+<span class="sourceLineNo">226</span><a id="line.226">        public String map(final Entry&lt;String, String&gt; element) {</a>
+<span class="sourceLineNo">227</span><a id="line.227">            return element.getKey();</a>
+<span class="sourceLineNo">228</span><a id="line.228">        }</a>
+<span class="sourceLineNo">229</span><a id="line.229"></a>
+<span class="sourceLineNo">230</span><a id="line.230">    };</a>
+<span class="sourceLineNo">231</span><a id="line.231"></a>
+<span class="sourceLineNo">232</span><a id="line.232">    private final static Predicate&lt;Entry&lt;String, String&gt;&gt; VALUE_IS_NULL = new Predicate&lt;Entry&lt;String, String&gt;&gt;() {</a>
+<span class="sourceLineNo">233</span><a id="line.233"></a>
+<span class="sourceLineNo">234</span><a id="line.234">        @Override</a>
+<span class="sourceLineNo">235</span><a id="line.235">        public boolean accept(final Entry&lt;String, String&gt; element) {</a>
+<span class="sourceLineNo">236</span><a id="line.236">            return element.getValue() == null;</a>
+<span class="sourceLineNo">237</span><a id="line.237">        }</a>
+<span class="sourceLineNo">238</span><a id="line.238"></a>
+<span class="sourceLineNo">239</span><a id="line.239">    };</a>
+<span class="sourceLineNo">240</span><a id="line.240"></a>
+<span class="sourceLineNo">241</span><a id="line.241">    private final static Mapper&lt;String, String&gt; QUOTE = new Mapper&lt;String, String&gt;() {</a>
+<span class="sourceLineNo">242</span><a id="line.242"></a>
+<span class="sourceLineNo">243</span><a id="line.243">        @Override</a>
+<span class="sourceLineNo">244</span><a id="line.244">        public String map(final String element) {</a>
+<span class="sourceLineNo">245</span><a id="line.245">            StringBuilder sb = new StringBuilder(element.length() + 2);</a>
+<span class="sourceLineNo">246</span><a id="line.246">            sb.append('"');</a>
+<span class="sourceLineNo">247</span><a id="line.247">            sb.append(element);</a>
+<span class="sourceLineNo">248</span><a id="line.248">            sb.append('"');</a>
+<span class="sourceLineNo">249</span><a id="line.249">            return sb.toString();</a>
+<span class="sourceLineNo">250</span><a id="line.250">        }</a>
+<span class="sourceLineNo">251</span><a id="line.251">    };</a>
+<span class="sourceLineNo">252</span><a id="line.252"></a>
+<span class="sourceLineNo">253</span><a id="line.253">}</a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</pre>
+</div>
+</main>
+</body>
+</html>

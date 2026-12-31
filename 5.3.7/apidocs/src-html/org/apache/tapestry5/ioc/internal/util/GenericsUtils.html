@@ -1,0 +1,675 @@
+<HTML>
+<BODY BGCOLOR="white">
+<PRE>
+<FONT color="green">001</FONT>    // Copyright 2008, 2010 The Apache Software Foundation<a name="line.1"></a>
+<FONT color="green">002</FONT>    //<a name="line.2"></a>
+<FONT color="green">003</FONT>    // Licensed under the Apache License, Version 2.0 (the "License");<a name="line.3"></a>
+<FONT color="green">004</FONT>    // you may not use this file except in compliance with the License.<a name="line.4"></a>
+<FONT color="green">005</FONT>    // You may obtain a copy of the License at<a name="line.5"></a>
+<FONT color="green">006</FONT>    //<a name="line.6"></a>
+<FONT color="green">007</FONT>    // http://www.apache.org/licenses/LICENSE-2.0<a name="line.7"></a>
+<FONT color="green">008</FONT>    //<a name="line.8"></a>
+<FONT color="green">009</FONT>    // Unless required by applicable law or agreed to in writing, software<a name="line.9"></a>
+<FONT color="green">010</FONT>    // distributed under the License is distributed on an "AS IS" BASIS,<a name="line.10"></a>
+<FONT color="green">011</FONT>    // WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.<a name="line.11"></a>
+<FONT color="green">012</FONT>    // See the License for the specific language governing permissions and<a name="line.12"></a>
+<FONT color="green">013</FONT>    // limitations under the License.<a name="line.13"></a>
+<FONT color="green">014</FONT>    <a name="line.14"></a>
+<FONT color="green">015</FONT>    package org.apache.tapestry5.ioc.internal.util;<a name="line.15"></a>
+<FONT color="green">016</FONT>    <a name="line.16"></a>
+<FONT color="green">017</FONT>    import java.lang.reflect.*;<a name="line.17"></a>
+<FONT color="green">018</FONT>    import java.util.LinkedList;<a name="line.18"></a>
+<FONT color="green">019</FONT>    <a name="line.19"></a>
+<FONT color="green">020</FONT>    /**<a name="line.20"></a>
+<FONT color="green">021</FONT>     * Static methods related to the use of JDK 1.5 generics.<a name="line.21"></a>
+<FONT color="green">022</FONT>     */<a name="line.22"></a>
+<FONT color="green">023</FONT>    @SuppressWarnings("unchecked")<a name="line.23"></a>
+<FONT color="green">024</FONT>    public class GenericsUtils<a name="line.24"></a>
+<FONT color="green">025</FONT>    {<a name="line.25"></a>
+<FONT color="green">026</FONT>        /**<a name="line.26"></a>
+<FONT color="green">027</FONT>         * Analyzes the method in the context of containingClass and returns the Class that is represented by<a name="line.27"></a>
+<FONT color="green">028</FONT>         * the method's generic return type. Any parameter information in the generic return type is lost. If you want<a name="line.28"></a>
+<FONT color="green">029</FONT>         * to preserve the type parameters of the return type consider using<a name="line.29"></a>
+<FONT color="green">030</FONT>         * {@link #extractActualType(java.lang.reflect.Type, java.lang.reflect.Method)}.<a name="line.30"></a>
+<FONT color="green">031</FONT>         *<a name="line.31"></a>
+<FONT color="green">032</FONT>         * @param containingClass class which either contains or inherited the method<a name="line.32"></a>
+<FONT color="green">033</FONT>         * @param method          method from which to extract the return type<a name="line.33"></a>
+<FONT color="green">034</FONT>         * @return the class represented by the methods generic return type, resolved based on the context .<a name="line.34"></a>
+<FONT color="green">035</FONT>         * @see #extractActualType(java.lang.reflect.Type, java.lang.reflect.Method)<a name="line.35"></a>
+<FONT color="green">036</FONT>         * @see #resolve(java.lang.reflect.Type,java.lang.reflect.Type)<a name="line.36"></a>
+<FONT color="green">037</FONT>         * @see #asClass(java.lang.reflect.Type)<a name="line.37"></a>
+<FONT color="green">038</FONT>         */<a name="line.38"></a>
+<FONT color="green">039</FONT>        public static Class&lt;?&gt; extractGenericReturnType(Class&lt;?&gt; containingClass, Method method)<a name="line.39"></a>
+<FONT color="green">040</FONT>        {<a name="line.40"></a>
+<FONT color="green">041</FONT>            return asClass(resolve(method.getGenericReturnType(), containingClass));<a name="line.41"></a>
+<FONT color="green">042</FONT>        }<a name="line.42"></a>
+<FONT color="green">043</FONT>    <a name="line.43"></a>
+<FONT color="green">044</FONT>    <a name="line.44"></a>
+<FONT color="green">045</FONT>        /**<a name="line.45"></a>
+<FONT color="green">046</FONT>         * Analyzes the field in the context of containingClass and returns the Class that is represented by<a name="line.46"></a>
+<FONT color="green">047</FONT>         * the field's generic type. Any parameter information in the generic type is lost, if you want<a name="line.47"></a>
+<FONT color="green">048</FONT>         * to preserve the type parameters of the return type consider using<a name="line.48"></a>
+<FONT color="green">049</FONT>         * {@link #getTypeVariableIndex(java.lang.reflect.TypeVariable)}.<a name="line.49"></a>
+<FONT color="green">050</FONT>         *<a name="line.50"></a>
+<FONT color="green">051</FONT>         * @param containingClass class which either contains or inherited the field<a name="line.51"></a>
+<FONT color="green">052</FONT>         * @param field           field from which to extract the type<a name="line.52"></a>
+<FONT color="green">053</FONT>         * @return the class represented by the field's generic type, resolved based on the containingClass.<a name="line.53"></a>
+<FONT color="green">054</FONT>         * @see #extractActualType(java.lang.reflect.Type, java.lang.reflect.Field)<a name="line.54"></a>
+<FONT color="green">055</FONT>         * @see #resolve(java.lang.reflect.Type,java.lang.reflect.Type)<a name="line.55"></a>
+<FONT color="green">056</FONT>         * @see #asClass(java.lang.reflect.Type)<a name="line.56"></a>
+<FONT color="green">057</FONT>         */<a name="line.57"></a>
+<FONT color="green">058</FONT>        public static Class extractGenericFieldType(Class containingClass, Field field)<a name="line.58"></a>
+<FONT color="green">059</FONT>        {<a name="line.59"></a>
+<FONT color="green">060</FONT>            return asClass(resolve(field.getGenericType(), containingClass));<a name="line.60"></a>
+<FONT color="green">061</FONT>        }<a name="line.61"></a>
+<FONT color="green">062</FONT>    <a name="line.62"></a>
+<FONT color="green">063</FONT>        /**<a name="line.63"></a>
+<FONT color="green">064</FONT>         * Analyzes the method in the context of containingClass and returns the Class that is represented by<a name="line.64"></a>
+<FONT color="green">065</FONT>         * the method's generic return type. Any parameter information in the generic return type is lost.<a name="line.65"></a>
+<FONT color="green">066</FONT>         *<a name="line.66"></a>
+<FONT color="green">067</FONT>         * @param containingType Type which is/represents the class that either contains or inherited the method<a name="line.67"></a>
+<FONT color="green">068</FONT>         * @param method         method from which to extract the generic return type<a name="line.68"></a>
+<FONT color="green">069</FONT>         * @return the generic type represented by the methods generic return type, resolved based on the containingType.<a name="line.69"></a>
+<FONT color="green">070</FONT>         * @see #resolve(java.lang.reflect.Type,java.lang.reflect.Type)<a name="line.70"></a>
+<FONT color="green">071</FONT>         */<a name="line.71"></a>
+<FONT color="green">072</FONT>        public static Type extractActualType(Type containingType, Method method)<a name="line.72"></a>
+<FONT color="green">073</FONT>        {<a name="line.73"></a>
+<FONT color="green">074</FONT>            return resolve(method.getGenericReturnType(), containingType);<a name="line.74"></a>
+<FONT color="green">075</FONT>        }<a name="line.75"></a>
+<FONT color="green">076</FONT>    <a name="line.76"></a>
+<FONT color="green">077</FONT>        /**<a name="line.77"></a>
+<FONT color="green">078</FONT>         * Analyzes the method in the context of containingClass and returns the Class that is represented by<a name="line.78"></a>
+<FONT color="green">079</FONT>         * the method's generic return type. Any parameter information in the generic return type is lost.<a name="line.79"></a>
+<FONT color="green">080</FONT>         *<a name="line.80"></a>
+<FONT color="green">081</FONT>         * @param containingType Type which is/represents the class that either contains or inherited the field<a name="line.81"></a>
+<FONT color="green">082</FONT>         * @param field          field from which to extract the generic return type<a name="line.82"></a>
+<FONT color="green">083</FONT>         * @return the generic type represented by the methods generic return type, resolved based on the containingType.<a name="line.83"></a>
+<FONT color="green">084</FONT>         * @see #resolve(java.lang.reflect.Type,java.lang.reflect.Type)<a name="line.84"></a>
+<FONT color="green">085</FONT>         */<a name="line.85"></a>
+<FONT color="green">086</FONT>        public static Type extractActualType(Type containingType, Field field)<a name="line.86"></a>
+<FONT color="green">087</FONT>        {<a name="line.87"></a>
+<FONT color="green">088</FONT>            return resolve(field.getGenericType(), containingType);<a name="line.88"></a>
+<FONT color="green">089</FONT>        }<a name="line.89"></a>
+<FONT color="green">090</FONT>    <a name="line.90"></a>
+<FONT color="green">091</FONT>        /**<a name="line.91"></a>
+<FONT color="green">092</FONT>         * Resolves the type parameter based on the context of the containingType.<a name="line.92"></a>
+<FONT color="green">093</FONT>         * &lt;p/&gt;<a name="line.93"></a>
+<FONT color="green">094</FONT>         * {@link java.lang.reflect.TypeVariable} will be unwrapped to the type argument resolved form the class<a name="line.94"></a>
+<FONT color="green">095</FONT>         * hierarchy. This may be something other than a simple Class if the type argument is a ParameterizedType for<a name="line.95"></a>
+<FONT color="green">096</FONT>         * instance (e.g. List&amp;lt;E&gt;; List&amp;lt;Map&amp;lt;Long, String&gt;&gt;, E would be returned as a ParameterizedType with the raw<a name="line.96"></a>
+<FONT color="green">097</FONT>         * type Map and type arguments Long and String.<a name="line.97"></a>
+<FONT color="green">098</FONT>         * &lt;p/&gt;<a name="line.98"></a>
+<FONT color="green">099</FONT>         *<a name="line.99"></a>
+<FONT color="green">100</FONT>         * @param type<a name="line.100"></a>
+<FONT color="green">101</FONT>         *          the generic type (ParameterizedType, GenericArrayType, WildcardType, TypeVariable) to be resolved<a name="line.101"></a>
+<FONT color="green">102</FONT>         * @param containingType<a name="line.102"></a>
+<FONT color="green">103</FONT>         *          the type which his<a name="line.103"></a>
+<FONT color="green">104</FONT>         * @return<a name="line.104"></a>
+<FONT color="green">105</FONT>         *          the type resolved to the best of our ability.<a name="line.105"></a>
+<FONT color="green">106</FONT>         * @since 5.2.?<a name="line.106"></a>
+<FONT color="green">107</FONT>         */<a name="line.107"></a>
+<FONT color="green">108</FONT>        public static Type resolve(final Type type, final Type containingType)<a name="line.108"></a>
+<FONT color="green">109</FONT>        {<a name="line.109"></a>
+<FONT color="green">110</FONT>            // The type isn't generic. (String, Long, etc)<a name="line.110"></a>
+<FONT color="green">111</FONT>            if (type instanceof Class)<a name="line.111"></a>
+<FONT color="green">112</FONT>                return type;<a name="line.112"></a>
+<FONT color="green">113</FONT>    <a name="line.113"></a>
+<FONT color="green">114</FONT>            // List&lt;T&gt;, List&lt;String&gt;, List&lt;T extends Number&gt;<a name="line.114"></a>
+<FONT color="green">115</FONT>            if (type instanceof ParameterizedType)<a name="line.115"></a>
+<FONT color="green">116</FONT>                return resolve((ParameterizedType) type, containingType);<a name="line.116"></a>
+<FONT color="green">117</FONT>    <a name="line.117"></a>
+<FONT color="green">118</FONT>            // T[], List&lt;String&gt;[], List&lt;T&gt;[]<a name="line.118"></a>
+<FONT color="green">119</FONT>            if (type instanceof GenericArrayType)<a name="line.119"></a>
+<FONT color="green">120</FONT>                return resolve((GenericArrayType) type, containingType);<a name="line.120"></a>
+<FONT color="green">121</FONT>    <a name="line.121"></a>
+<FONT color="green">122</FONT>            // List&lt;? extends T&gt;, List&lt;? extends Object &amp; Comparable &amp; Serializable&gt;<a name="line.122"></a>
+<FONT color="green">123</FONT>            if (type instanceof WildcardType)<a name="line.123"></a>
+<FONT color="green">124</FONT>                return resolve((WildcardType) type, containingType);<a name="line.124"></a>
+<FONT color="green">125</FONT>    <a name="line.125"></a>
+<FONT color="green">126</FONT>            // T<a name="line.126"></a>
+<FONT color="green">127</FONT>            if (type instanceof TypeVariable)<a name="line.127"></a>
+<FONT color="green">128</FONT>                return resolve((TypeVariable) type, containingType);<a name="line.128"></a>
+<FONT color="green">129</FONT>    <a name="line.129"></a>
+<FONT color="green">130</FONT>            // I'm leaning towards an exception here.<a name="line.130"></a>
+<FONT color="green">131</FONT>            return type;<a name="line.131"></a>
+<FONT color="green">132</FONT>        }<a name="line.132"></a>
+<FONT color="green">133</FONT>    <a name="line.133"></a>
+<FONT color="green">134</FONT>    <a name="line.134"></a>
+<FONT color="green">135</FONT>        /**<a name="line.135"></a>
+<FONT color="green">136</FONT>         * Determines if the suspected super type is assignable from the suspected sub type.<a name="line.136"></a>
+<FONT color="green">137</FONT>         *<a name="line.137"></a>
+<FONT color="green">138</FONT>         * @param suspectedSuperType<a name="line.138"></a>
+<FONT color="green">139</FONT>         *          e.g. GenericDAO&amp;lt;Pet, String&gt;<a name="line.139"></a>
+<FONT color="green">140</FONT>         * @param suspectedSubType<a name="line.140"></a>
+<FONT color="green">141</FONT>         *          e.g. PetDAO extends GenericDAO&amp;lt;Pet,String&gt;<a name="line.141"></a>
+<FONT color="green">142</FONT>         * @return<a name="line.142"></a>
+<FONT color="green">143</FONT>         *          true if (sourceType)targetClass is a valid cast<a name="line.143"></a>
+<FONT color="green">144</FONT>         */<a name="line.144"></a>
+<FONT color="green">145</FONT>        public static boolean isAssignableFrom(Type suspectedSuperType, Type suspectedSubType)<a name="line.145"></a>
+<FONT color="green">146</FONT>        {<a name="line.146"></a>
+<FONT color="green">147</FONT>            final Class suspectedSuperClass = asClass(suspectedSuperType);<a name="line.147"></a>
+<FONT color="green">148</FONT>            final Class suspectedSubClass = asClass(suspectedSubType);<a name="line.148"></a>
+<FONT color="green">149</FONT>    <a name="line.149"></a>
+<FONT color="green">150</FONT>            // The raw types need to be compatible.<a name="line.150"></a>
+<FONT color="green">151</FONT>            if (!suspectedSuperClass.isAssignableFrom(suspectedSubClass))<a name="line.151"></a>
+<FONT color="green">152</FONT>            {<a name="line.152"></a>
+<FONT color="green">153</FONT>                return false;<a name="line.153"></a>
+<FONT color="green">154</FONT>            }<a name="line.154"></a>
+<FONT color="green">155</FONT>    <a name="line.155"></a>
+<FONT color="green">156</FONT>            // From this point we know that the raw types are assignable.<a name="line.156"></a>
+<FONT color="green">157</FONT>            // We need to figure out what the generic parameters in the targetClass are<a name="line.157"></a>
+<FONT color="green">158</FONT>            // as they pertain to the sourceType.<a name="line.158"></a>
+<FONT color="green">159</FONT>    <a name="line.159"></a>
+<FONT color="green">160</FONT>            if (suspectedSuperType instanceof WildcardType)<a name="line.160"></a>
+<FONT color="green">161</FONT>            {<a name="line.161"></a>
+<FONT color="green">162</FONT>                // ? extends Number<a name="line.162"></a>
+<FONT color="green">163</FONT>                // needs to match all the bounds (there will only be upper bounds or lower bounds<a name="line.163"></a>
+<FONT color="green">164</FONT>                for (Type t : ((WildcardType) suspectedSuperType).getUpperBounds())<a name="line.164"></a>
+<FONT color="green">165</FONT>                {<a name="line.165"></a>
+<FONT color="green">166</FONT>                    if (!isAssignableFrom(t, suspectedSubType)) return false;<a name="line.166"></a>
+<FONT color="green">167</FONT>                }<a name="line.167"></a>
+<FONT color="green">168</FONT>                for (Type t : ((WildcardType) suspectedSuperType).getLowerBounds())<a name="line.168"></a>
+<FONT color="green">169</FONT>                {<a name="line.169"></a>
+<FONT color="green">170</FONT>                    if (!isAssignableFrom(suspectedSubType, t)) return false;<a name="line.170"></a>
+<FONT color="green">171</FONT>                }<a name="line.171"></a>
+<FONT color="green">172</FONT>                return true;<a name="line.172"></a>
+<FONT color="green">173</FONT>            }<a name="line.173"></a>
+<FONT color="green">174</FONT>    <a name="line.174"></a>
+<FONT color="green">175</FONT>            Type curType = suspectedSubType;<a name="line.175"></a>
+<FONT color="green">176</FONT>            Class curClass;<a name="line.176"></a>
+<FONT color="green">177</FONT>    <a name="line.177"></a>
+<FONT color="green">178</FONT>            while (curType != null &amp;&amp; !curType.equals(Object.class))<a name="line.178"></a>
+<FONT color="green">179</FONT>            {<a name="line.179"></a>
+<FONT color="green">180</FONT>                curClass = asClass(curType);<a name="line.180"></a>
+<FONT color="green">181</FONT>    <a name="line.181"></a>
+<FONT color="green">182</FONT>                if (curClass.equals(suspectedSuperClass))<a name="line.182"></a>
+<FONT color="green">183</FONT>                {<a name="line.183"></a>
+<FONT color="green">184</FONT>                    final Type resolved = resolve(curType, suspectedSubType);<a name="line.184"></a>
+<FONT color="green">185</FONT>    <a name="line.185"></a>
+<FONT color="green">186</FONT>                    if (suspectedSuperType instanceof Class)<a name="line.186"></a>
+<FONT color="green">187</FONT>                    {<a name="line.187"></a>
+<FONT color="green">188</FONT>                        if ( resolved instanceof Class )<a name="line.188"></a>
+<FONT color="green">189</FONT>                            return suspectedSuperType.equals(resolved);<a name="line.189"></a>
+<FONT color="green">190</FONT>    <a name="line.190"></a>
+<FONT color="green">191</FONT>                        // They may represent the same class, but the suspectedSuperType is not parameterized. The parameter<a name="line.191"></a>
+<FONT color="green">192</FONT>                        // types default to Object so they must be a match.<a name="line.192"></a>
+<FONT color="green">193</FONT>                        // e.g. Pair p = new StringLongPair();<a name="line.193"></a>
+<FONT color="green">194</FONT>                        //      Pair p = new Pair&lt;? extends Number, String&gt;<a name="line.194"></a>
+<FONT color="green">195</FONT>    <a name="line.195"></a>
+<FONT color="green">196</FONT>                        return true;<a name="line.196"></a>
+<FONT color="green">197</FONT>                    }<a name="line.197"></a>
+<FONT color="green">198</FONT>    <a name="line.198"></a>
+<FONT color="green">199</FONT>                    if (suspectedSuperType instanceof ParameterizedType)<a name="line.199"></a>
+<FONT color="green">200</FONT>                    {<a name="line.200"></a>
+<FONT color="green">201</FONT>                        if (resolved instanceof ParameterizedType)<a name="line.201"></a>
+<FONT color="green">202</FONT>                        {<a name="line.202"></a>
+<FONT color="green">203</FONT>                            final Type[] type1Arguments = ((ParameterizedType) suspectedSuperType).getActualTypeArguments();<a name="line.203"></a>
+<FONT color="green">204</FONT>                            final Type[] type2Arguments = ((ParameterizedType) resolved).getActualTypeArguments();<a name="line.204"></a>
+<FONT color="green">205</FONT>                            if (type1Arguments.length != type2Arguments.length) return false;<a name="line.205"></a>
+<FONT color="green">206</FONT>    <a name="line.206"></a>
+<FONT color="green">207</FONT>                            for (int i = 0; i &lt; type1Arguments.length; ++i)<a name="line.207"></a>
+<FONT color="green">208</FONT>                            {<a name="line.208"></a>
+<FONT color="green">209</FONT>                                if (!isAssignableFrom(type1Arguments[i], type2Arguments[i])) return false;<a name="line.209"></a>
+<FONT color="green">210</FONT>                            }<a name="line.210"></a>
+<FONT color="green">211</FONT>                            return true;<a name="line.211"></a>
+<FONT color="green">212</FONT>                        }<a name="line.212"></a>
+<FONT color="green">213</FONT>                    }<a name="line.213"></a>
+<FONT color="green">214</FONT>                    else if (suspectedSuperType instanceof GenericArrayType)<a name="line.214"></a>
+<FONT color="green">215</FONT>                    {<a name="line.215"></a>
+<FONT color="green">216</FONT>                        if (resolved instanceof GenericArrayType)<a name="line.216"></a>
+<FONT color="green">217</FONT>                        {<a name="line.217"></a>
+<FONT color="green">218</FONT>                            return isAssignableFrom(<a name="line.218"></a>
+<FONT color="green">219</FONT>                                    ((GenericArrayType) suspectedSuperType).getGenericComponentType(),<a name="line.219"></a>
+<FONT color="green">220</FONT>                                    ((GenericArrayType) resolved).getGenericComponentType()<a name="line.220"></a>
+<FONT color="green">221</FONT>                            );<a name="line.221"></a>
+<FONT color="green">222</FONT>                        }<a name="line.222"></a>
+<FONT color="green">223</FONT>                    }<a name="line.223"></a>
+<FONT color="green">224</FONT>    <a name="line.224"></a>
+<FONT color="green">225</FONT>                    return false;<a name="line.225"></a>
+<FONT color="green">226</FONT>                }<a name="line.226"></a>
+<FONT color="green">227</FONT>    <a name="line.227"></a>
+<FONT color="green">228</FONT>                final Type[] types = curClass.getGenericInterfaces();<a name="line.228"></a>
+<FONT color="green">229</FONT>                for (Type t : types)<a name="line.229"></a>
+<FONT color="green">230</FONT>                {<a name="line.230"></a>
+<FONT color="green">231</FONT>                    final Type resolved = resolve(t, suspectedSubType);<a name="line.231"></a>
+<FONT color="green">232</FONT>                    if (isAssignableFrom(suspectedSuperType, resolved))<a name="line.232"></a>
+<FONT color="green">233</FONT>                        return true;<a name="line.233"></a>
+<FONT color="green">234</FONT>                }<a name="line.234"></a>
+<FONT color="green">235</FONT>    <a name="line.235"></a>
+<FONT color="green">236</FONT>                curType = curClass.getGenericSuperclass();<a name="line.236"></a>
+<FONT color="green">237</FONT>            }<a name="line.237"></a>
+<FONT color="green">238</FONT>            return false;<a name="line.238"></a>
+<FONT color="green">239</FONT>        }<a name="line.239"></a>
+<FONT color="green">240</FONT>    <a name="line.240"></a>
+<FONT color="green">241</FONT>        /**<a name="line.241"></a>
+<FONT color="green">242</FONT>         * Get the class represented by the reflected type.<a name="line.242"></a>
+<FONT color="green">243</FONT>         * This method is lossy; You cannot recover the type information from the class that is returned.<a name="line.243"></a>
+<FONT color="green">244</FONT>         * &lt;p/&gt;<a name="line.244"></a>
+<FONT color="green">245</FONT>         * {@code TypeVariable} the first bound is returned. If your type variable extends multiple interfaces that information<a name="line.245"></a>
+<FONT color="green">246</FONT>         * is lost.<a name="line.246"></a>
+<FONT color="green">247</FONT>         * &lt;p/&gt;<a name="line.247"></a>
+<FONT color="green">248</FONT>         * {@code WildcardType} the first lower bound is returned. If the wildcard is defined with upper bounds<a name="line.248"></a>
+<FONT color="green">249</FONT>         * then {@code Object} is returned.<a name="line.249"></a>
+<FONT color="green">250</FONT>         *<a name="line.250"></a>
+<FONT color="green">251</FONT>         * @param actualType<a name="line.251"></a>
+<FONT color="green">252</FONT>         *           a Class, ParameterizedType, GenericArrayType<a name="line.252"></a>
+<FONT color="green">253</FONT>         * @return the un-parameterized class associated with the type.<a name="line.253"></a>
+<FONT color="green">254</FONT>         */<a name="line.254"></a>
+<FONT color="green">255</FONT>        public static Class asClass(Type actualType)<a name="line.255"></a>
+<FONT color="green">256</FONT>        {<a name="line.256"></a>
+<FONT color="green">257</FONT>            if (actualType instanceof Class) return (Class) actualType;<a name="line.257"></a>
+<FONT color="green">258</FONT>    <a name="line.258"></a>
+<FONT color="green">259</FONT>            if (actualType instanceof ParameterizedType)<a name="line.259"></a>
+<FONT color="green">260</FONT>            {<a name="line.260"></a>
+<FONT color="green">261</FONT>                final Type rawType = ((ParameterizedType) actualType).getRawType();<a name="line.261"></a>
+<FONT color="green">262</FONT>                // The sun implementation returns getRawType as Class&lt;?&gt;, but there is room in the interface for it to be<a name="line.262"></a>
+<FONT color="green">263</FONT>                // some other Type. We'll assume it's a Class.<a name="line.263"></a>
+<FONT color="green">264</FONT>                // TODO: consider logging or throwing our own exception for that day when "something else" causes some confusion<a name="line.264"></a>
+<FONT color="green">265</FONT>                return (Class) rawType;<a name="line.265"></a>
+<FONT color="green">266</FONT>            }<a name="line.266"></a>
+<FONT color="green">267</FONT>    <a name="line.267"></a>
+<FONT color="green">268</FONT>            if (actualType instanceof GenericArrayType)<a name="line.268"></a>
+<FONT color="green">269</FONT>            {<a name="line.269"></a>
+<FONT color="green">270</FONT>                final Type type = ((GenericArrayType) actualType).getGenericComponentType();<a name="line.270"></a>
+<FONT color="green">271</FONT>                return Array.newInstance(asClass(type), 0).getClass();<a name="line.271"></a>
+<FONT color="green">272</FONT>            }<a name="line.272"></a>
+<FONT color="green">273</FONT>    <a name="line.273"></a>
+<FONT color="green">274</FONT>            if (actualType instanceof TypeVariable)<a name="line.274"></a>
+<FONT color="green">275</FONT>            {<a name="line.275"></a>
+<FONT color="green">276</FONT>                // Support for List&lt;T extends Number&gt;<a name="line.276"></a>
+<FONT color="green">277</FONT>                // There is always at least one bound. If no bound is specified in the source then it will be Object.class<a name="line.277"></a>
+<FONT color="green">278</FONT>                return asClass(((TypeVariable) actualType).getBounds()[0]);<a name="line.278"></a>
+<FONT color="green">279</FONT>            }<a name="line.279"></a>
+<FONT color="green">280</FONT>    <a name="line.280"></a>
+<FONT color="green">281</FONT>            if (actualType instanceof WildcardType)<a name="line.281"></a>
+<FONT color="green">282</FONT>            {<a name="line.282"></a>
+<FONT color="green">283</FONT>                final WildcardType wildcardType = (WildcardType) actualType;<a name="line.283"></a>
+<FONT color="green">284</FONT>                final Type[] bounds = wildcardType.getLowerBounds();<a name="line.284"></a>
+<FONT color="green">285</FONT>                if (bounds != null &amp;&amp; bounds.length &gt; 0)<a name="line.285"></a>
+<FONT color="green">286</FONT>                {<a name="line.286"></a>
+<FONT color="green">287</FONT>                    return asClass(bounds[0]);<a name="line.287"></a>
+<FONT color="green">288</FONT>                }<a name="line.288"></a>
+<FONT color="green">289</FONT>                // If there is no lower bounds then the only thing that makes sense is Object.<a name="line.289"></a>
+<FONT color="green">290</FONT>                return Object.class;<a name="line.290"></a>
+<FONT color="green">291</FONT>            }<a name="line.291"></a>
+<FONT color="green">292</FONT>    <a name="line.292"></a>
+<FONT color="green">293</FONT>            throw new RuntimeException(String.format("Unable to convert %s to Class.", actualType));<a name="line.293"></a>
+<FONT color="green">294</FONT>        }<a name="line.294"></a>
+<FONT color="green">295</FONT>    <a name="line.295"></a>
+<FONT color="green">296</FONT>        /**<a name="line.296"></a>
+<FONT color="green">297</FONT>         * Convert the type into a string. The string representation approximates the code that would be used to define the<a name="line.297"></a>
+<FONT color="green">298</FONT>         * type.<a name="line.298"></a>
+<FONT color="green">299</FONT>         *<a name="line.299"></a>
+<FONT color="green">300</FONT>         * @param type - the type.<a name="line.300"></a>
+<FONT color="green">301</FONT>         * @return a string representation of the type, similar to how it was declared.<a name="line.301"></a>
+<FONT color="green">302</FONT>         */<a name="line.302"></a>
+<FONT color="green">303</FONT>        public static String toString(Type type)<a name="line.303"></a>
+<FONT color="green">304</FONT>        {<a name="line.304"></a>
+<FONT color="green">305</FONT>            if ( type instanceof ParameterizedType ) return toString((ParameterizedType)type);<a name="line.305"></a>
+<FONT color="green">306</FONT>            if ( type instanceof WildcardType ) return toString((WildcardType)type);<a name="line.306"></a>
+<FONT color="green">307</FONT>            if ( type instanceof GenericArrayType) return toString((GenericArrayType)type);<a name="line.307"></a>
+<FONT color="green">308</FONT>            if ( type instanceof Class )<a name="line.308"></a>
+<FONT color="green">309</FONT>            {<a name="line.309"></a>
+<FONT color="green">310</FONT>                final Class theClass = (Class) type;<a name="line.310"></a>
+<FONT color="green">311</FONT>                return (theClass.isArray() ? theClass.getName() + "[]" : theClass.getName());<a name="line.311"></a>
+<FONT color="green">312</FONT>            }<a name="line.312"></a>
+<FONT color="green">313</FONT>            return type.toString();<a name="line.313"></a>
+<FONT color="green">314</FONT>        }<a name="line.314"></a>
+<FONT color="green">315</FONT>    <a name="line.315"></a>
+<FONT color="green">316</FONT>        /**<a name="line.316"></a>
+<FONT color="green">317</FONT>         * Method to resolve a TypeVariable to it's most<a name="line.317"></a>
+<FONT color="green">318</FONT>         * &lt;a href="http://java.sun.com/docs/books/jls/third_edition/html/typesValues.html#112582"&gt;reifiable&lt;/a&gt; form.<a name="line.318"></a>
+<FONT color="green">319</FONT>         * &lt;p/&gt;<a name="line.319"></a>
+<FONT color="green">320</FONT>         * &lt;p/&gt;<a name="line.320"></a>
+<FONT color="green">321</FONT>         * How to resolve a TypeVariable:&lt;br/&gt;<a name="line.321"></a>
+<FONT color="green">322</FONT>         * All of the TypeVariables defined by a generic class will be given a Type by any class that extends it. The Type<a name="line.322"></a>
+<FONT color="green">323</FONT>         * given may or may not be reifiable; it may be another TypeVariable for instance.<a name="line.323"></a>
+<FONT color="green">324</FONT>         * &lt;p/&gt;<a name="line.324"></a>
+<FONT color="green">325</FONT>         * Consider &lt;br/&gt;<a name="line.325"></a>
+<FONT color="green">326</FONT>         * &lt;i&gt;class Pair&amp;gt;A,B&gt; { A getA(){...}; ...}&lt;/i&gt;&lt;br/&gt;<a name="line.326"></a>
+<FONT color="green">327</FONT>         * &lt;i&gt;class StringLongPair extends Pair&amp;gt;String, Long&gt; { }&lt;/i&gt;&lt;br/&gt;<a name="line.327"></a>
+<FONT color="green">328</FONT>         * &lt;p/&gt;<a name="line.328"></a>
+<FONT color="green">329</FONT>         * To resolve the actual return type of Pair.getA() you must first resolve the TypeVariable "A".<a name="line.329"></a>
+<FONT color="green">330</FONT>         * We can do that by first finding the index of "A" in the Pair.class.getTypeParameters() array of TypeVariables.<a name="line.330"></a>
+<FONT color="green">331</FONT>         * &lt;p/&gt;<a name="line.331"></a>
+<FONT color="green">332</FONT>         * To get to the Type provided by StringLongPair you access the generics information by calling<a name="line.332"></a>
+<FONT color="green">333</FONT>         * StringLongPair.class.getGenericSuperclass; this will be a ParameterizedType. ParameterizedType gives you access<a name="line.333"></a>
+<FONT color="green">334</FONT>         * to the actual type arguments provided to Pair by StringLongPair. The array is in the same order as the array in<a name="line.334"></a>
+<FONT color="green">335</FONT>         * Pair.class.getTypeParameters so you can use the index we discovered earlier to extract the Type; String.class.<a name="line.335"></a>
+<FONT color="green">336</FONT>         * &lt;p/&gt;<a name="line.336"></a>
+<FONT color="green">337</FONT>         * When extracting Types we only have to consider the superclass hierarchy and not the interfaces implemented by<a name="line.337"></a>
+<FONT color="green">338</FONT>         * the class. When a class implements a generic interface it must provide types for the interface and any generic<a name="line.338"></a>
+<FONT color="green">339</FONT>         * methods implemented from the interface will be re-defined by the class with it's generic type variables.<a name="line.339"></a>
+<FONT color="green">340</FONT>         *<a name="line.340"></a>
+<FONT color="green">341</FONT>         * @param typeVariable   - the type variable to resolve.<a name="line.341"></a>
+<FONT color="green">342</FONT>         * @param containingType - the shallowest class in the class hierarchy (furthest from Object) where typeVariable is defined.<a name="line.342"></a>
+<FONT color="green">343</FONT>         * @return a Type that has had all possible TypeVariables resolved that have been defined between the type variable<a name="line.343"></a>
+<FONT color="green">344</FONT>         *         declaration and the containingType.<a name="line.344"></a>
+<FONT color="green">345</FONT>         */<a name="line.345"></a>
+<FONT color="green">346</FONT>        private static Type resolve(TypeVariable typeVariable, Type containingType)<a name="line.346"></a>
+<FONT color="green">347</FONT>        {<a name="line.347"></a>
+<FONT color="green">348</FONT>            // The generic declaration is either a Class, Method or Constructor<a name="line.348"></a>
+<FONT color="green">349</FONT>            final GenericDeclaration genericDeclaration = typeVariable.getGenericDeclaration();<a name="line.349"></a>
+<FONT color="green">350</FONT>    <a name="line.350"></a>
+<FONT color="green">351</FONT>            if (!(genericDeclaration instanceof Class))<a name="line.351"></a>
+<FONT color="green">352</FONT>            {<a name="line.352"></a>
+<FONT color="green">353</FONT>                // It's a method or constructor. The best we can do here is try to resolve the bounds<a name="line.353"></a>
+<FONT color="green">354</FONT>                // e.g. &lt;T extends E&gt; T getT(T param){} where E is defined by the class.<a name="line.354"></a>
+<FONT color="green">355</FONT>                final Type bounds0 = typeVariable.getBounds()[0];<a name="line.355"></a>
+<FONT color="green">356</FONT>                return resolve(bounds0, containingType);<a name="line.356"></a>
+<FONT color="green">357</FONT>            }<a name="line.357"></a>
+<FONT color="green">358</FONT>    <a name="line.358"></a>
+<FONT color="green">359</FONT>            final Class typeVariableOwner = (Class) genericDeclaration;<a name="line.359"></a>
+<FONT color="green">360</FONT>    <a name="line.360"></a>
+<FONT color="green">361</FONT>            // find the typeOwner in the containingType's hierarchy<a name="line.361"></a>
+<FONT color="green">362</FONT>            final LinkedList&lt;Type&gt; stack = new LinkedList&lt;Type&gt;();<a name="line.362"></a>
+<FONT color="green">363</FONT>    <a name="line.363"></a>
+<FONT color="green">364</FONT>            // If you pass a List&lt;Long&gt; as the containingType then the TypeVariable is going to be resolved by the<a name="line.364"></a>
+<FONT color="green">365</FONT>            // containingType and not the super class.<a name="line.365"></a>
+<FONT color="green">366</FONT>            if (containingType instanceof ParameterizedType)<a name="line.366"></a>
+<FONT color="green">367</FONT>            {<a name="line.367"></a>
+<FONT color="green">368</FONT>                stack.add(containingType);<a name="line.368"></a>
+<FONT color="green">369</FONT>            }<a name="line.369"></a>
+<FONT color="green">370</FONT>    <a name="line.370"></a>
+<FONT color="green">371</FONT>            Class theClass = asClass(containingType);<a name="line.371"></a>
+<FONT color="green">372</FONT>            Type genericSuperclass = theClass.getGenericSuperclass();<a name="line.372"></a>
+<FONT color="green">373</FONT>            while (genericSuperclass != null &amp;&amp; // true for interfaces with no superclass<a name="line.373"></a>
+<FONT color="green">374</FONT>                    !theClass.equals(Object.class) &amp;&amp;<a name="line.374"></a>
+<FONT color="green">375</FONT>                    !theClass.equals(typeVariableOwner))<a name="line.375"></a>
+<FONT color="green">376</FONT>            {<a name="line.376"></a>
+<FONT color="green">377</FONT>                stack.addFirst(genericSuperclass);<a name="line.377"></a>
+<FONT color="green">378</FONT>                theClass = asClass(genericSuperclass);<a name="line.378"></a>
+<FONT color="green">379</FONT>                genericSuperclass = theClass.getGenericSuperclass();<a name="line.379"></a>
+<FONT color="green">380</FONT>            }<a name="line.380"></a>
+<FONT color="green">381</FONT>    <a name="line.381"></a>
+<FONT color="green">382</FONT>            int i = getTypeVariableIndex(typeVariable);<a name="line.382"></a>
+<FONT color="green">383</FONT>            Type resolved = typeVariable;<a name="line.383"></a>
+<FONT color="green">384</FONT>            for (Type t : stack)<a name="line.384"></a>
+<FONT color="green">385</FONT>            {<a name="line.385"></a>
+<FONT color="green">386</FONT>                if (t instanceof ParameterizedType)<a name="line.386"></a>
+<FONT color="green">387</FONT>                {<a name="line.387"></a>
+<FONT color="green">388</FONT>                    resolved = ((ParameterizedType) t).getActualTypeArguments()[i];<a name="line.388"></a>
+<FONT color="green">389</FONT>                    if (resolved instanceof Class) return resolved;<a name="line.389"></a>
+<FONT color="green">390</FONT>                    if (resolved instanceof TypeVariable)<a name="line.390"></a>
+<FONT color="green">391</FONT>                    {<a name="line.391"></a>
+<FONT color="green">392</FONT>                        // Need to look at the next class in the hierarchy<a name="line.392"></a>
+<FONT color="green">393</FONT>                        i = getTypeVariableIndex((TypeVariable) resolved);<a name="line.393"></a>
+<FONT color="green">394</FONT>                        continue;<a name="line.394"></a>
+<FONT color="green">395</FONT>                    }<a name="line.395"></a>
+<FONT color="green">396</FONT>                    return resolve(resolved, containingType);<a name="line.396"></a>
+<FONT color="green">397</FONT>                }<a name="line.397"></a>
+<FONT color="green">398</FONT>            }<a name="line.398"></a>
+<FONT color="green">399</FONT>    <a name="line.399"></a>
+<FONT color="green">400</FONT>            // the only way we get here is if resolved is still a TypeVariable, otherwise an<a name="line.400"></a>
+<FONT color="green">401</FONT>            // exception is thrown or a value is returned.<a name="line.401"></a>
+<FONT color="green">402</FONT>            return ((TypeVariable) resolved).getBounds()[0];<a name="line.402"></a>
+<FONT color="green">403</FONT>        }<a name="line.403"></a>
+<FONT color="green">404</FONT>    <a name="line.404"></a>
+<FONT color="green">405</FONT>        /**<a name="line.405"></a>
+<FONT color="green">406</FONT>         * @param type           - something like List&amp;lt;T&gt;[] or List&amp;lt;? extends T&gt;[] or T[]<a name="line.406"></a>
+<FONT color="green">407</FONT>         * @param containingType - the shallowest type in the hierarchy where type is defined.<a name="line.407"></a>
+<FONT color="green">408</FONT>         * @return either the passed type if no changes required or a copy with a best effort resolve of the component type.<a name="line.408"></a>
+<FONT color="green">409</FONT>         */<a name="line.409"></a>
+<FONT color="green">410</FONT>        private static GenericArrayType resolve(GenericArrayType type, Type containingType)<a name="line.410"></a>
+<FONT color="green">411</FONT>        {<a name="line.411"></a>
+<FONT color="green">412</FONT>            final Type componentType = type.getGenericComponentType();<a name="line.412"></a>
+<FONT color="green">413</FONT>    <a name="line.413"></a>
+<FONT color="green">414</FONT>            if (!(componentType instanceof Class))<a name="line.414"></a>
+<FONT color="green">415</FONT>            {<a name="line.415"></a>
+<FONT color="green">416</FONT>                final Type resolved = resolve(componentType, containingType);<a name="line.416"></a>
+<FONT color="green">417</FONT>                return create(resolved);<a name="line.417"></a>
+<FONT color="green">418</FONT>            }<a name="line.418"></a>
+<FONT color="green">419</FONT>    <a name="line.419"></a>
+<FONT color="green">420</FONT>            return type;<a name="line.420"></a>
+<FONT color="green">421</FONT>        }<a name="line.421"></a>
+<FONT color="green">422</FONT>    <a name="line.422"></a>
+<FONT color="green">423</FONT>        /**<a name="line.423"></a>
+<FONT color="green">424</FONT>         * @param type           - something like List&amp;lt;T&gt;, List&amp;lt;T extends Number&gt;<a name="line.424"></a>
+<FONT color="green">425</FONT>         * @param containingType - the shallowest type in the hierarchy where type is defined.<a name="line.425"></a>
+<FONT color="green">426</FONT>         * @return the passed type if nothing to resolve or a copy of the type with the type arguments resolved.<a name="line.426"></a>
+<FONT color="green">427</FONT>         */<a name="line.427"></a>
+<FONT color="green">428</FONT>        private static ParameterizedType resolve(ParameterizedType type, Type containingType)<a name="line.428"></a>
+<FONT color="green">429</FONT>        {<a name="line.429"></a>
+<FONT color="green">430</FONT>            // Use a copy because we're going to modify it.<a name="line.430"></a>
+<FONT color="green">431</FONT>            final Type[] types = type.getActualTypeArguments().clone();<a name="line.431"></a>
+<FONT color="green">432</FONT>    <a name="line.432"></a>
+<FONT color="green">433</FONT>            boolean modified = resolve(types, containingType);<a name="line.433"></a>
+<FONT color="green">434</FONT>            return modified ? create(type.getRawType(), type.getOwnerType(), types) : type;<a name="line.434"></a>
+<FONT color="green">435</FONT>        }<a name="line.435"></a>
+<FONT color="green">436</FONT>    <a name="line.436"></a>
+<FONT color="green">437</FONT>        /**<a name="line.437"></a>
+<FONT color="green">438</FONT>         * @param type           - something like List&amp;lt;? super T&gt;, List&lt;&amp;lt;? extends T&gt;, List&amp;lt;? extends T &amp; Comparable&amp;lt? super T&gt;&gt;<a name="line.438"></a>
+<FONT color="green">439</FONT>         * @param containingType - the shallowest type in the hierarchy where type is defined.<a name="line.439"></a>
+<FONT color="green">440</FONT>         * @return the passed type if nothing to resolve or a copy of the type with the upper and lower bounds resolved.<a name="line.440"></a>
+<FONT color="green">441</FONT>         */<a name="line.441"></a>
+<FONT color="green">442</FONT>        private static WildcardType resolve(WildcardType type, Type containingType)<a name="line.442"></a>
+<FONT color="green">443</FONT>        {<a name="line.443"></a>
+<FONT color="green">444</FONT>            // Use a copy because we're going to modify them.<a name="line.444"></a>
+<FONT color="green">445</FONT>            final Type[] upper = type.getUpperBounds().clone();<a name="line.445"></a>
+<FONT color="green">446</FONT>            final Type[] lower = type.getLowerBounds().clone();<a name="line.446"></a>
+<FONT color="green">447</FONT>    <a name="line.447"></a>
+<FONT color="green">448</FONT>            boolean modified = resolve(upper, containingType);<a name="line.448"></a>
+<FONT color="green">449</FONT>            modified = modified || resolve(lower, containingType);<a name="line.449"></a>
+<FONT color="green">450</FONT>    <a name="line.450"></a>
+<FONT color="green">451</FONT>            return modified ? create(upper, lower) : type;<a name="line.451"></a>
+<FONT color="green">452</FONT>        }<a name="line.452"></a>
+<FONT color="green">453</FONT>    <a name="line.453"></a>
+<FONT color="green">454</FONT>        /**<a name="line.454"></a>
+<FONT color="green">455</FONT>         * @param types          - Array of types to resolve. The unresolved type is replaced in the array with the resolved type.<a name="line.455"></a>
+<FONT color="green">456</FONT>         * @param containingType - the shallowest type in the hierarchy where type is defined.<a name="line.456"></a>
+<FONT color="green">457</FONT>         * @return true if any of the types were resolved.<a name="line.457"></a>
+<FONT color="green">458</FONT>         */<a name="line.458"></a>
+<FONT color="green">459</FONT>        private static boolean resolve(Type[] types, Type containingType)<a name="line.459"></a>
+<FONT color="green">460</FONT>        {<a name="line.460"></a>
+<FONT color="green">461</FONT>            boolean modified = false;<a name="line.461"></a>
+<FONT color="green">462</FONT>            for (int i = 0; i &lt; types.length; ++i)<a name="line.462"></a>
+<FONT color="green">463</FONT>            {<a name="line.463"></a>
+<FONT color="green">464</FONT>                Type t = types[i];<a name="line.464"></a>
+<FONT color="green">465</FONT>                if (!(t instanceof Class))<a name="line.465"></a>
+<FONT color="green">466</FONT>                {<a name="line.466"></a>
+<FONT color="green">467</FONT>                    modified = true;<a name="line.467"></a>
+<FONT color="green">468</FONT>                    final Type resolved = resolve(t, containingType);<a name="line.468"></a>
+<FONT color="green">469</FONT>                    if (!resolved.equals(t))<a name="line.469"></a>
+<FONT color="green">470</FONT>                    {<a name="line.470"></a>
+<FONT color="green">471</FONT>                        types[i] = resolved;<a name="line.471"></a>
+<FONT color="green">472</FONT>                        modified = true;<a name="line.472"></a>
+<FONT color="green">473</FONT>                    }<a name="line.473"></a>
+<FONT color="green">474</FONT>                }<a name="line.474"></a>
+<FONT color="green">475</FONT>            }<a name="line.475"></a>
+<FONT color="green">476</FONT>            return modified;<a name="line.476"></a>
+<FONT color="green">477</FONT>        }<a name="line.477"></a>
+<FONT color="green">478</FONT>    <a name="line.478"></a>
+<FONT color="green">479</FONT>        /**<a name="line.479"></a>
+<FONT color="green">480</FONT>         * @param rawType       - the un-parameterized type.<a name="line.480"></a>
+<FONT color="green">481</FONT>         * @param ownerType     - the outer class or null if the class is not defined within another class.<a name="line.481"></a>
+<FONT color="green">482</FONT>         * @param typeArguments - type arguments.<a name="line.482"></a>
+<FONT color="green">483</FONT>         * @return a copy of the type with the typeArguments replaced.<a name="line.483"></a>
+<FONT color="green">484</FONT>         */<a name="line.484"></a>
+<FONT color="green">485</FONT>        static ParameterizedType create(final Type rawType, final Type ownerType, final Type[] typeArguments)<a name="line.485"></a>
+<FONT color="green">486</FONT>        {<a name="line.486"></a>
+<FONT color="green">487</FONT>            return new ParameterizedType()<a name="line.487"></a>
+<FONT color="green">488</FONT>            {<a name="line.488"></a>
+<FONT color="green">489</FONT>                public Type[] getActualTypeArguments()<a name="line.489"></a>
+<FONT color="green">490</FONT>                {<a name="line.490"></a>
+<FONT color="green">491</FONT>                    return typeArguments;<a name="line.491"></a>
+<FONT color="green">492</FONT>                }<a name="line.492"></a>
+<FONT color="green">493</FONT>    <a name="line.493"></a>
+<FONT color="green">494</FONT>                public Type getRawType()<a name="line.494"></a>
+<FONT color="green">495</FONT>                {<a name="line.495"></a>
+<FONT color="green">496</FONT>                    return rawType;<a name="line.496"></a>
+<FONT color="green">497</FONT>                }<a name="line.497"></a>
+<FONT color="green">498</FONT>    <a name="line.498"></a>
+<FONT color="green">499</FONT>                public Type getOwnerType()<a name="line.499"></a>
+<FONT color="green">500</FONT>                {<a name="line.500"></a>
+<FONT color="green">501</FONT>                    return ownerType;<a name="line.501"></a>
+<FONT color="green">502</FONT>                }<a name="line.502"></a>
+<FONT color="green">503</FONT>    <a name="line.503"></a>
+<FONT color="green">504</FONT>                @Override<a name="line.504"></a>
+<FONT color="green">505</FONT>                public String toString()<a name="line.505"></a>
+<FONT color="green">506</FONT>                {<a name="line.506"></a>
+<FONT color="green">507</FONT>                    return GenericsUtils.toString(this);<a name="line.507"></a>
+<FONT color="green">508</FONT>                }<a name="line.508"></a>
+<FONT color="green">509</FONT>            };<a name="line.509"></a>
+<FONT color="green">510</FONT>        }<a name="line.510"></a>
+<FONT color="green">511</FONT>    <a name="line.511"></a>
+<FONT color="green">512</FONT>        static GenericArrayType create(final Type componentType)<a name="line.512"></a>
+<FONT color="green">513</FONT>        {<a name="line.513"></a>
+<FONT color="green">514</FONT>            return new GenericArrayType()<a name="line.514"></a>
+<FONT color="green">515</FONT>            {<a name="line.515"></a>
+<FONT color="green">516</FONT>                public Type getGenericComponentType()<a name="line.516"></a>
+<FONT color="green">517</FONT>                {<a name="line.517"></a>
+<FONT color="green">518</FONT>                    return componentType;<a name="line.518"></a>
+<FONT color="green">519</FONT>                }<a name="line.519"></a>
+<FONT color="green">520</FONT>    <a name="line.520"></a>
+<FONT color="green">521</FONT>                @Override<a name="line.521"></a>
+<FONT color="green">522</FONT>                public String toString()<a name="line.522"></a>
+<FONT color="green">523</FONT>                {<a name="line.523"></a>
+<FONT color="green">524</FONT>                    return GenericsUtils.toString(this);<a name="line.524"></a>
+<FONT color="green">525</FONT>                }<a name="line.525"></a>
+<FONT color="green">526</FONT>            };<a name="line.526"></a>
+<FONT color="green">527</FONT>        }<a name="line.527"></a>
+<FONT color="green">528</FONT>    <a name="line.528"></a>
+<FONT color="green">529</FONT>        /**<a name="line.529"></a>
+<FONT color="green">530</FONT>         * @param upperBounds - e.g. ? extends Number<a name="line.530"></a>
+<FONT color="green">531</FONT>         * @param lowerBounds - e.g. ? super Long<a name="line.531"></a>
+<FONT color="green">532</FONT>         * @return An new copy of the type with the upper and lower bounds replaced.<a name="line.532"></a>
+<FONT color="green">533</FONT>         */<a name="line.533"></a>
+<FONT color="green">534</FONT>        static WildcardType create(final Type[] upperBounds, final Type[] lowerBounds)<a name="line.534"></a>
+<FONT color="green">535</FONT>        {<a name="line.535"></a>
+<FONT color="green">536</FONT>    <a name="line.536"></a>
+<FONT color="green">537</FONT>            return new WildcardType()<a name="line.537"></a>
+<FONT color="green">538</FONT>            {<a name="line.538"></a>
+<FONT color="green">539</FONT>                public Type[] getUpperBounds()<a name="line.539"></a>
+<FONT color="green">540</FONT>                {<a name="line.540"></a>
+<FONT color="green">541</FONT>                    return upperBounds;<a name="line.541"></a>
+<FONT color="green">542</FONT>                }<a name="line.542"></a>
+<FONT color="green">543</FONT>    <a name="line.543"></a>
+<FONT color="green">544</FONT>                public Type[] getLowerBounds()<a name="line.544"></a>
+<FONT color="green">545</FONT>                {<a name="line.545"></a>
+<FONT color="green">546</FONT>                    return lowerBounds;<a name="line.546"></a>
+<FONT color="green">547</FONT>                }<a name="line.547"></a>
+<FONT color="green">548</FONT>    <a name="line.548"></a>
+<FONT color="green">549</FONT>                @Override<a name="line.549"></a>
+<FONT color="green">550</FONT>                public String toString()<a name="line.550"></a>
+<FONT color="green">551</FONT>                {<a name="line.551"></a>
+<FONT color="green">552</FONT>                    return GenericsUtils.toString(this);<a name="line.552"></a>
+<FONT color="green">553</FONT>                }<a name="line.553"></a>
+<FONT color="green">554</FONT>            };<a name="line.554"></a>
+<FONT color="green">555</FONT>        }<a name="line.555"></a>
+<FONT color="green">556</FONT>    <a name="line.556"></a>
+<FONT color="green">557</FONT>        static String toString(ParameterizedType pt)<a name="line.557"></a>
+<FONT color="green">558</FONT>        {<a name="line.558"></a>
+<FONT color="green">559</FONT>            String s = toString(pt.getActualTypeArguments());<a name="line.559"></a>
+<FONT color="green">560</FONT>            return String.format("%s&lt;%s&gt;", toString(pt.getRawType()), s);<a name="line.560"></a>
+<FONT color="green">561</FONT>        }<a name="line.561"></a>
+<FONT color="green">562</FONT>    <a name="line.562"></a>
+<FONT color="green">563</FONT>        static String toString(GenericArrayType gat)<a name="line.563"></a>
+<FONT color="green">564</FONT>        {<a name="line.564"></a>
+<FONT color="green">565</FONT>            return String.format("%s[]", toString(gat.getGenericComponentType()));<a name="line.565"></a>
+<FONT color="green">566</FONT>        }<a name="line.566"></a>
+<FONT color="green">567</FONT>    <a name="line.567"></a>
+<FONT color="green">568</FONT>        static String toString(WildcardType wt)<a name="line.568"></a>
+<FONT color="green">569</FONT>        {<a name="line.569"></a>
+<FONT color="green">570</FONT>            final boolean isSuper = wt.getLowerBounds().length &gt; 0;<a name="line.570"></a>
+<FONT color="green">571</FONT>            return String.format("? %s %s",<a name="line.571"></a>
+<FONT color="green">572</FONT>                    isSuper ? "super" : "extends",<a name="line.572"></a>
+<FONT color="green">573</FONT>                    isSuper ? toString(wt.getLowerBounds()) : toString(wt.getLowerBounds()));<a name="line.573"></a>
+<FONT color="green">574</FONT>        }<a name="line.574"></a>
+<FONT color="green">575</FONT>    <a name="line.575"></a>
+<FONT color="green">576</FONT>        static String toString(Type[] types)<a name="line.576"></a>
+<FONT color="green">577</FONT>        {<a name="line.577"></a>
+<FONT color="green">578</FONT>            StringBuilder sb = new StringBuilder();<a name="line.578"></a>
+<FONT color="green">579</FONT>            for ( Type t : types )<a name="line.579"></a>
+<FONT color="green">580</FONT>            {<a name="line.580"></a>
+<FONT color="green">581</FONT>                sb.append(toString(t)).append(", ");<a name="line.581"></a>
+<FONT color="green">582</FONT>            }<a name="line.582"></a>
+<FONT color="green">583</FONT>            return sb.substring(0, sb.length() - 2);// drop last ,<a name="line.583"></a>
+<FONT color="green">584</FONT>        }<a name="line.584"></a>
+<FONT color="green">585</FONT>    <a name="line.585"></a>
+<FONT color="green">586</FONT>        /**<a name="line.586"></a>
+<FONT color="green">587</FONT>         * Find the index of the TypeVariable in the classes parameters. The offset can be used on a subclass to find<a name="line.587"></a>
+<FONT color="green">588</FONT>         * the actual type.<a name="line.588"></a>
+<FONT color="green">589</FONT>         *<a name="line.589"></a>
+<FONT color="green">590</FONT>         * @param typeVariable - the type variable in question.<a name="line.590"></a>
+<FONT color="green">591</FONT>         * @return the index of the type variable in it's declaring class/method/constructor's type parameters.<a name="line.591"></a>
+<FONT color="green">592</FONT>         */<a name="line.592"></a>
+<FONT color="green">593</FONT>        private static int getTypeVariableIndex(final TypeVariable typeVariable)<a name="line.593"></a>
+<FONT color="green">594</FONT>        {<a name="line.594"></a>
+<FONT color="green">595</FONT>            // the label from the class (the T in List&lt;T&gt;, the K or V in Map&lt;K,V&gt;, etc)<a name="line.595"></a>
+<FONT color="green">596</FONT>            final String typeVarName = typeVariable.getName();<a name="line.596"></a>
+<FONT color="green">597</FONT>            final TypeVariable[] typeParameters = typeVariable.getGenericDeclaration().getTypeParameters();<a name="line.597"></a>
+<FONT color="green">598</FONT>            for (int typeArgumentIndex = 0; typeArgumentIndex &lt; typeParameters.length; typeArgumentIndex++)<a name="line.598"></a>
+<FONT color="green">599</FONT>            {<a name="line.599"></a>
+<FONT color="green">600</FONT>                // The .equals for TypeVariable may not be compatible, a name check should be sufficient.<a name="line.600"></a>
+<FONT color="green">601</FONT>                if (typeParameters[typeArgumentIndex].getName().equals(typeVarName))<a name="line.601"></a>
+<FONT color="green">602</FONT>                    return typeArgumentIndex;<a name="line.602"></a>
+<FONT color="green">603</FONT>            }<a name="line.603"></a>
+<FONT color="green">604</FONT>    <a name="line.604"></a>
+<FONT color="green">605</FONT>            // The only way this could happen is if the TypeVariable is hand built incorrectly, or it's corrupted.<a name="line.605"></a>
+<FONT color="green">606</FONT>            throw new RuntimeException(<a name="line.606"></a>
+<FONT color="green">607</FONT>                    String.format("%s does not have a TypeVariable matching %s", typeVariable.getGenericDeclaration(), typeVariable));<a name="line.607"></a>
+<FONT color="green">608</FONT>        }<a name="line.608"></a>
+<FONT color="green">609</FONT>    }<a name="line.609"></a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</PRE>
+</BODY>
+</HTML>

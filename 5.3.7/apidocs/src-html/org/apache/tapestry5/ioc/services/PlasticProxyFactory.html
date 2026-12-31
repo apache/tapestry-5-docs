@@ -1,0 +1,173 @@
+<HTML>
+<BODY BGCOLOR="white">
+<PRE>
+<FONT color="green">001</FONT>    // Copyright 2011, 2012 The Apache Software Foundation<a name="line.1"></a>
+<FONT color="green">002</FONT>    //<a name="line.2"></a>
+<FONT color="green">003</FONT>    // Licensed under the Apache License, Version 2.0 (the "License");<a name="line.3"></a>
+<FONT color="green">004</FONT>    // you may not use this file except in compliance with the License.<a name="line.4"></a>
+<FONT color="green">005</FONT>    // You may obtain a copy of the License at<a name="line.5"></a>
+<FONT color="green">006</FONT>    //<a name="line.6"></a>
+<FONT color="green">007</FONT>    // http://www.apache.org/licenses/LICENSE-2.0<a name="line.7"></a>
+<FONT color="green">008</FONT>    //<a name="line.8"></a>
+<FONT color="green">009</FONT>    // Unless required by applicable law or agreed to in writing, software<a name="line.9"></a>
+<FONT color="green">010</FONT>    // distributed under the License is distributed on an "AS IS" BASIS,<a name="line.10"></a>
+<FONT color="green">011</FONT>    // WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.<a name="line.11"></a>
+<FONT color="green">012</FONT>    // See the License for the specific language governing permissions and<a name="line.12"></a>
+<FONT color="green">013</FONT>    // limitations under the License.<a name="line.13"></a>
+<FONT color="green">014</FONT>    <a name="line.14"></a>
+<FONT color="green">015</FONT>    package org.apache.tapestry5.ioc.services;<a name="line.15"></a>
+<FONT color="green">016</FONT>    <a name="line.16"></a>
+<FONT color="green">017</FONT>    import org.apache.tapestry5.ioc.Location;<a name="line.17"></a>
+<FONT color="green">018</FONT>    import org.apache.tapestry5.ioc.ObjectCreator;<a name="line.18"></a>
+<FONT color="green">019</FONT>    import org.apache.tapestry5.plastic.ClassInstantiator;<a name="line.19"></a>
+<FONT color="green">020</FONT>    import org.apache.tapestry5.plastic.PlasticClassListenerHub;<a name="line.20"></a>
+<FONT color="green">021</FONT>    import org.apache.tapestry5.plastic.PlasticClassTransformation;<a name="line.21"></a>
+<FONT color="green">022</FONT>    import org.apache.tapestry5.plastic.PlasticClassTransformer;<a name="line.22"></a>
+<FONT color="green">023</FONT>    <a name="line.23"></a>
+<FONT color="green">024</FONT>    import java.lang.reflect.Constructor;<a name="line.24"></a>
+<FONT color="green">025</FONT>    import java.lang.reflect.Method;<a name="line.25"></a>
+<FONT color="green">026</FONT>    <a name="line.26"></a>
+<FONT color="green">027</FONT>    /**<a name="line.27"></a>
+<FONT color="green">028</FONT>     * A service used to create proxies of varying types. As a secondary concern, manages to identify the<a name="line.28"></a>
+<FONT color="green">029</FONT>     * location of methods and constructors, which is important for exception reporting.<a name="line.29"></a>
+<FONT color="green">030</FONT>     *<a name="line.30"></a>
+<FONT color="green">031</FONT>     * @since 5.3<a name="line.31"></a>
+<FONT color="green">032</FONT>     */<a name="line.32"></a>
+<FONT color="green">033</FONT>    public interface PlasticProxyFactory extends PlasticClassListenerHub<a name="line.33"></a>
+<FONT color="green">034</FONT>    {<a name="line.34"></a>
+<FONT color="green">035</FONT>        /**<a name="line.35"></a>
+<FONT color="green">036</FONT>         * Returns the class loader used when creating new classes, this is a child class loader<a name="line.36"></a>
+<FONT color="green">037</FONT>         * of another class loader (usually, the thread's context class loader).<a name="line.37"></a>
+<FONT color="green">038</FONT>         */<a name="line.38"></a>
+<FONT color="green">039</FONT>        ClassLoader getClassLoader();<a name="line.39"></a>
+<FONT color="green">040</FONT>    <a name="line.40"></a>
+<FONT color="green">041</FONT>        /**<a name="line.41"></a>
+<FONT color="green">042</FONT>         * Creates a proxy object that implements the indicated interface, then invokes the callback to further<a name="line.42"></a>
+<FONT color="green">043</FONT>         * configure the proxy.<a name="line.43"></a>
+<FONT color="green">044</FONT>         *<a name="line.44"></a>
+<FONT color="green">045</FONT>         * @param interfaceType<a name="line.45"></a>
+<FONT color="green">046</FONT>         *         interface implemented by proxy<a name="line.46"></a>
+<FONT color="green">047</FONT>         * @param callback<a name="line.47"></a>
+<FONT color="green">048</FONT>         *         configures the proxy<a name="line.48"></a>
+<FONT color="green">049</FONT>         * @return instantiator that can be used to create an instance of the proxy class<a name="line.49"></a>
+<FONT color="green">050</FONT>         */<a name="line.50"></a>
+<FONT color="green">051</FONT>        &lt;T&gt; ClassInstantiator&lt;T&gt; createProxy(Class&lt;T&gt; interfaceType, PlasticClassTransformer callback);<a name="line.51"></a>
+<FONT color="green">052</FONT>    <a name="line.52"></a>
+<FONT color="green">053</FONT>        /**<a name="line.53"></a>
+<FONT color="green">054</FONT>         * Creates the underlying {@link PlasticClassTransformation} for an interface proxy. This should only be<a name="line.54"></a>
+<FONT color="green">055</FONT>         * used in the cases where encapsulating the PlasticClass construction into a {@linkplain PlasticClassTransformer<a name="line.55"></a>
+<FONT color="green">056</FONT>         * callback} is not feasible (which is the case for some of the older APIs inside Tapestry IoC).<a name="line.56"></a>
+<FONT color="green">057</FONT>         *<a name="line.57"></a>
+<FONT color="green">058</FONT>         * @param interfaceType<a name="line.58"></a>
+<FONT color="green">059</FONT>         *         class proxy will extend from<a name="line.59"></a>
+<FONT color="green">060</FONT>         * @return transformation from which an instantiator may be created<a name="line.60"></a>
+<FONT color="green">061</FONT>         */<a name="line.61"></a>
+<FONT color="green">062</FONT>        &lt;T&gt; PlasticClassTransformation&lt;T&gt; createProxyTransformation(Class&lt;T&gt; interfaceType);<a name="line.62"></a>
+<FONT color="green">063</FONT>    <a name="line.63"></a>
+<FONT color="green">064</FONT>        /**<a name="line.64"></a>
+<FONT color="green">065</FONT>         * Creates a proxy instance that delegates all methods through a corresponding<a name="line.65"></a>
+<FONT color="green">066</FONT>         * ObjectCreator. Each method invocation on the proxy will route through {@link ObjectCreator#createObject()} (the<a name="line.66"></a>
+<FONT color="green">067</FONT>         * creator implementation may decide to<a name="line.67"></a>
+<FONT color="green">068</FONT>         * cache the return value as appropriate).<a name="line.68"></a>
+<FONT color="green">069</FONT>         *<a name="line.69"></a>
+<FONT color="green">070</FONT>         * @param &lt;T&gt;<a name="line.70"></a>
+<FONT color="green">071</FONT>         *         type of proxy<a name="line.71"></a>
+<FONT color="green">072</FONT>         * @param interfaceType<a name="line.72"></a>
+<FONT color="green">073</FONT>         *         interface class for proxy<a name="line.73"></a>
+<FONT color="green">074</FONT>         * @param creator<a name="line.74"></a>
+<FONT color="green">075</FONT>         *         object responsible for creating the real object<a name="line.75"></a>
+<FONT color="green">076</FONT>         * @param description<a name="line.76"></a>
+<FONT color="green">077</FONT>         *         the &lt;code&gt;toString()&lt;/code&gt; of the proxy<a name="line.77"></a>
+<FONT color="green">078</FONT>         * @return proxy instance<a name="line.78"></a>
+<FONT color="green">079</FONT>         */<a name="line.79"></a>
+<FONT color="green">080</FONT>        &lt;T&gt; T createProxy(Class&lt;T&gt; interfaceType, ObjectCreator&lt;T&gt; creator, String description);<a name="line.80"></a>
+<FONT color="green">081</FONT>    <a name="line.81"></a>
+<FONT color="green">082</FONT>        /**<a name="line.82"></a>
+<FONT color="green">083</FONT>         * Converts a method to a {@link Location}, which includes information about the source file name and line number.<a name="line.83"></a>
+<FONT color="green">084</FONT>         *<a name="line.84"></a>
+<FONT color="green">085</FONT>         * @param method<a name="line.85"></a>
+<FONT color="green">086</FONT>         *         to look up<a name="line.86"></a>
+<FONT color="green">087</FONT>         * @return the location (identifying the method and possibly, the line number within the method)<a name="line.87"></a>
+<FONT color="green">088</FONT>         */<a name="line.88"></a>
+<FONT color="green">089</FONT>        Location getMethodLocation(Method method);<a name="line.89"></a>
+<FONT color="green">090</FONT>    <a name="line.90"></a>
+<FONT color="green">091</FONT>        /**<a name="line.91"></a>
+<FONT color="green">092</FONT>         * Return a string representation for the constructor (including class and parameters) and (if available) file name<a name="line.92"></a>
+<FONT color="green">093</FONT>         * and line number.<a name="line.93"></a>
+<FONT color="green">094</FONT>         *<a name="line.94"></a>
+<FONT color="green">095</FONT>         * @return the location (identifying the constructor and possibly, the line number within the method)<a name="line.95"></a>
+<FONT color="green">096</FONT>         */<a name="line.96"></a>
+<FONT color="green">097</FONT>        Location getConstructorLocation(Constructor constructor);<a name="line.97"></a>
+<FONT color="green">098</FONT>    <a name="line.98"></a>
+<FONT color="green">099</FONT>        /**<a name="line.99"></a>
+<FONT color="green">100</FONT>         * Clears any cached information stored by the proxy factory; this is useful in Tapestry development mode<a name="line.100"></a>
+<FONT color="green">101</FONT>         * when a class loader may have been discarded (because the proxy factory may indirectly keep references<a name="line.101"></a>
+<FONT color="green">102</FONT>         * to classes loaded by the old class loader).<a name="line.102"></a>
+<FONT color="green">103</FONT>         *<a name="line.103"></a>
+<FONT color="green">104</FONT>         * @since 5.3.3<a name="line.104"></a>
+<FONT color="green">105</FONT>         */<a name="line.105"></a>
+<FONT color="green">106</FONT>        void clearCache();<a name="line.106"></a>
+<FONT color="green">107</FONT>    }<a name="line.107"></a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</PRE>
+</BODY>
+</HTML>

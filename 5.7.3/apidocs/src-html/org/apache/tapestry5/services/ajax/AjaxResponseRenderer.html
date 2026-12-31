@@ -1,0 +1,172 @@
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+<title>Source code</title>
+<link rel="stylesheet" type="text/css" href="../../../../../../stylesheet7.css" title="Style">
+</head>
+<body>
+<main role="main">
+<div class="sourceContainer">
+<pre><span class="sourceLineNo">001</span><a id="line.1">// Licensed under the Apache License, Version 2.0 (the "License");</a>
+<span class="sourceLineNo">002</span><a id="line.2">// you may not use this file except in compliance with the License.</a>
+<span class="sourceLineNo">003</span><a id="line.3">// You may obtain a copy of the License at</a>
+<span class="sourceLineNo">004</span><a id="line.4">//</a>
+<span class="sourceLineNo">005</span><a id="line.5">// http://www.apache.org/licenses/LICENSE-2.0</a>
+<span class="sourceLineNo">006</span><a id="line.6">//</a>
+<span class="sourceLineNo">007</span><a id="line.7">// Unless required by applicable law or agreed to in writing, software</a>
+<span class="sourceLineNo">008</span><a id="line.8">// distributed under the License is distributed on an "AS IS" BASIS,</a>
+<span class="sourceLineNo">009</span><a id="line.9">// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</a>
+<span class="sourceLineNo">010</span><a id="line.10">// See the License for the specific language governing permissions and</a>
+<span class="sourceLineNo">011</span><a id="line.11">// limitations under the License.</a>
+<span class="sourceLineNo">012</span><a id="line.12"></a>
+<span class="sourceLineNo">013</span><a id="line.13">package org.apache.tapestry5.services.ajax;</a>
+<span class="sourceLineNo">014</span><a id="line.14"></a>
+<span class="sourceLineNo">015</span><a id="line.15">import org.apache.tapestry5.ClientBodyElement;</a>
+<span class="sourceLineNo">016</span><a id="line.16">import org.apache.tapestry5.services.PartialMarkupRendererFilter;</a>
+<span class="sourceLineNo">017</span><a id="line.17"></a>
+<span class="sourceLineNo">018</span><a id="line.18">/**</a>
+<span class="sourceLineNo">019</span><a id="line.19"> * Manages the rendering of a partial page render as part of an Ajax response. This replaces</a>
+<span class="sourceLineNo">020</span><a id="line.20"> * the {@link org.apache.tapestry5.ajax.MultiZoneUpdate} introduced in Tapestry 5.1. Much of the API is used to</a>
+<span class="sourceLineNo">021</span><a id="line.21"> * queue behaviors that take effect when {@linkplain org.apache.tapestry5.services.PartialMarkupRenderer partial markup rendering takes place}.</a>
+<span class="sourceLineNo">022</span><a id="line.22"> *</a>
+<span class="sourceLineNo">023</span><a id="line.23"> * The implementation of this class provides {@link org.apache.tapestry5.services.PartialMarkupRendererFilter} to</a>
+<span class="sourceLineNo">024</span><a id="line.24"> * the {@link org.apache.tapestry5.internal.services.PageRenderQueue}.</a>
+<span class="sourceLineNo">025</span><a id="line.25"> *</a>
+<span class="sourceLineNo">026</span><a id="line.26"> * @since 5.3</a>
+<span class="sourceLineNo">027</span><a id="line.27"> */</a>
+<span class="sourceLineNo">028</span><a id="line.28">public interface AjaxResponseRenderer</a>
+<span class="sourceLineNo">029</span><a id="line.29">{</a>
+<span class="sourceLineNo">030</span><a id="line.30">    /**</a>
+<span class="sourceLineNo">031</span><a id="line.31">     * Queues the renderer to render markup for the client-side element with the provided id.</a>
+<span class="sourceLineNo">032</span><a id="line.32">     *</a>
+<span class="sourceLineNo">033</span><a id="line.33">     * @param clientId</a>
+<span class="sourceLineNo">034</span><a id="line.34">     *         client id of zone to update with the content from the renderer</a>
+<span class="sourceLineNo">035</span><a id="line.35">     * @param renderer</a>
+<span class="sourceLineNo">036</span><a id="line.36">     *         a {@link org.apache.tapestry5.Block}, {@link org.apache.tapestry5.runtime.Component} or other object that can be</a>
+<span class="sourceLineNo">037</span><a id="line.37">     *         {@linkplain org.apache.tapestry5.commons.services.TypeCoercer coerced} to  {@link org.apache.tapestry5.runtime.RenderCommand}.</a>
+<span class="sourceLineNo">038</span><a id="line.38">     * @return the renderer, for a fluid interface</a>
+<span class="sourceLineNo">039</span><a id="line.39">     */</a>
+<span class="sourceLineNo">040</span><a id="line.40">    AjaxResponseRenderer addRender(String clientId, Object renderer);</a>
+<span class="sourceLineNo">041</span><a id="line.41"></a>
+<span class="sourceLineNo">042</span><a id="line.42">    /**</a>
+<span class="sourceLineNo">043</span><a id="line.43">     * Queues an update to the zone, using the zone's body as the new content.</a>
+<span class="sourceLineNo">044</span><a id="line.44">     *</a>
+<span class="sourceLineNo">045</span><a id="line.45">     * @param zone</a>
+<span class="sourceLineNo">046</span><a id="line.46">     *         the element that contains both a client id and a body (this is primarily used to represent a {@link org.apache.tapestry5.corelib.components.Zone} component).</a>
+<span class="sourceLineNo">047</span><a id="line.47">     * @return this renderer, for a fluid interface</a>
+<span class="sourceLineNo">048</span><a id="line.48">     */</a>
+<span class="sourceLineNo">049</span><a id="line.49">    AjaxResponseRenderer addRender(ClientBodyElement zone);</a>
+<span class="sourceLineNo">050</span><a id="line.50"></a>
+<span class="sourceLineNo">051</span><a id="line.51">    /**</a>
+<span class="sourceLineNo">052</span><a id="line.52">     * Queues a callback to execute during the partial markup render. The callback is {@linkplain #addFilter(org.apache.tapestry5.services.PartialMarkupRendererFilter) added as a filter}; the</a>
+<span class="sourceLineNo">053</span><a id="line.53">     * callback is invoked before the rest of the rendering pipeline is invoked.</a>
+<span class="sourceLineNo">054</span><a id="line.54">     *</a>
+<span class="sourceLineNo">055</span><a id="line.55">     * @param callback</a>
+<span class="sourceLineNo">056</span><a id="line.56">     *         object to be invoked</a>
+<span class="sourceLineNo">057</span><a id="line.57">     * @return this renderer, for a fluid interface</a>
+<span class="sourceLineNo">058</span><a id="line.58">     */</a>
+<span class="sourceLineNo">059</span><a id="line.59">    AjaxResponseRenderer addCallback(JavaScriptCallback callback);</a>
+<span class="sourceLineNo">060</span><a id="line.60"></a>
+<span class="sourceLineNo">061</span><a id="line.61">    /**</a>
+<span class="sourceLineNo">062</span><a id="line.62">     * Queues a callback to execute during the partial markup render. . The callback is {@linkplain #addFilter(org.apache.tapestry5.services.PartialMarkupRendererFilter) added as a filter}; the</a>
+<span class="sourceLineNo">063</span><a id="line.63">     * callback is invoked before the rest of the rendering pipeline is invoked.</a>
+<span class="sourceLineNo">064</span><a id="line.64">     *</a>
+<span class="sourceLineNo">065</span><a id="line.65">     * @param callback</a>
+<span class="sourceLineNo">066</span><a id="line.66">     *         object to be invoked</a>
+<span class="sourceLineNo">067</span><a id="line.67">     * @return this renderer, for a fluid interface</a>
+<span class="sourceLineNo">068</span><a id="line.68">     */</a>
+<span class="sourceLineNo">069</span><a id="line.69">    AjaxResponseRenderer addCallback(Runnable callback);</a>
+<span class="sourceLineNo">070</span><a id="line.70"></a>
+<span class="sourceLineNo">071</span><a id="line.71">    /**</a>
+<span class="sourceLineNo">072</span><a id="line.72">     * Adds a rendering filter.  Dynamically added filters are only in place during the handling of the current request, and come after any filters</a>
+<span class="sourceLineNo">073</span><a id="line.73">     * contributed to the {@link org.apache.tapestry5.services.PartialMarkupRenderer} service.</a>
+<span class="sourceLineNo">074</span><a id="line.74">     *</a>
+<span class="sourceLineNo">075</span><a id="line.75">     * @return this renderer, for a fluid interface</a>
+<span class="sourceLineNo">076</span><a id="line.76">     */</a>
+<span class="sourceLineNo">077</span><a id="line.77">    AjaxResponseRenderer addFilter(PartialMarkupRendererFilter filter);</a>
+<span class="sourceLineNo">078</span><a id="line.78"></a>
+<span class="sourceLineNo">079</span><a id="line.79">    /**</a>
+<span class="sourceLineNo">080</span><a id="line.80">     * Queues a callback to execute during the partial markup render. The callback is {@linkplain #addFilter(org.apache.tapestry5.services.PartialMarkupRendererFilter) added as a filter};</a>
+<span class="sourceLineNo">081</span><a id="line.81">     * the callback is invoked before the rest of the rendering pipeline is invoked.</a>
+<span class="sourceLineNo">082</span><a id="line.82">     *</a>
+<span class="sourceLineNo">083</span><a id="line.83">     * @param callback</a>
+<span class="sourceLineNo">084</span><a id="line.84">     *         object o be invoked</a>
+<span class="sourceLineNo">085</span><a id="line.85">     * @return this renderer, for a fluid interface</a>
+<span class="sourceLineNo">086</span><a id="line.86">     */</a>
+<span class="sourceLineNo">087</span><a id="line.87">    AjaxResponseRenderer addCallback(JSONCallback callback);</a>
+<span class="sourceLineNo">088</span><a id="line.88"></a>
+<span class="sourceLineNo">089</span><a id="line.89">    /**</a>
+<span class="sourceLineNo">090</span><a id="line.90">     * Initializes partial response rendering by identifying the page "responsible" for the response. This is mostly</a>
+<span class="sourceLineNo">091</span><a id="line.91">     * used for selecting the character set for the response.</a>
+<span class="sourceLineNo">092</span><a id="line.92">     *</a>
+<span class="sourceLineNo">093</span><a id="line.93">     * @param pageName</a>
+<span class="sourceLineNo">094</span><a id="line.94">     *         identifies page to render</a>
+<span class="sourceLineNo">095</span><a id="line.95">     * @since 5.4</a>
+<span class="sourceLineNo">096</span><a id="line.96">     */</a>
+<span class="sourceLineNo">097</span><a id="line.97">    void setupPartial(String pageName);</a>
+<span class="sourceLineNo">098</span><a id="line.98">}</a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</pre>
+</div>
+</main>
+</body>
+</html>

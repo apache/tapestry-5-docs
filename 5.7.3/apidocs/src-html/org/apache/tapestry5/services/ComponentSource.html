@@ -1,0 +1,149 @@
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+<title>Source code</title>
+<link rel="stylesheet" type="text/css" href="../../../../../stylesheet7.css" title="Style">
+</head>
+<body>
+<main role="main">
+<div class="sourceContainer">
+<pre><span class="sourceLineNo">001</span><a id="line.1">// Copyright 2006, 2007, 2008 The Apache Software Foundation</a>
+<span class="sourceLineNo">002</span><a id="line.2">//</a>
+<span class="sourceLineNo">003</span><a id="line.3">// Licensed under the Apache License, Version 2.0 (the "License");</a>
+<span class="sourceLineNo">004</span><a id="line.4">// you may not use this file except in compliance with the License.</a>
+<span class="sourceLineNo">005</span><a id="line.5">// You may obtain a copy of the License at</a>
+<span class="sourceLineNo">006</span><a id="line.6">//</a>
+<span class="sourceLineNo">007</span><a id="line.7">// http://www.apache.org/licenses/LICENSE-2.0</a>
+<span class="sourceLineNo">008</span><a id="line.8">//</a>
+<span class="sourceLineNo">009</span><a id="line.9">// Unless required by applicable law or agreed to in writing, software</a>
+<span class="sourceLineNo">010</span><a id="line.10">// distributed under the License is distributed on an "AS IS" BASIS,</a>
+<span class="sourceLineNo">011</span><a id="line.11">// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</a>
+<span class="sourceLineNo">012</span><a id="line.12">// See the License for the specific language governing permissions and</a>
+<span class="sourceLineNo">013</span><a id="line.13">// limitations under the License.</a>
+<span class="sourceLineNo">014</span><a id="line.14"></a>
+<span class="sourceLineNo">015</span><a id="line.15">package org.apache.tapestry5.services;</a>
+<span class="sourceLineNo">016</span><a id="line.16"></a>
+<span class="sourceLineNo">017</span><a id="line.17">import org.apache.tapestry5.EventConstants;</a>
+<span class="sourceLineNo">018</span><a id="line.18">import org.apache.tapestry5.http.services.Dispatcher;</a>
+<span class="sourceLineNo">019</span><a id="line.19">import org.apache.tapestry5.http.services.RequestGlobals;</a>
+<span class="sourceLineNo">020</span><a id="line.20">import org.apache.tapestry5.runtime.Component;</a>
+<span class="sourceLineNo">021</span><a id="line.21"></a>
+<span class="sourceLineNo">022</span><a id="line.22">/**</a>
+<span class="sourceLineNo">023</span><a id="line.23"> * Used by classes that need to retrieve a component by its complete id, or a page by its logical page name or root</a>
+<span class="sourceLineNo">024</span><a id="line.24"> * component class. The complete id is the logical name of the containing page, a colon, and the nested component id. It</a>
+<span class="sourceLineNo">025</span><a id="line.25"> * may also just be the page name (for the root component of a page).</a>
+<span class="sourceLineNo">026</span><a id="line.26"> */</a>
+<span class="sourceLineNo">027</span><a id="line.27">public interface ComponentSource</a>
+<span class="sourceLineNo">028</span><a id="line.28">{</a>
+<span class="sourceLineNo">029</span><a id="line.29">    /**</a>
+<span class="sourceLineNo">030</span><a id="line.30">     * Gets a component by its {@linkplain org.apache.tapestry5.ComponentResourcesCommon#getCompleteId() complete id}.</a>
+<span class="sourceLineNo">031</span><a id="line.31">     * If the component id is for a mixin, then the mixin attached to the component will be returned. A mixin's complete</a>
+<span class="sourceLineNo">032</span><a id="line.32">     * id is its container's complete id, suffixed with "$" and the mixin's id (its simple class name).</a>
+<span class="sourceLineNo">033</span><a id="line.33">     * </a>
+<span class="sourceLineNo">034</span><a id="line.34">     * @param completeId</a>
+<span class="sourceLineNo">035</span><a id="line.35">     *            complete component id (case insensitive)</a>
+<span class="sourceLineNo">036</span><a id="line.36">     * @return the component</a>
+<span class="sourceLineNo">037</span><a id="line.37">     * @throws IllegalArgumentException</a>
+<span class="sourceLineNo">038</span><a id="line.38">     *             if the component can not be found</a>
+<span class="sourceLineNo">039</span><a id="line.39">     * @see org.apache.tapestry5.ComponentResourcesCommon#getCompleteId()</a>
+<span class="sourceLineNo">040</span><a id="line.40">     */</a>
+<span class="sourceLineNo">041</span><a id="line.41">    Component getComponent(String completeId);</a>
+<span class="sourceLineNo">042</span><a id="line.42"></a>
+<span class="sourceLineNo">043</span><a id="line.43">    /**</a>
+<span class="sourceLineNo">044</span><a id="line.44">     * Returns the page identified by its logical page name. A logical page name is the short form of a page name often</a>
+<span class="sourceLineNo">045</span><a id="line.45">     * emebedded into URLs.</a>
+<span class="sourceLineNo">046</span><a id="line.46">     * </a>
+<span class="sourceLineNo">047</span><a id="line.47">     * @param pageName</a>
+<span class="sourceLineNo">048</span><a id="line.48">     *            the logical page name</a>
+<span class="sourceLineNo">049</span><a id="line.49">     * @return the corresponding page's root component</a>
+<span class="sourceLineNo">050</span><a id="line.50">     * @throws IllegalArgumentException</a>
+<span class="sourceLineNo">051</span><a id="line.51">     *             if the page can not be found</a>
+<span class="sourceLineNo">052</span><a id="line.52">     */</a>
+<span class="sourceLineNo">053</span><a id="line.53">    Component getPage(String pageName);</a>
+<span class="sourceLineNo">054</span><a id="line.54"></a>
+<span class="sourceLineNo">055</span><a id="line.55">    /**</a>
+<span class="sourceLineNo">056</span><a id="line.56">     * A convienience for obtaining a page instance via a class instance. This is provided so as to be refactoring</a>
+<span class="sourceLineNo">057</span><a id="line.57">     * safe. The pageClass is simply converted to a class name and this is used to locate a page instance.</a>
+<span class="sourceLineNo">058</span><a id="line.58">     * </a>
+<span class="sourceLineNo">059</span><a id="line.59">     * @param pageClass</a>
+<span class="sourceLineNo">060</span><a id="line.60">     *            used to locate the page instance</a>
+<span class="sourceLineNo">061</span><a id="line.61">     * @return the page instance</a>
+<span class="sourceLineNo">062</span><a id="line.62">     */</a>
+<span class="sourceLineNo">063</span><a id="line.63">    Component getPage(Class pageClass);</a>
+<span class="sourceLineNo">064</span><a id="line.64"></a>
+<span class="sourceLineNo">065</span><a id="line.65">    /**</a>
+<span class="sourceLineNo">066</span><a id="line.66">     * Returns the &lt;em&gt;active page&lt;/em&gt;, as defined by {@link RequestGlobals#getActivePageName()}. This is the primary</a>
+<span class="sourceLineNo">067</span><a id="line.67">     * page for handling the current request, the page which will be {@linkplain EventConstants#ACTIVATE activated} for</a>
+<span class="sourceLineNo">068</span><a id="line.68">     * the request.</a>
+<span class="sourceLineNo">069</span><a id="line.69">     * The identity of the active page is not known until the correct {@link Dispatcher} determines this.</a>
+<span class="sourceLineNo">070</span><a id="line.70">     * </a>
+<span class="sourceLineNo">071</span><a id="line.71">     * @return the active page, or null if no active page is yet identified</a>
+<span class="sourceLineNo">072</span><a id="line.72">     * @since 5.2.0</a>
+<span class="sourceLineNo">073</span><a id="line.73">     */</a>
+<span class="sourceLineNo">074</span><a id="line.74">    Component getActivePage();</a>
+<span class="sourceLineNo">075</span><a id="line.75">}</a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</pre>
+</div>
+</main>
+</body>
+</html>

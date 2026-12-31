@@ -1,0 +1,432 @@
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+<title>Source code</title>
+<link rel="stylesheet" type="text/css" href="../../../../../../stylesheet7.css" title="Style">
+</head>
+<body>
+<main role="main">
+<div class="sourceContainer">
+<pre><span class="sourceLineNo">001</span><a id="line.1">// Licensed under the Apache License, Version 2.0 (the "License");</a>
+<span class="sourceLineNo">002</span><a id="line.2">// you may not use this file except in compliance with the License.</a>
+<span class="sourceLineNo">003</span><a id="line.3">// You may obtain a copy of the License at</a>
+<span class="sourceLineNo">004</span><a id="line.4">//</a>
+<span class="sourceLineNo">005</span><a id="line.5">// http://www.apache.org/licenses/LICENSE-2.0</a>
+<span class="sourceLineNo">006</span><a id="line.6">//</a>
+<span class="sourceLineNo">007</span><a id="line.7">// Unless required by applicable law or agreed to in writing, software</a>
+<span class="sourceLineNo">008</span><a id="line.8">// distributed under the License is distributed on an "AS IS" BASIS,</a>
+<span class="sourceLineNo">009</span><a id="line.9">// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</a>
+<span class="sourceLineNo">010</span><a id="line.10">// See the License for the specific language governing permissions and</a>
+<span class="sourceLineNo">011</span><a id="line.11">// limitations under the License.</a>
+<span class="sourceLineNo">012</span><a id="line.12"></a>
+<span class="sourceLineNo">013</span><a id="line.13">package org.apache.tapestry5.corelib.components;</a>
+<span class="sourceLineNo">014</span><a id="line.14"></a>
+<span class="sourceLineNo">015</span><a id="line.15">import org.apache.tapestry5.*;</a>
+<span class="sourceLineNo">016</span><a id="line.16">import org.apache.tapestry5.annotations.Events;</a>
+<span class="sourceLineNo">017</span><a id="line.17">import org.apache.tapestry5.annotations.Import;</a>
+<span class="sourceLineNo">018</span><a id="line.18">import org.apache.tapestry5.annotations.Parameter;</a>
+<span class="sourceLineNo">019</span><a id="line.19">import org.apache.tapestry5.annotations.RequestParameter;</a>
+<span class="sourceLineNo">020</span><a id="line.20">import org.apache.tapestry5.commons.Messages;</a>
+<span class="sourceLineNo">021</span><a id="line.21">import org.apache.tapestry5.corelib.base.AbstractField;</a>
+<span class="sourceLineNo">022</span><a id="line.22">import org.apache.tapestry5.dom.Element;</a>
+<span class="sourceLineNo">023</span><a id="line.23">import org.apache.tapestry5.ioc.annotations.Inject;</a>
+<span class="sourceLineNo">024</span><a id="line.24">import org.apache.tapestry5.ioc.annotations.Symbol;</a>
+<span class="sourceLineNo">025</span><a id="line.25">import org.apache.tapestry5.ioc.internal.util.InternalUtils;</a>
+<span class="sourceLineNo">026</span><a id="line.26">import org.apache.tapestry5.json.JSONObject;</a>
+<span class="sourceLineNo">027</span><a id="line.27">import org.apache.tapestry5.services.ComponentDefaultProvider;</a>
+<span class="sourceLineNo">028</span><a id="line.28">import org.apache.tapestry5.services.compatibility.DeprecationWarning;</a>
+<span class="sourceLineNo">029</span><a id="line.29"></a>
+<span class="sourceLineNo">030</span><a id="line.30">import java.text.DateFormat;</a>
+<span class="sourceLineNo">031</span><a id="line.31">import java.text.ParseException;</a>
+<span class="sourceLineNo">032</span><a id="line.32">import java.text.SimpleDateFormat;</a>
+<span class="sourceLineNo">033</span><a id="line.33">import java.util.Date;</a>
+<span class="sourceLineNo">034</span><a id="line.34">import java.util.Locale;</a>
+<span class="sourceLineNo">035</span><a id="line.35"></a>
+<span class="sourceLineNo">036</span><a id="line.36">/**</a>
+<span class="sourceLineNo">037</span><a id="line.37"> * A component used to collect a provided date from the user using a client-side JavaScript calendar. Non-JavaScript</a>
+<span class="sourceLineNo">038</span><a id="line.38"> * clients can simply type into a text field.</a>
+<span class="sourceLineNo">039</span><a id="line.39"> *</a>
+<span class="sourceLineNo">040</span><a id="line.40"> * One aspect here is that, because client-side JavaScript formatting and parsing is so limited, we (currently)</a>
+<span class="sourceLineNo">041</span><a id="line.41"> * use Ajax to send the user's input to the server for parsing (before raising the popup) and formatting (after closing</a>
+<span class="sourceLineNo">042</span><a id="line.42"> * the popup). Weird and inefficient, but easier than writing client-side JavaScript for that purpose.</a>
+<span class="sourceLineNo">043</span><a id="line.43"> *</a>
+<span class="sourceLineNo">044</span><a id="line.44"> * Tapestry's DateField component is a wrapper around &lt;a</a>
+<span class="sourceLineNo">045</span><a id="line.45"> * href="http://webfx.eae.net/dhtml/datepicker/datepicker.html"&gt;WebFX DatePicker&lt;/a&gt;.</a>
+<span class="sourceLineNo">046</span><a id="line.46"> *</a>
+<span class="sourceLineNo">047</span><a id="line.47"> * @tapestrydoc</a>
+<span class="sourceLineNo">048</span><a id="line.48"> * @see Form</a>
+<span class="sourceLineNo">049</span><a id="line.49"> * @see TextField</a>
+<span class="sourceLineNo">050</span><a id="line.50"> */</a>
+<span class="sourceLineNo">051</span><a id="line.51">// TODO: More testing; see https://issues.apache.org/jira/browse/TAPESTRY-1844</a>
+<span class="sourceLineNo">052</span><a id="line.52">@Import(stylesheet = "${tapestry.datepicker}/css/datepicker.css",</a>
+<span class="sourceLineNo">053</span><a id="line.53">        module = "t5/core/datefield")</a>
+<span class="sourceLineNo">054</span><a id="line.54">@Events(EventConstants.VALIDATE)</a>
+<span class="sourceLineNo">055</span><a id="line.55">public class DateField extends AbstractField</a>
+<span class="sourceLineNo">056</span><a id="line.56">{</a>
+<span class="sourceLineNo">057</span><a id="line.57">    /**</a>
+<span class="sourceLineNo">058</span><a id="line.58">     * The value parameter of a DateField must be a {@link java.util.Date}.</a>
+<span class="sourceLineNo">059</span><a id="line.59">     */</a>
+<span class="sourceLineNo">060</span><a id="line.60">    @Parameter(required = true, principal = true, autoconnect = true)</a>
+<span class="sourceLineNo">061</span><a id="line.61">    private Date value;</a>
+<span class="sourceLineNo">062</span><a id="line.62"></a>
+<span class="sourceLineNo">063</span><a id="line.63">    /**</a>
+<span class="sourceLineNo">064</span><a id="line.64">     * The format used to format &lt;em&gt;and parse&lt;/em&gt; dates. This is typically specified as a string which is coerced to a</a>
+<span class="sourceLineNo">065</span><a id="line.65">     * DateFormat. You should be aware that using a date format with a two digit year is problematic: Java (not</a>
+<span class="sourceLineNo">066</span><a id="line.66">     * Tapestry) may get confused about the century.</a>
+<span class="sourceLineNo">067</span><a id="line.67">     */</a>
+<span class="sourceLineNo">068</span><a id="line.68">    @Parameter(required = true, allowNull = false, defaultPrefix = BindingConstants.LITERAL)</a>
+<span class="sourceLineNo">069</span><a id="line.69">    private DateFormat format;</a>
+<span class="sourceLineNo">070</span><a id="line.70"></a>
+<span class="sourceLineNo">071</span><a id="line.71">    /**</a>
+<span class="sourceLineNo">072</span><a id="line.72">     * Allows the type of field to be output; normally this is "text", but can be updated to "date" or "datetime"</a>
+<span class="sourceLineNo">073</span><a id="line.73">     * as per the HTML 5 specification.</a>
+<span class="sourceLineNo">074</span><a id="line.74">     *</a>
+<span class="sourceLineNo">075</span><a id="line.75">     * @since 5.4</a>
+<span class="sourceLineNo">076</span><a id="line.76">     */</a>
+<span class="sourceLineNo">077</span><a id="line.77">    @Parameter(allowNull = false, defaultPrefix = BindingConstants.LITERAL, value = "text")</a>
+<span class="sourceLineNo">078</span><a id="line.78">    private String type;</a>
+<span class="sourceLineNo">079</span><a id="line.79"></a>
+<span class="sourceLineNo">080</span><a id="line.80">    /**</a>
+<span class="sourceLineNo">081</span><a id="line.81">     * When the &lt;code&gt;format&lt;/code&gt; parameter isn't used, this parameter defines whether the</a>
+<span class="sourceLineNo">082</span><a id="line.82">     * &lt;code&gt;DateFormat&lt;/code&gt; created by this component will be lenient or not.</a>
+<span class="sourceLineNo">083</span><a id="line.83">     * The default value of this parameter is the value of the {@link SymbolConstants#LENIENT_DATE_FORMAT}</a>
+<span class="sourceLineNo">084</span><a id="line.84">     * symbol.</a>
+<span class="sourceLineNo">085</span><a id="line.85">     *</a>
+<span class="sourceLineNo">086</span><a id="line.86">     * @see DateFormat#setLenient(boolean)</a>
+<span class="sourceLineNo">087</span><a id="line.87">     * @see SymbolConstants#LENIENT_DATE_FORMAT</a>
+<span class="sourceLineNo">088</span><a id="line.88">     * @since 5.4</a>
+<span class="sourceLineNo">089</span><a id="line.89">     */</a>
+<span class="sourceLineNo">090</span><a id="line.90">    @Parameter(principal = true)</a>
+<span class="sourceLineNo">091</span><a id="line.91">    private boolean lenient;</a>
+<span class="sourceLineNo">092</span><a id="line.92"></a>
+<span class="sourceLineNo">093</span><a id="line.93">    /**</a>
+<span class="sourceLineNo">094</span><a id="line.94">     * If true, then the text field will be hidden, and only the icon for the date picker will be visible. The default</a>
+<span class="sourceLineNo">095</span><a id="line.95">     * is false.</a>
+<span class="sourceLineNo">096</span><a id="line.96">     */</a>
+<span class="sourceLineNo">097</span><a id="line.97">    @Parameter</a>
+<span class="sourceLineNo">098</span><a id="line.98">    private boolean hideTextField;</a>
+<span class="sourceLineNo">099</span><a id="line.99"></a>
+<span class="sourceLineNo">100</span><a id="line.100">    /**</a>
+<span class="sourceLineNo">101</span><a id="line.101">     * The object that will perform input validation (which occurs after translation). The translate binding prefix is</a>
+<span class="sourceLineNo">102</span><a id="line.102">     * generally used to provide this object in a declarative fashion.</a>
+<span class="sourceLineNo">103</span><a id="line.103">     */</a>
+<span class="sourceLineNo">104</span><a id="line.104">    @Parameter(defaultPrefix = BindingConstants.VALIDATE)</a>
+<span class="sourceLineNo">105</span><a id="line.105">    @SuppressWarnings("unchecked")</a>
+<span class="sourceLineNo">106</span><a id="line.106">    private FieldValidator&lt;Object&gt; validate;</a>
+<span class="sourceLineNo">107</span><a id="line.107"></a>
+<span class="sourceLineNo">108</span><a id="line.108">    /**</a>
+<span class="sourceLineNo">109</span><a id="line.109">     * Icon used for the date field trigger button. This was used in Tapestry 5.3 and earlier and is now ignored.</a>
+<span class="sourceLineNo">110</span><a id="line.110">     *</a>
+<span class="sourceLineNo">111</span><a id="line.111">     * @deprecated Deprecated in 5.4 with no replacement. The component leverages the Twitter Bootstrap glyphicons support.</a>
+<span class="sourceLineNo">112</span><a id="line.112">     */</a>
+<span class="sourceLineNo">113</span><a id="line.113">    @Parameter(defaultPrefix = BindingConstants.ASSET)</a>
+<span class="sourceLineNo">114</span><a id="line.114">    private Asset icon;</a>
+<span class="sourceLineNo">115</span><a id="line.115"></a>
+<span class="sourceLineNo">116</span><a id="line.116">    /**</a>
+<span class="sourceLineNo">117</span><a id="line.117">     * Used to override the component's message catalog.</a>
+<span class="sourceLineNo">118</span><a id="line.118">     *</a>
+<span class="sourceLineNo">119</span><a id="line.119">     * @since 5.2.0.0</a>
+<span class="sourceLineNo">120</span><a id="line.120">     * @deprecated Since 5.4; override the global message key "core-date-value-not-parsable" instead (see {@link org.apache.tapestry5.services.messages.ComponentMessagesSource})</a>
+<span class="sourceLineNo">121</span><a id="line.121">     */</a>
+<span class="sourceLineNo">122</span><a id="line.122">    @Parameter("componentResources.messages")</a>
+<span class="sourceLineNo">123</span><a id="line.123">    private Messages messages;</a>
+<span class="sourceLineNo">124</span><a id="line.124"></a>
+<span class="sourceLineNo">125</span><a id="line.125">    @Inject</a>
+<span class="sourceLineNo">126</span><a id="line.126">    private Locale locale;</a>
+<span class="sourceLineNo">127</span><a id="line.127"></a>
+<span class="sourceLineNo">128</span><a id="line.128">    @Inject</a>
+<span class="sourceLineNo">129</span><a id="line.129">    private DeprecationWarning deprecationWarning;</a>
+<span class="sourceLineNo">130</span><a id="line.130"></a>
+<span class="sourceLineNo">131</span><a id="line.131">    @Inject</a>
+<span class="sourceLineNo">132</span><a id="line.132">    @Symbol(SymbolConstants.LENIENT_DATE_FORMAT)</a>
+<span class="sourceLineNo">133</span><a id="line.133">    private boolean lenientDateFormatSymbolValue;</a>
+<span class="sourceLineNo">134</span><a id="line.134"></a>
+<span class="sourceLineNo">135</span><a id="line.135">    private static final String RESULT = "result";</a>
+<span class="sourceLineNo">136</span><a id="line.136"></a>
+<span class="sourceLineNo">137</span><a id="line.137">    private static final String ERROR = "error";</a>
+<span class="sourceLineNo">138</span><a id="line.138">    private static final String INPUT_PARAMETER = "input";</a>
+<span class="sourceLineNo">139</span><a id="line.139"></a>
+<span class="sourceLineNo">140</span><a id="line.140">    void pageLoaded()</a>
+<span class="sourceLineNo">141</span><a id="line.141">    {</a>
+<span class="sourceLineNo">142</span><a id="line.142">        deprecationWarning.ignoredComponentParameters(resources, "icon");</a>
+<span class="sourceLineNo">143</span><a id="line.143">    }</a>
+<span class="sourceLineNo">144</span><a id="line.144"></a>
+<span class="sourceLineNo">145</span><a id="line.145">    DateFormat defaultFormat()</a>
+<span class="sourceLineNo">146</span><a id="line.146">    {</a>
+<span class="sourceLineNo">147</span><a id="line.147">        DateFormat shortDateFormat = DateFormat.getDateInstance(DateFormat.SHORT, locale);</a>
+<span class="sourceLineNo">148</span><a id="line.148"></a>
+<span class="sourceLineNo">149</span><a id="line.149">        if (shortDateFormat instanceof SimpleDateFormat)</a>
+<span class="sourceLineNo">150</span><a id="line.150">        {</a>
+<span class="sourceLineNo">151</span><a id="line.151">            SimpleDateFormat simpleDateFormat = (SimpleDateFormat) shortDateFormat;</a>
+<span class="sourceLineNo">152</span><a id="line.152"></a>
+<span class="sourceLineNo">153</span><a id="line.153">            String pattern = simpleDateFormat.toPattern();</a>
+<span class="sourceLineNo">154</span><a id="line.154"></a>
+<span class="sourceLineNo">155</span><a id="line.155">            String revised = pattern.replaceAll("([^y])yy$", "$1yyyy");</a>
+<span class="sourceLineNo">156</span><a id="line.156"></a>
+<span class="sourceLineNo">157</span><a id="line.157">            final SimpleDateFormat revisedDateFormat = new SimpleDateFormat(revised);</a>
+<span class="sourceLineNo">158</span><a id="line.158">            revisedDateFormat.setLenient(lenient);</a>
+<span class="sourceLineNo">159</span><a id="line.159">            return revisedDateFormat;</a>
+<span class="sourceLineNo">160</span><a id="line.160">        }</a>
+<span class="sourceLineNo">161</span><a id="line.161"></a>
+<span class="sourceLineNo">162</span><a id="line.162">        return shortDateFormat;</a>
+<span class="sourceLineNo">163</span><a id="line.163">    }</a>
+<span class="sourceLineNo">164</span><a id="line.164"></a>
+<span class="sourceLineNo">165</span><a id="line.165">    /**</a>
+<span class="sourceLineNo">166</span><a id="line.166">     * Computes a default value for the "validate" parameter using {@link ComponentDefaultProvider}.</a>
+<span class="sourceLineNo">167</span><a id="line.167">     */</a>
+<span class="sourceLineNo">168</span><a id="line.168">    final Binding defaultValidate()</a>
+<span class="sourceLineNo">169</span><a id="line.169">    {</a>
+<span class="sourceLineNo">170</span><a id="line.170">        return defaultProvider.defaultValidatorBinding("value", resources);</a>
+<span class="sourceLineNo">171</span><a id="line.171">    }</a>
+<span class="sourceLineNo">172</span><a id="line.172"></a>
+<span class="sourceLineNo">173</span><a id="line.173">    final boolean defaultLenient()</a>
+<span class="sourceLineNo">174</span><a id="line.174">    {</a>
+<span class="sourceLineNo">175</span><a id="line.175">        return lenientDateFormatSymbolValue;</a>
+<span class="sourceLineNo">176</span><a id="line.176">    }</a>
+<span class="sourceLineNo">177</span><a id="line.177"></a>
+<span class="sourceLineNo">178</span><a id="line.178">    /**</a>
+<span class="sourceLineNo">179</span><a id="line.179">     * Ajax event handler, used when initiating the popup. The client sends the input value form the field to the server</a>
+<span class="sourceLineNo">180</span><a id="line.180">     * to parse it according to the server-side format. The response contains a "result" key of the formatted date in a</a>
+<span class="sourceLineNo">181</span><a id="line.181">     * format acceptable to the JavaScript Date() constructor. Alternately, an "error" key indicates the the input was</a>
+<span class="sourceLineNo">182</span><a id="line.182">     * not formatted correct.</a>
+<span class="sourceLineNo">183</span><a id="line.183">     */</a>
+<span class="sourceLineNo">184</span><a id="line.184">    JSONObject onParse(@RequestParameter(INPUT_PARAMETER)</a>
+<span class="sourceLineNo">185</span><a id="line.185">                       String input)</a>
+<span class="sourceLineNo">186</span><a id="line.186">    {</a>
+<span class="sourceLineNo">187</span><a id="line.187">        JSONObject response = new JSONObject();</a>
+<span class="sourceLineNo">188</span><a id="line.188"></a>
+<span class="sourceLineNo">189</span><a id="line.189">        try</a>
+<span class="sourceLineNo">190</span><a id="line.190">        {</a>
+<span class="sourceLineNo">191</span><a id="line.191">            Date date = format.parse(input);</a>
+<span class="sourceLineNo">192</span><a id="line.192"></a>
+<span class="sourceLineNo">193</span><a id="line.193">            response.put(RESULT, new SimpleDateFormat("yyyy-MM-dd").format(date));</a>
+<span class="sourceLineNo">194</span><a id="line.194">        } catch (ParseException ex)</a>
+<span class="sourceLineNo">195</span><a id="line.195">        {</a>
+<span class="sourceLineNo">196</span><a id="line.196">            response.put(ERROR, ex.getMessage());</a>
+<span class="sourceLineNo">197</span><a id="line.197">        }</a>
+<span class="sourceLineNo">198</span><a id="line.198"></a>
+<span class="sourceLineNo">199</span><a id="line.199">        return response;</a>
+<span class="sourceLineNo">200</span><a id="line.200">    }</a>
+<span class="sourceLineNo">201</span><a id="line.201"></a>
+<span class="sourceLineNo">202</span><a id="line.202">    /**</a>
+<span class="sourceLineNo">203</span><a id="line.203">     * Ajax event handler, used after the client-side popup completes. The client sends the date, formatted as</a>
+<span class="sourceLineNo">204</span><a id="line.204">     * milliseconds since the epoch, to the server, which reformats it according to the server side format and returns</a>
+<span class="sourceLineNo">205</span><a id="line.205">     * the result.</a>
+<span class="sourceLineNo">206</span><a id="line.206">     * @throws ParseException</a>
+<span class="sourceLineNo">207</span><a id="line.207">     */</a>
+<span class="sourceLineNo">208</span><a id="line.208">    JSONObject onFormat(@RequestParameter(INPUT_PARAMETER)</a>
+<span class="sourceLineNo">209</span><a id="line.209">                        String input) throws ParseException</a>
+<span class="sourceLineNo">210</span><a id="line.210">    {</a>
+<span class="sourceLineNo">211</span><a id="line.211">        JSONObject response = new JSONObject();</a>
+<span class="sourceLineNo">212</span><a id="line.212"></a>
+<span class="sourceLineNo">213</span><a id="line.213">        try</a>
+<span class="sourceLineNo">214</span><a id="line.214">        {</a>
+<span class="sourceLineNo">215</span><a id="line.215">            Date date = new SimpleDateFormat("yyyy-MM-dd").parse(input);</a>
+<span class="sourceLineNo">216</span><a id="line.216"></a>
+<span class="sourceLineNo">217</span><a id="line.217">            response.put(RESULT, format.format(date));</a>
+<span class="sourceLineNo">218</span><a id="line.218">        } catch (NumberFormatException ex)</a>
+<span class="sourceLineNo">219</span><a id="line.219">        {</a>
+<span class="sourceLineNo">220</span><a id="line.220">            response.put(ERROR, ex.getMessage());</a>
+<span class="sourceLineNo">221</span><a id="line.221">        }</a>
+<span class="sourceLineNo">222</span><a id="line.222"></a>
+<span class="sourceLineNo">223</span><a id="line.223">        return response;</a>
+<span class="sourceLineNo">224</span><a id="line.224">    }</a>
+<span class="sourceLineNo">225</span><a id="line.225"></a>
+<span class="sourceLineNo">226</span><a id="line.226">    void beginRender(MarkupWriter writer)</a>
+<span class="sourceLineNo">227</span><a id="line.227">    {</a>
+<span class="sourceLineNo">228</span><a id="line.228">        String value = validationTracker.getInput(this);</a>
+<span class="sourceLineNo">229</span><a id="line.229"></a>
+<span class="sourceLineNo">230</span><a id="line.230">        if (value == null)</a>
+<span class="sourceLineNo">231</span><a id="line.231">        {</a>
+<span class="sourceLineNo">232</span><a id="line.232">            value = formatCurrentValue();</a>
+<span class="sourceLineNo">233</span><a id="line.233">        }</a>
+<span class="sourceLineNo">234</span><a id="line.234"></a>
+<span class="sourceLineNo">235</span><a id="line.235">        String clientId = getClientId();</a>
+<span class="sourceLineNo">236</span><a id="line.236"></a>
+<span class="sourceLineNo">237</span><a id="line.237">        writer.element("div",</a>
+<span class="sourceLineNo">238</span><a id="line.238">                "data-component-type", "core/DateField",</a>
+<span class="sourceLineNo">239</span><a id="line.239">                "data-parse-url", resources.createEventLink("parse").toString(),</a>
+<span class="sourceLineNo">240</span><a id="line.240">                "data-format-url", resources.createEventLink("format").toString());</a>
+<span class="sourceLineNo">241</span><a id="line.241"></a>
+<span class="sourceLineNo">242</span><a id="line.242">        if (!hideTextField)</a>
+<span class="sourceLineNo">243</span><a id="line.243">        {</a>
+<span class="sourceLineNo">244</span><a id="line.244">            writer.attributes("class", "input-group");</a>
+<span class="sourceLineNo">245</span><a id="line.245">        }</a>
+<span class="sourceLineNo">246</span><a id="line.246"></a>
+<span class="sourceLineNo">247</span><a id="line.247">        Element field = writer.element("input",</a>
+<span class="sourceLineNo">248</span><a id="line.248"></a>
+<span class="sourceLineNo">249</span><a id="line.249">                "type", type,</a>
+<span class="sourceLineNo">250</span><a id="line.250"></a>
+<span class="sourceLineNo">251</span><a id="line.251">                "class", cssClass,</a>
+<span class="sourceLineNo">252</span><a id="line.252"></a>
+<span class="sourceLineNo">253</span><a id="line.253">                "name", getControlName(),</a>
+<span class="sourceLineNo">254</span><a id="line.254"></a>
+<span class="sourceLineNo">255</span><a id="line.255">                "id", clientId,</a>
+<span class="sourceLineNo">256</span><a id="line.256"></a>
+<span class="sourceLineNo">257</span><a id="line.257">                "value", value);</a>
+<span class="sourceLineNo">258</span><a id="line.258"></a>
+<span class="sourceLineNo">259</span><a id="line.259">        if (hideTextField)</a>
+<span class="sourceLineNo">260</span><a id="line.260">        {</a>
+<span class="sourceLineNo">261</span><a id="line.261">            field.attribute("class", "hide");</a>
+<span class="sourceLineNo">262</span><a id="line.262">        }</a>
+<span class="sourceLineNo">263</span><a id="line.263"></a>
+<span class="sourceLineNo">264</span><a id="line.264">        writeDisabled(writer);</a>
+<span class="sourceLineNo">265</span><a id="line.265"></a>
+<span class="sourceLineNo">266</span><a id="line.266">        putPropertyNameIntoBeanValidationContext("value");</a>
+<span class="sourceLineNo">267</span><a id="line.267"></a>
+<span class="sourceLineNo">268</span><a id="line.268">        validate.render(writer);</a>
+<span class="sourceLineNo">269</span><a id="line.269"></a>
+<span class="sourceLineNo">270</span><a id="line.270">        removePropertyNameFromBeanValidationContext();</a>
+<span class="sourceLineNo">271</span><a id="line.271"></a>
+<span class="sourceLineNo">272</span><a id="line.272">        resources.renderInformalParameters(writer);</a>
+<span class="sourceLineNo">273</span><a id="line.273"></a>
+<span class="sourceLineNo">274</span><a id="line.274">        decorateInsideField();</a>
+<span class="sourceLineNo">275</span><a id="line.275"></a>
+<span class="sourceLineNo">276</span><a id="line.276">        writer.end();   // input</a>
+<span class="sourceLineNo">277</span><a id="line.277"></a>
+<span class="sourceLineNo">278</span><a id="line.278">        if (!hideTextField)</a>
+<span class="sourceLineNo">279</span><a id="line.279">        {</a>
+<span class="sourceLineNo">280</span><a id="line.280">            writer.element("span", "class", "input-group-btn");</a>
+<span class="sourceLineNo">281</span><a id="line.281">        }</a>
+<span class="sourceLineNo">282</span><a id="line.282"></a>
+<span class="sourceLineNo">283</span><a id="line.283">        writer.element("button",</a>
+<span class="sourceLineNo">284</span><a id="line.284">                "type", "button",</a>
+<span class="sourceLineNo">285</span><a id="line.285">                "class", "btn btn-default",</a>
+<span class="sourceLineNo">286</span><a id="line.286">                "alt", "[Show]");</a>
+<span class="sourceLineNo">287</span><a id="line.287"></a>
+<span class="sourceLineNo">288</span><a id="line.288">        writer.element("span", "class", "glyphicon glyphicon-calendar");</a>
+<span class="sourceLineNo">289</span><a id="line.289">        writer.end(); // span</a>
+<span class="sourceLineNo">290</span><a id="line.290"></a>
+<span class="sourceLineNo">291</span><a id="line.291">        writer.end(); // button</a>
+<span class="sourceLineNo">292</span><a id="line.292"></a>
+<span class="sourceLineNo">293</span><a id="line.293">        if (!hideTextField)</a>
+<span class="sourceLineNo">294</span><a id="line.294">        {</a>
+<span class="sourceLineNo">295</span><a id="line.295">            writer.end();        // span.input-group-btn</a>
+<span class="sourceLineNo">296</span><a id="line.296">        }</a>
+<span class="sourceLineNo">297</span><a id="line.297"></a>
+<span class="sourceLineNo">298</span><a id="line.298">        writer.end(); // outer div</a>
+<span class="sourceLineNo">299</span><a id="line.299">    }</a>
+<span class="sourceLineNo">300</span><a id="line.300"></a>
+<span class="sourceLineNo">301</span><a id="line.301">    private void writeDisabled(MarkupWriter writer)</a>
+<span class="sourceLineNo">302</span><a id="line.302">    {</a>
+<span class="sourceLineNo">303</span><a id="line.303">        if (isDisabled())</a>
+<span class="sourceLineNo">304</span><a id="line.304">            writer.attributes("disabled", "disabled");</a>
+<span class="sourceLineNo">305</span><a id="line.305">    }</a>
+<span class="sourceLineNo">306</span><a id="line.306"></a>
+<span class="sourceLineNo">307</span><a id="line.307">    private String formatCurrentValue()</a>
+<span class="sourceLineNo">308</span><a id="line.308">    {</a>
+<span class="sourceLineNo">309</span><a id="line.309">        if (value == null)</a>
+<span class="sourceLineNo">310</span><a id="line.310">            return "";</a>
+<span class="sourceLineNo">311</span><a id="line.311"></a>
+<span class="sourceLineNo">312</span><a id="line.312">        return format.format(value);</a>
+<span class="sourceLineNo">313</span><a id="line.313">    }</a>
+<span class="sourceLineNo">314</span><a id="line.314"></a>
+<span class="sourceLineNo">315</span><a id="line.315">    @Override</a>
+<span class="sourceLineNo">316</span><a id="line.316">    protected void processSubmission(String controlName)</a>
+<span class="sourceLineNo">317</span><a id="line.317">    {</a>
+<span class="sourceLineNo">318</span><a id="line.318">        String value = request.getParameter(controlName);</a>
+<span class="sourceLineNo">319</span><a id="line.319"></a>
+<span class="sourceLineNo">320</span><a id="line.320">        validationTracker.recordInput(this, value);</a>
+<span class="sourceLineNo">321</span><a id="line.321"></a>
+<span class="sourceLineNo">322</span><a id="line.322">        Date parsedValue = null;</a>
+<span class="sourceLineNo">323</span><a id="line.323"></a>
+<span class="sourceLineNo">324</span><a id="line.324">        try</a>
+<span class="sourceLineNo">325</span><a id="line.325">        {</a>
+<span class="sourceLineNo">326</span><a id="line.326">            if (InternalUtils.isNonBlank(value))</a>
+<span class="sourceLineNo">327</span><a id="line.327">                parsedValue = format.parse(value);</a>
+<span class="sourceLineNo">328</span><a id="line.328">        } catch (ParseException ex)</a>
+<span class="sourceLineNo">329</span><a id="line.329">        {</a>
+<span class="sourceLineNo">330</span><a id="line.330">            validationTracker.recordError(this, messages.format("core-date-value-not-parseable", value));</a>
+<span class="sourceLineNo">331</span><a id="line.331">            return;</a>
+<span class="sourceLineNo">332</span><a id="line.332">        }</a>
+<span class="sourceLineNo">333</span><a id="line.333"></a>
+<span class="sourceLineNo">334</span><a id="line.334">        putPropertyNameIntoBeanValidationContext("value");</a>
+<span class="sourceLineNo">335</span><a id="line.335">        try</a>
+<span class="sourceLineNo">336</span><a id="line.336">        {</a>
+<span class="sourceLineNo">337</span><a id="line.337">            fieldValidationSupport.validate(parsedValue, resources, validate);</a>
+<span class="sourceLineNo">338</span><a id="line.338"></a>
+<span class="sourceLineNo">339</span><a id="line.339">            this.value = parsedValue;</a>
+<span class="sourceLineNo">340</span><a id="line.340">        } catch (ValidationException ex)</a>
+<span class="sourceLineNo">341</span><a id="line.341">        {</a>
+<span class="sourceLineNo">342</span><a id="line.342">            validationTracker.recordError(this, ex.getMessage());</a>
+<span class="sourceLineNo">343</span><a id="line.343">        }</a>
+<span class="sourceLineNo">344</span><a id="line.344"></a>
+<span class="sourceLineNo">345</span><a id="line.345">        removePropertyNameFromBeanValidationContext();</a>
+<span class="sourceLineNo">346</span><a id="line.346">    }</a>
+<span class="sourceLineNo">347</span><a id="line.347"></a>
+<span class="sourceLineNo">348</span><a id="line.348">    void injectResources(ComponentResources resources)</a>
+<span class="sourceLineNo">349</span><a id="line.349">    {</a>
+<span class="sourceLineNo">350</span><a id="line.350">        this.resources = resources;</a>
+<span class="sourceLineNo">351</span><a id="line.351">    }</a>
+<span class="sourceLineNo">352</span><a id="line.352"></a>
+<span class="sourceLineNo">353</span><a id="line.353">    @Override</a>
+<span class="sourceLineNo">354</span><a id="line.354">    public boolean isRequired()</a>
+<span class="sourceLineNo">355</span><a id="line.355">    {</a>
+<span class="sourceLineNo">356</span><a id="line.356">        return validate.isRequired();</a>
+<span class="sourceLineNo">357</span><a id="line.357">    }</a>
+<span class="sourceLineNo">358</span><a id="line.358">}</a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</pre>
+</div>
+</main>
+</body>
+</html>

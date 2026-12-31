@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+  <title>events.coffee</title>
+  <meta http-equiv="content-type" content="text/html; charset=UTF-8">
+  <meta name="viewport" content="width=device-width, target-densitydpi=160dpi, initial-scale=1.0; maximum-scale=1.0; user-scalable=0;">
+  <link rel="stylesheet" media="all" href="docco.css" />
+</head>
+<body>
+  <div id="container">
+    <div id="background"></div>
+    
+      <ul id="jump_to">
+        <li>
+          <a class="large" href="javascript:void(0);">Jump To &hellip;</a>
+          <a class="small" href="javascript:void(0);">+</a>
+          <div id="jump_wrapper">
+          <div id="jump_page_wrapper">
+            <div id="jump_page">
+              
+                
+                <a class="source" href="beanvalidator-validation.html">
+                  beanvalidator-validation.coffee
+                </a>
+              
+                
+                <a class="source" href="t5-core-dom-jquery.html">
+                  t5-core-dom-jquery.coffee
+                </a>
+              
+                
+                <a class="source" href="t5-core-dom-prototype.html">
+                  t5-core-dom-prototype.coffee
+                </a>
+              
+                
+                <a class="source" href="ajax.html">
+                  ajax.coffee
+                </a>
+              
+                
+                <a class="source" href="ajaxformloop.html">
+                  ajaxformloop.coffee
+                </a>
+              
+                
+                <a class="source" href="alert.html">
+                  alert.coffee
+                </a>
+              
+                
+                <a class="source" href="autocomplete.html">
+                  autocomplete.coffee
+                </a>
+              
+                
+                <a class="source" href="bootstrap.html">
+                  bootstrap.coffee
+                </a>
+              
+                
+                <a class="source" href="confirm-click.html">
+                  confirm-click.coffee
+                </a>
+              
+                
+                <a class="source" href="console.html">
+                  console.coffee
+                </a>
+              
+                
+                <a class="source" href="datefield.html">
+                  datefield.coffee
+                </a>
+              
+                
+                <a class="source" href="events.html">
+                  events.coffee
+                </a>
+              
+                
+                <a class="source" href="exception-display.html">
+                  exception-display.coffee
+                </a>
+              
+                
+                <a class="source" href="exception-frame.html">
+                  exception-frame.coffee
+                </a>
+              
+                
+                <a class="source" href="fields.html">
+                  fields.coffee
+                </a>
+              
+                
+                <a class="source" href="form-fragment.html">
+                  form-fragment.coffee
+                </a>
+              
+                
+                <a class="source" href="forms.html">
+                  forms.coffee
+                </a>
+              
+                
+                <a class="source" href="graphviz.html">
+                  graphviz.coffee
+                </a>
+              
+                
+                <a class="source" href="init.html">
+                  init.coffee
+                </a>
+              
+                
+                <a class="source" href="localdate.html">
+                  localdate.coffee
+                </a>
+              
+                
+                <a class="source" href="messages.html">
+                  messages.coffee
+                </a>
+              
+                
+                <a class="source" href="moment.html">
+                  moment.coffee
+                </a>
+              
+                
+                <a class="source" href="pageinit.html">
+                  pageinit.coffee
+                </a>
+              
+                
+                <a class="source" href="palette.html">
+                  palette.coffee
+                </a>
+              
+                
+                <a class="source" href="select.html">
+                  select.coffee
+                </a>
+              
+                
+                <a class="source" href="time-interval.html">
+                  time-interval.coffee
+                </a>
+              
+                
+                <a class="source" href="tree.html">
+                  tree.coffee
+                </a>
+              
+                
+                <a class="source" href="utils.html">
+                  utils.coffee
+                </a>
+              
+                
+                <a class="source" href="validation.html">
+                  validation.coffee
+                </a>
+              
+                
+                <a class="source" href="zone-refresh.html">
+                  zone-refresh.coffee
+                </a>
+              
+                
+                <a class="source" href="zone.html">
+                  zone.coffee
+                </a>
+              
+            </div>
+          </div>
+        </li>
+      </ul>
+    
+    <ul class="sections">
+        
+          <li id="title">
+              <div class="annotation">
+                  <h1>events.coffee</h1>
+              </div>
+          </li>
+        
+        
+        
+        <li id="section-1">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-1">&#182;</a>
+              </div>
+              <p>Copyright 2012-2014 The Apache Software Foundation</p>
+<p>Licensed under the Apache License, Version 2.0 (the “License”);
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at</p>
+<pre><code><span class="hljs-attribute">http</span>:<span class="hljs-comment">#www.apache.org/licenses/LICENSE-2.0</span>
+</code></pre><p>Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an “AS IS” BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.</p>
+
+            </div>
+            
+        </li>
+        
+        
+        <li id="section-2">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-2">&#182;</a>
+              </div>
+              <h2 id="t5-core-events">t5/core/events</h2>
+<p>This module defines logical names for all events that Tapestry-controlled elements
+trigger or listener for. Prototype requires that all custom events have a namespace prefix; jQuery appears to
+allow it without issue.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>define</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-3">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-3">&#182;</a>
+              </div>
+              <p>Defines events related to the validation and submission of forms. See module <code>t5/core/forms</code> for further details.
+All events are triggered on a specific HTML <code>&lt;form&gt;</code> element, and top-level handlers take it from there.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>  <span class="hljs-attribute">form</span>:</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-4">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-4">&#182;</a>
+              </div>
+              <p>Triggered after fields have been validated, when there are no field validation exceptions, to allow for
+cross-form validation. Passed a memo object: the handler should set the <code>error</code> property of the memo
+to true to indicate a validation exception occured, and the form submission should be prevented.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attribute">validate</span>: <span class="hljs-string">"t5:form:validate"</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-5">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-5">&#182;</a>
+              </div>
+              <p>Triggered after fields and form have been validated, when there are field or form validation exceptions.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attribute">validateInError</span>: <span class="hljs-string">"t5:form:validateInError"</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-6">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-6">&#182;</a>
+              </div>
+              <p>Triggered after <code>validate</code> (when there are no prior validation exceptions), to allow certain elements
+to configure themselves immediately before the form is submitted. This exists primarily for components such
+as FormFragment, which will enable or disable a hidden field to match the visibility of the fragment.
+There is no event memo.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attribute">prepareForSubmit</span>: <span class="hljs-string">"t5:form:prepare-for-submit"</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-7">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-7">&#182;</a>
+              </div>
+              <p>Events releated to form input fields. Primarily, these events are related to form input validation.
+Validating a field involves three major steps:</p>
+<ul>
+<li>optional - check for a required field that has no value</li>
+<li>translate - translate a string to another representation, such as <code>Date</code>, or a number</li>
+<li>validate - validate the field against any number of other constraints (such as ranges)</li>
+</ul>
+<p>A field that is blank but not required is considered valid: the translate and validate steps are skipped.</p>
+<p>When a validation error occurs, the event handler should present the validation error (see below), but also
+return <code>false</code>. This will prevent the event from propogating to other event handlers (Tapestry only supports
+a single validation exception per field).</p>
+<p>Presenting validation error: The event handler has two options for indicating a validation failure
+at any of the three steps:</p>
+<ul>
+<li>set the <code>error</code> property of the memo to true, and trigger the <code>showValidationError</code> event (or otherwise
+make the validation error visible)</li>
+<li>set the <code>error</code> property of the memo to the message to display; this will indicate a failure, and the
+<code>showValidationError</code> event will be triggered automatically.</li>
+<li>In addition, return <code>false</code> to prevent the event bubbling (see note above).</li>
+</ul>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>  <span class="hljs-attribute">field</span>:</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-8">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-8">&#182;</a>
+              </div>
+              <p>Perform the optionality check. The event memo includes a <code>value</code> property. If the field is required
+but the value is blank, then a validation error should be presented (as described above). The <code>value</code>
+property of the memo is as described for the <code>translate</code> event.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attribute">optional</span>: <span class="hljs-string">"t5:field:optional"</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-9">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-9">&#182;</a>
+              </div>
+              <p>Trigged by the field if there is a field value (a non-empty string, or a non-empty array in the case
+of a select element). The event memo includes the field’s value as the <code>value</code> property.
+For text fields, the value is the text inside the field. For select elements, it is an array of the values
+of selected options. If the element has the attribute <code>data-value-mode</code> set to ‘options’, then the
+value will be the array of all options (selected or not; this is provided for the core/Palette Tapestry
+component).</p>
+<p>An event handler may update the event, setting the <code>translated</code> property to an alternate formatting, or
+alternate representation (e.g., <code>Date</code>, or a number) for the input value. If the input can not be translated,
+then a validation error should be presented (as described above).</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attribute">translate</span>: <span class="hljs-string">"t5:field:translate"</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-10">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-10">&#182;</a>
+              </div>
+              <p>Triggered by the field if there is a field value, and the <code>translate</code> event succeeded. The event memo
+includes a <code>value&#39; property, and a</code>translated` property. If any constraints on the field are invalid,
+then the event handler should be presented (as described above).</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attribute">validate</span>: <span class="hljs-string">"t5:field:validate"</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-11">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-11">&#182;</a>
+              </div>
+              <p>Triggered by the form on all enclosed elements with the <code>data-validation</code> attribute (indicating they are
+interested in participating with user input validation). The default implementation fires a series of
+events: <code>optional</code>, <code>translate</code>, <code>validate</code>. The latter two are always skipped if the input is blank, or if
+a preceding event set the memo’s <code>error</code> property to true.  If all events complete without setting an error,
+then the <code>clearValidationError</code> event is triggered, to remove any validation errors from previous
+validation cycles.</p>
+<p>This event is passed a memo object; it should set the memo’s <code>error</code> property to true if validation failed
+for the field.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attribute">inputValidation</span>: <span class="hljs-string">"t5:field:input-validation"</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-12">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-12">&#182;</a>
+              </div>
+              <p>Clears and hides the element used to display validation error messages. There is no memo for
+this event. The p.help-block for the field is located (if it exists) and emptied and hidden.
+The containing .form-group element (if it exists) has its “has-error” class name removed.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attribute">clearValidationError</span>: <span class="hljs-string">"t5:field:clear-validation-error"</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-13">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-13">&#182;</a>
+              </div>
+              <p>Presents a validation error for a field. The event memo should have a <code>message</code> key; the message to present
+(as a string, or even as a detached DOM element). The help block for the field will be located or created,
+made visible, and have its content updated to <code>memo.message</code>.  If a containing element has the class “.form-group”,
+then the class “has-error” will be added; otherwise, the immediately containing element will have class “has-error”
+added. The latter handles the case where, for layout reasons, the error container can not be inside the same
+.form-group as the form control (this often happens when constructing horizontal forms).</p>
+<p>The rules for locating the help block:</p>
+<ul>
+<li>Search for element with attribute <code>data-error-block-for</code> set to the field’s <code>id</code> attribute</li>
+<li>If not found, find the enclosing .form-group element</li>
+<li>Search the form group for an element with attribute <code>data-presentation=&quot;error&quot;</code></li>
+<li>Otherwise, it is not found (but may be created dynamically)</li>
+<li>If found, set the <code>data-error-block-for</code> attribute to the field’s <code>id</code> (assigning a unique id to the field
+if not already present)</li>
+</ul>
+<p>The rules for creating the help block:</p>
+<ul>
+<li>The element is created as <code>p.help-block</code> with <code>data-error-block-for</code> attribute set to the
+field’s id.  The field will be assigned an id if necesary.</li>
+<li>Normally, the block is inserted immediately after the field</li>
+<li>If the field’s immediate container has class “input-group”, then the block is inserted after the container</li>
+</ul>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attribute">showValidationError</span>: <span class="hljs-string">"t5:field:show-validation-error"</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-14">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-14">&#182;</a>
+              </div>
+              <p>Events triggered by the Palette component.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>  <span class="hljs-attribute">palette</span>:</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-15">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-15">&#182;</a>
+              </div>
+              <p>Event triggered when the selection is about to change.</p>
+<ul>
+<li>memo.selectedOptions - array of selected options (e.g., HTMLOptionElement) representing which options
+will be selected in the Palette, should the change be allowed.</li>
+<li>memo.reorder - if true, then the event represents changing the order of the selections only</li>
+<li>memo.cancel - function to invoke to prevent the change to the Palette from occurring</li>
+<li>memo.defer - like cancel, but returns a no-arguments function that will perform the update at a later date (e.g.,
+after a confirmation panel)</li>
+</ul>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attribute">willChange</span>: <span class="hljs-string">"t5:palette:willChange"</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-16">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-16">&#182;</a>
+              </div>
+              <p>Event triggered after the Palette selection has changed.</p>
+<ul>
+<li>memo.selectedOptions - array of selected options (e.g., HTMLOptionElement)</li>
+<li>memo.reorder - if true, the event represents a change in the order of selections only</li>
+</ul>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attribute">didChange</span>: <span class="hljs-string">"t5:palette:didChange"</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-17">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-17">&#182;</a>
+              </div>
+              <p>Defines a number of event names specific to Tapestry Zones. Zones are Tapestry components that are structured
+to correctly support dynamic updates from the server via an Ajax request, and a standard response
+(the partial page render reponse). More details are available in the <code>t5/core/zone</code> module.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>  <span class="hljs-attribute">zone</span>:</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-18">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-18">&#182;</a>
+              </div>
+              <p>Invoked on a zone element to force an update to its content. The event memo should contain a <code>content</code> key (an
+Element, or a <code>t5/core/dom:ElementWrapper</code>, or more typically, a string containing HTML markup). A standard top-level
+handler is defined by module <code>t5/core/zone</code>, and is responsible for the actual update; it triggers the
+<code>events.zone.willUpdate</code> and <code>events.zone.didUpdate</code> events just before and just after changing the element’s
+content.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attribute">update</span>: <span class="hljs-string">"t5:zone:update"</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-19">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-19">&#182;</a>
+              </div>
+              <p>Triggered (by the standard <code>events.zone.update</code> event handler) just before the content in a Zone will be updated.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attribute">willUpdate</span>: <span class="hljs-string">"t5:zone:will-update"</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-20">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-20">&#182;</a>
+              </div>
+              <p>Triggered (by the standard <code>events.zone.update</code> event handle) just after the content in a Zone has updated.
+If the zone was not visible, it is made visible after its content is changed, and before this event is triggered.
+Some number of other components that also perform Ajax updates of the page also trigger this event.</p>
+<p>Certain components bind this event to scan new additions to the page to see if certain structures exist and
+create client-side support in the form of controllers and event handlers. DateField is one such example
+(see <code>t5/core/datefield</code> module).</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attribute">didUpdate</span>: <span class="hljs-string">"t5:zone:did-update"</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-21">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-21">&#182;</a>
+              </div>
+              <p>Triggered on (or within) a zone element, the default handler will peform an Ajax request and, when the response is available,
+update the zone (via <code>events.zone.update</code>). The request should provide a partial page render response. If the
+response includes a <code>content</code> key, its value will be the markup to replace the zone element’s body.</p>
+<ul>
+<li>memo.url - URL to use for the Ajax request</li>
+<li>memo.parameters - (optional) additional query parameters for the request</li>
+</ul>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attribute">refresh</span>: <span class="hljs-string">"t5:zone:refresh"</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-22">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-22">&#182;</a>
+              </div>
+              <p>Event names for arbitrary elements. These notifications exist primarily to allow for customizations in how
+certain behaviors are presented, for example, to add animation when certain elements are hidden or revealed.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>  <span class="hljs-attribute">element</span>:</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-23">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-23">&#182;</a>
+              </div>
+              <p>Triggered when a hidden element has just been displayed.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attribute">didShow</span>: <span class="hljs-string">"t5:element:did-show"</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-24">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-24">&#182;</a>
+              </div>
+              <p>Trigered when a visible element has just been hidden.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attribute">didHide</span>: <span class="hljs-string">"t5:element:did-hide"</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-25">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-25">&#182;</a>
+              </div>
+              <p>Event names specific to client-side element associated with the FormFragment component. These events exist to allow
+client code to cleanly adjust the visibility of the fragment, or remove it.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>  <span class="hljs-attribute">formfragment</span>:</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-26">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-26">&#182;</a>
+              </div>
+              <p>Requests that the fragment change its visibility. The event memo is an object with a single key, visible, a
+boolean. The fragment will show or hide itself if necessary (triggering the <code>element.didShow</code> or
+<code>element.didHide</code> event).</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attribute">changeVisibility</span>: <span class="hljs-string">"t5:fragment:change-visibility"</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-27">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-27">&#182;</a>
+              </div>
+              <p>Event to scan inserted DOM content for components to initialize (see t5/core/dom:scanner)</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>  initializeComponents : <span class="hljs-string">"t5:initializeComponents"</span></pre></div></div>
+            
+        </li>
+        
+    </ul>
+  </div>
+</body>
+</html>

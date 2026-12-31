@@ -1,0 +1,196 @@
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+<title>Source code</title>
+<link rel="stylesheet" type="text/css" href="../../../../../../stylesheet7.css" title="Style">
+</head>
+<body>
+<main role="main">
+<div class="sourceContainer">
+<pre><span class="sourceLineNo">001</span><a id="line.1">// Copyright 2006, 2007, 2010, 2011 The Apache Software Foundation</a>
+<span class="sourceLineNo">002</span><a id="line.2">//</a>
+<span class="sourceLineNo">003</span><a id="line.3">// Licensed under the Apache License, Version 2.0 (the "License");</a>
+<span class="sourceLineNo">004</span><a id="line.4">// you may not use this file except in compliance with the License.</a>
+<span class="sourceLineNo">005</span><a id="line.5">// You may obtain a copy of the License at</a>
+<span class="sourceLineNo">006</span><a id="line.6">//</a>
+<span class="sourceLineNo">007</span><a id="line.7">// http://www.apache.org/licenses/LICENSE-2.0</a>
+<span class="sourceLineNo">008</span><a id="line.8">//</a>
+<span class="sourceLineNo">009</span><a id="line.9">// Unless required by applicable law or agreed to in writing, software</a>
+<span class="sourceLineNo">010</span><a id="line.10">// distributed under the License is distributed on an "AS IS" BASIS,</a>
+<span class="sourceLineNo">011</span><a id="line.11">// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</a>
+<span class="sourceLineNo">012</span><a id="line.12">// See the License for the specific language governing permissions and</a>
+<span class="sourceLineNo">013</span><a id="line.13">// limitations under the License.</a>
+<span class="sourceLineNo">014</span><a id="line.14"></a>
+<span class="sourceLineNo">015</span><a id="line.15">package org.apache.tapestry5.internal.services;</a>
+<span class="sourceLineNo">016</span><a id="line.16"></a>
+<span class="sourceLineNo">017</span><a id="line.17">import org.apache.tapestry5.ComponentResources;</a>
+<span class="sourceLineNo">018</span><a id="line.18">import org.apache.tapestry5.commons.Messages;</a>
+<span class="sourceLineNo">019</span><a id="line.19">import org.apache.tapestry5.commons.ObjectLocator;</a>
+<span class="sourceLineNo">020</span><a id="line.20">import org.apache.tapestry5.commons.util.CollectionFactory;</a>
+<span class="sourceLineNo">021</span><a id="line.21">import org.apache.tapestry5.internal.transform.ReadOnlyComponentFieldConduit;</a>
+<span class="sourceLineNo">022</span><a id="line.22">import org.apache.tapestry5.model.MutableComponentModel;</a>
+<span class="sourceLineNo">023</span><a id="line.23">import org.apache.tapestry5.plastic.ComputedValue;</a>
+<span class="sourceLineNo">024</span><a id="line.24">import org.apache.tapestry5.plastic.InstanceContext;</a>
+<span class="sourceLineNo">025</span><a id="line.25">import org.apache.tapestry5.plastic.PlasticField;</a>
+<span class="sourceLineNo">026</span><a id="line.26">import org.apache.tapestry5.services.pageload.ComponentResourceSelector;</a>
+<span class="sourceLineNo">027</span><a id="line.27">import org.apache.tapestry5.services.transform.InjectionProvider2;</a>
+<span class="sourceLineNo">028</span><a id="line.28">import org.slf4j.Logger;</a>
+<span class="sourceLineNo">029</span><a id="line.29"></a>
+<span class="sourceLineNo">030</span><a id="line.30">import java.util.Locale;</a>
+<span class="sourceLineNo">031</span><a id="line.31">import java.util.Map;</a>
+<span class="sourceLineNo">032</span><a id="line.32"></a>
+<span class="sourceLineNo">033</span><a id="line.33">/**</a>
+<span class="sourceLineNo">034</span><a id="line.34"> * Allows for a number of anonymous injections based on the type of field that is to be injected.</a>
+<span class="sourceLineNo">035</span><a id="line.35"> */</a>
+<span class="sourceLineNo">036</span><a id="line.36">public class CommonResourcesInjectionProvider implements InjectionProvider2</a>
+<span class="sourceLineNo">037</span><a id="line.37">{</a>
+<span class="sourceLineNo">038</span><a id="line.38">    abstract static class ResourceProvider&lt;T&gt; implements ComputedValue&lt;T&gt;</a>
+<span class="sourceLineNo">039</span><a id="line.39">    {</a>
+<span class="sourceLineNo">040</span><a id="line.40">        public T get(InstanceContext context)</a>
+<span class="sourceLineNo">041</span><a id="line.41">        {</a>
+<span class="sourceLineNo">042</span><a id="line.42">            ComponentResources resources = context.get(ComponentResources.class);</a>
+<span class="sourceLineNo">043</span><a id="line.43"></a>
+<span class="sourceLineNo">044</span><a id="line.44">            return get(resources);</a>
+<span class="sourceLineNo">045</span><a id="line.45">        }</a>
+<span class="sourceLineNo">046</span><a id="line.46"></a>
+<span class="sourceLineNo">047</span><a id="line.47">        abstract T get(ComponentResources resources);</a>
+<span class="sourceLineNo">048</span><a id="line.48">    }</a>
+<span class="sourceLineNo">049</span><a id="line.49"></a>
+<span class="sourceLineNo">050</span><a id="line.50">    private static ResourceProvider&lt;ComponentResourceSelector&gt; selectorProvider = new ResourceProvider&lt;ComponentResourceSelector&gt;()</a>
+<span class="sourceLineNo">051</span><a id="line.51">    {</a>
+<span class="sourceLineNo">052</span><a id="line.52">        public ComponentResourceSelector get(ComponentResources resources)</a>
+<span class="sourceLineNo">053</span><a id="line.53">        {</a>
+<span class="sourceLineNo">054</span><a id="line.54">            return resources.getResourceSelector();</a>
+<span class="sourceLineNo">055</span><a id="line.55">        }</a>
+<span class="sourceLineNo">056</span><a id="line.56">    };</a>
+<span class="sourceLineNo">057</span><a id="line.57"></a>
+<span class="sourceLineNo">058</span><a id="line.58">    private static ResourceProvider&lt;Messages&gt; messagesProvider = new ResourceProvider&lt;Messages&gt;()</a>
+<span class="sourceLineNo">059</span><a id="line.59">    {</a>
+<span class="sourceLineNo">060</span><a id="line.60"></a>
+<span class="sourceLineNo">061</span><a id="line.61">        public Messages get(ComponentResources resources)</a>
+<span class="sourceLineNo">062</span><a id="line.62">        {</a>
+<span class="sourceLineNo">063</span><a id="line.63">            return resources.getMessages();</a>
+<span class="sourceLineNo">064</span><a id="line.64">        }</a>
+<span class="sourceLineNo">065</span><a id="line.65">    };</a>
+<span class="sourceLineNo">066</span><a id="line.66"></a>
+<span class="sourceLineNo">067</span><a id="line.67">    private static ResourceProvider&lt;Locale&gt; localeProvider = new ResourceProvider&lt;Locale&gt;()</a>
+<span class="sourceLineNo">068</span><a id="line.68">    {</a>
+<span class="sourceLineNo">069</span><a id="line.69"></a>
+<span class="sourceLineNo">070</span><a id="line.70">        public Locale get(ComponentResources resources)</a>
+<span class="sourceLineNo">071</span><a id="line.71">        {</a>
+<span class="sourceLineNo">072</span><a id="line.72">            return resources.getLocale();</a>
+<span class="sourceLineNo">073</span><a id="line.73">        }</a>
+<span class="sourceLineNo">074</span><a id="line.74">    };</a>
+<span class="sourceLineNo">075</span><a id="line.75"></a>
+<span class="sourceLineNo">076</span><a id="line.76">    private static ResourceProvider&lt;Logger&gt; loggerProvider = new ResourceProvider&lt;Logger&gt;()</a>
+<span class="sourceLineNo">077</span><a id="line.77">    {</a>
+<span class="sourceLineNo">078</span><a id="line.78"></a>
+<span class="sourceLineNo">079</span><a id="line.79">        public Logger get(ComponentResources resources)</a>
+<span class="sourceLineNo">080</span><a id="line.80">        {</a>
+<span class="sourceLineNo">081</span><a id="line.81">            return resources.getLogger();</a>
+<span class="sourceLineNo">082</span><a id="line.82">        }</a>
+<span class="sourceLineNo">083</span><a id="line.83">    };</a>
+<span class="sourceLineNo">084</span><a id="line.84"></a>
+<span class="sourceLineNo">085</span><a id="line.85"></a>
+<span class="sourceLineNo">086</span><a id="line.86">    private static ResourceProvider&lt;ComponentResources&gt; resourcesProvider = new ResourceProvider&lt;ComponentResources&gt;()</a>
+<span class="sourceLineNo">087</span><a id="line.87">    {</a>
+<span class="sourceLineNo">088</span><a id="line.88">        public ComponentResources get(ComponentResources resources)</a>
+<span class="sourceLineNo">089</span><a id="line.89">        {</a>
+<span class="sourceLineNo">090</span><a id="line.90">            return resources;</a>
+<span class="sourceLineNo">091</span><a id="line.91">        }</a>
+<span class="sourceLineNo">092</span><a id="line.92">    };</a>
+<span class="sourceLineNo">093</span><a id="line.93"></a>
+<span class="sourceLineNo">094</span><a id="line.94">    private static final Map&lt;String, ResourceProvider&gt; configuration = CollectionFactory.newMap();</a>
+<span class="sourceLineNo">095</span><a id="line.95"></a>
+<span class="sourceLineNo">096</span><a id="line.96">    {</a>
+<span class="sourceLineNo">097</span><a id="line.97">        add(ComponentResources.class, resourcesProvider);</a>
+<span class="sourceLineNo">098</span><a id="line.98">        add(ComponentResourceSelector.class, selectorProvider);</a>
+<span class="sourceLineNo">099</span><a id="line.99">        add(Messages.class, messagesProvider);</a>
+<span class="sourceLineNo">100</span><a id="line.100">        add(Locale.class, localeProvider);</a>
+<span class="sourceLineNo">101</span><a id="line.101">        add(Logger.class, loggerProvider);</a>
+<span class="sourceLineNo">102</span><a id="line.102">    }</a>
+<span class="sourceLineNo">103</span><a id="line.103"></a>
+<span class="sourceLineNo">104</span><a id="line.104">    private static void add(Class type, ResourceProvider provider)</a>
+<span class="sourceLineNo">105</span><a id="line.105">    {</a>
+<span class="sourceLineNo">106</span><a id="line.106">        configuration.put(type.getName(), provider);</a>
+<span class="sourceLineNo">107</span><a id="line.107">    }</a>
+<span class="sourceLineNo">108</span><a id="line.108"></a>
+<span class="sourceLineNo">109</span><a id="line.109">    public boolean provideInjection(PlasticField field, ObjectLocator locator, MutableComponentModel componentModel)</a>
+<span class="sourceLineNo">110</span><a id="line.110">    {</a>
+<span class="sourceLineNo">111</span><a id="line.111">        final ResourceProvider provider = configuration.get(field.getTypeName());</a>
+<span class="sourceLineNo">112</span><a id="line.112"></a>
+<span class="sourceLineNo">113</span><a id="line.113">        if (provider == null)</a>
+<span class="sourceLineNo">114</span><a id="line.114">        {</a>
+<span class="sourceLineNo">115</span><a id="line.115">            return false;</a>
+<span class="sourceLineNo">116</span><a id="line.116">        }</a>
+<span class="sourceLineNo">117</span><a id="line.117"></a>
+<span class="sourceLineNo">118</span><a id="line.118">        field.injectComputed(provider);</a>
+<span class="sourceLineNo">119</span><a id="line.119"></a>
+<span class="sourceLineNo">120</span><a id="line.120">        return true;</a>
+<span class="sourceLineNo">121</span><a id="line.121">    }</a>
+<span class="sourceLineNo">122</span><a id="line.122">}</a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</pre>
+</div>
+</main>
+</body>
+</html>

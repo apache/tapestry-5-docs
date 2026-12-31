@@ -1,0 +1,275 @@
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+<title>Source code</title>
+<link rel="stylesheet" type="text/css" href="../../../../../stylesheet7.css" title="Style">
+</head>
+<body>
+<main role="main">
+<div class="sourceContainer">
+<pre><span class="sourceLineNo">001</span><a id="line.1">// Licensed under the Apache License, Version 2.0 (the "License");</a>
+<span class="sourceLineNo">002</span><a id="line.2">// you may not use this file except in compliance with the License.</a>
+<span class="sourceLineNo">003</span><a id="line.3">// You may obtain a copy of the License at</a>
+<span class="sourceLineNo">004</span><a id="line.4">//</a>
+<span class="sourceLineNo">005</span><a id="line.5">// http://www.apache.org/licenses/LICENSE-2.0</a>
+<span class="sourceLineNo">006</span><a id="line.6">//</a>
+<span class="sourceLineNo">007</span><a id="line.7">// Unless required by applicable law or agreed to in writing, software</a>
+<span class="sourceLineNo">008</span><a id="line.8">// distributed under the License is distributed on an "AS IS" BASIS,</a>
+<span class="sourceLineNo">009</span><a id="line.9">// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</a>
+<span class="sourceLineNo">010</span><a id="line.10">// See the License for the specific language governing permissions and</a>
+<span class="sourceLineNo">011</span><a id="line.11">// limitations under the License.</a>
+<span class="sourceLineNo">012</span><a id="line.12">package org.apache.tapestry5.http;</a>
+<span class="sourceLineNo">013</span><a id="line.13"></a>
+<span class="sourceLineNo">014</span><a id="line.14">import org.apache.tapestry5.http.services.CorsHandler;</a>
+<span class="sourceLineNo">015</span><a id="line.15">import org.apache.tapestry5.http.services.CorsHandlerHelper;</a>
+<span class="sourceLineNo">016</span><a id="line.16">import org.apache.tapestry5.http.services.CorsHttpServletRequestFilter;</a>
+<span class="sourceLineNo">017</span><a id="line.17"></a>
+<span class="sourceLineNo">018</span><a id="line.18">/**</a>
+<span class="sourceLineNo">019</span><a id="line.19"> * Class defining constants for Tapestry HTTP symbols.</a>
+<span class="sourceLineNo">020</span><a id="line.20"> */</a>
+<span class="sourceLineNo">021</span><a id="line.21">final public class TapestryHttpSymbolConstants {</a>
+<span class="sourceLineNo">022</span><a id="line.22"></a>
+<span class="sourceLineNo">023</span><a id="line.23">    /**</a>
+<span class="sourceLineNo">024</span><a id="line.24">     * The hostname that application should use when constructing an absolute URL. The default is "", i.e. an empty</a>
+<span class="sourceLineNo">025</span><a id="line.25">     * string,</a>
+<span class="sourceLineNo">026</span><a id="line.26">     * in which case system will use request.getServerName(). Not the same as environment variable HOSTNAME, but you can</a>
+<span class="sourceLineNo">027</span><a id="line.27">     * also</a>
+<span class="sourceLineNo">028</span><a id="line.28">     * contribute "$HOSTNAME" as the value to make it the same as the environment variable HOSTNAME.</a>
+<span class="sourceLineNo">029</span><a id="line.29">     *</a>
+<span class="sourceLineNo">030</span><a id="line.30">     * @since 5.3</a>
+<span class="sourceLineNo">031</span><a id="line.31">     */</a>
+<span class="sourceLineNo">032</span><a id="line.32">    public static final String HOSTNAME = "tapestry.hostname";</a>
+<span class="sourceLineNo">033</span><a id="line.33">    /**</a>
+<span class="sourceLineNo">034</span><a id="line.34">     * The hostport that application should use when constructing an absolute URL. The default is "0", i.e. use the port</a>
+<span class="sourceLineNo">035</span><a id="line.35">     * value from</a>
+<span class="sourceLineNo">036</span><a id="line.36">     * the request.</a>
+<span class="sourceLineNo">037</span><a id="line.37">     *</a>
+<span class="sourceLineNo">038</span><a id="line.38">     * @since 5.3</a>
+<span class="sourceLineNo">039</span><a id="line.39">     */</a>
+<span class="sourceLineNo">040</span><a id="line.40">    public static final String HOSTPORT = "tapestry.hostport";</a>
+<span class="sourceLineNo">041</span><a id="line.41">    /**</a>
+<span class="sourceLineNo">042</span><a id="line.42">     * The secure (https) hostport that application should use when constructing an absolute URL. The default is "0",</a>
+<span class="sourceLineNo">043</span><a id="line.43">     * i.e. use</a>
+<span class="sourceLineNo">044</span><a id="line.44">     * the value from the request.</a>
+<span class="sourceLineNo">045</span><a id="line.45">     * This is an alias to {@link TapestryHttpSymbolConstants#HOSTPORT_SECURE}.</a>
+<span class="sourceLineNo">046</span><a id="line.46">     *</a>
+<span class="sourceLineNo">047</span><a id="line.47">     * @since 5.3</a>
+<span class="sourceLineNo">048</span><a id="line.48">     */</a>
+<span class="sourceLineNo">049</span><a id="line.49">    public static final String HOSTPORT_SECURE = "tapestry.hostport-secure";</a>
+<span class="sourceLineNo">050</span><a id="line.50">    /**</a>
+<span class="sourceLineNo">051</span><a id="line.51">     * If "true" then at the end of each request the</a>
+<span class="sourceLineNo">052</span><a id="line.52">     * {@link org.apache.tapestry5.http.services.SessionPersistedObjectAnalyzer} will be called on each session persisted</a>
+<span class="sourceLineNo">053</span><a id="line.53">     * object that was accessed during the request.</a>
+<span class="sourceLineNo">054</span><a id="line.54">     *</a>
+<span class="sourceLineNo">055</span><a id="line.55">     * This is provided as a performance enhancement for servers that do not use clustered sessions.</a>
+<span class="sourceLineNo">056</span><a id="line.56">     *</a>
+<span class="sourceLineNo">057</span><a id="line.57">     * The default is {@code true}, to preserve 5.2 behavior. For non-clustered applications (the majority), this value should be</a>
+<span class="sourceLineNo">058</span><a id="line.58">     * overridden to {@code false}. A future release of Tapestry may change the default.</a>
+<span class="sourceLineNo">059</span><a id="line.59">     *</a>
+<span class="sourceLineNo">060</span><a id="line.60">     * @since 5.3</a>
+<span class="sourceLineNo">061</span><a id="line.61">     */</a>
+<span class="sourceLineNo">062</span><a id="line.62">    public static final String CLUSTERED_SESSIONS = "tapestry.clustered-sessions";</a>
+<span class="sourceLineNo">063</span><a id="line.63">    /**</a>
+<span class="sourceLineNo">064</span><a id="line.64">     * If true (the default), then Tapestry will apply locking semantics around access to the {@link javax.servlet.http.HttpSession}.</a>
+<span class="sourceLineNo">065</span><a id="line.65">     * Reading attribute names occurs with a shared read lock; getting or setting an attribute upgrades to an exclusive write lock.</a>
+<span class="sourceLineNo">066</span><a id="line.66">     * This can tend to serialize threads when a number of simultaneous (Ajax) requests from the client arrive ... however,</a>
+<span class="sourceLineNo">067</span><a id="line.67">     * many implementations of HttpSession are not thread safe, and often mutable objects are stored in the session and shared</a>
+<span class="sourceLineNo">068</span><a id="line.68">     * between threads. Leaving this on the default will yield a more robust application; setting it to false may speed</a>
+<span class="sourceLineNo">069</span><a id="line.69">     * up processing for more Ajax intensive applications (but care should then be given to ensuring that objects shared inside</a>
+<span class="sourceLineNo">070</span><a id="line.70">     * the session are themselves immutable or thread-safe).</a>
+<span class="sourceLineNo">071</span><a id="line.71">     *</a>
+<span class="sourceLineNo">072</span><a id="line.72">     * @since 5.4</a>
+<span class="sourceLineNo">073</span><a id="line.73">     */</a>
+<span class="sourceLineNo">074</span><a id="line.74">    public static final String SESSION_LOCKING_ENABLED = "tapestry.session-locking-enabled";</a>
+<span class="sourceLineNo">075</span><a id="line.75">    /**</a>
+<span class="sourceLineNo">076</span><a id="line.76">     * Version number of the application. Prior to 5.4, this version number was integrated into asset URLs. Starting</a>
+<span class="sourceLineNo">077</span><a id="line.77">     * with 5.4, a checksum of the individual asset's content is used instead, and this version number is only used</a>
+<span class="sourceLineNo">078</span><a id="line.78">     * for documentation purposes; it appears in the default exception report page, for example.</a>
+<span class="sourceLineNo">079</span><a id="line.79">     *</a>
+<span class="sourceLineNo">080</span><a id="line.80">     * The default value is "0.0.1".  In 5.3 and earlier, the default value was a random hexadecimal string.</a>
+<span class="sourceLineNo">081</span><a id="line.81">     *</a>
+<span class="sourceLineNo">082</span><a id="line.82">     * @since 5.1.0.0</a>
+<span class="sourceLineNo">083</span><a id="line.83">     */</a>
+<span class="sourceLineNo">084</span><a id="line.84">    public static final String APPLICATION_VERSION = "tapestry.application-version";</a>
+<span class="sourceLineNo">085</span><a id="line.85">    </a>
+<span class="sourceLineNo">086</span><a id="line.86">    /**</a>
+<span class="sourceLineNo">087</span><a id="line.87">     * Indicates whether Tapestry is running in production mode or developer mode. This affects a large</a>
+<span class="sourceLineNo">088</span><a id="line.88">     * number of Tapestry behaviors related to performance and security, including how exceptions are</a>
+<span class="sourceLineNo">089</span><a id="line.89">     * reported, whether far-future expire headers are emitted, whether JavaScript files may be combined,</a>
+<span class="sourceLineNo">090</span><a id="line.90">     * whether JSON is compressed, whether component field and parameter values are shadowed to instance</a>
+<span class="sourceLineNo">091</span><a id="line.91">     * variables (to assist with debugging), and more.</a>
+<span class="sourceLineNo">092</span><a id="line.92">     */</a>
+<span class="sourceLineNo">093</span><a id="line.93">    public static final String PRODUCTION_MODE = "tapestry.production-mode";</a>
+<span class="sourceLineNo">094</span><a id="line.94">    </a>
+<span class="sourceLineNo">095</span><a id="line.95">    /**</a>
+<span class="sourceLineNo">096</span><a id="line.96">     * The version number of the core Tapestry framework, or UNKNOWN if the version number is not available (which</a>
+<span class="sourceLineNo">097</span><a id="line.97">     * should only occur when developing Tapestry).</a>
+<span class="sourceLineNo">098</span><a id="line.98">     */</a>
+<span class="sourceLineNo">099</span><a id="line.99">    public static final String TAPESTRY_VERSION = "tapestry.version";</a>
+<span class="sourceLineNo">100</span><a id="line.100">    </a>
+<span class="sourceLineNo">101</span><a id="line.101">    /**</a>
+<span class="sourceLineNo">102</span><a id="line.102">     * Identifies the context path of the application, as determined from {@link javax.servlet.ServletContext#getContextPath()}.</a>
+<span class="sourceLineNo">103</span><a id="line.103">     * This is either a blank string or a string that starts with a slash but does not end with one.</a>
+<span class="sourceLineNo">104</span><a id="line.104">     *</a>
+<span class="sourceLineNo">105</span><a id="line.105">     * @since 5.4</a>
+<span class="sourceLineNo">106</span><a id="line.106">     */</a>
+<span class="sourceLineNo">107</span><a id="line.107">    public static final String CONTEXT_PATH = "tapestry.context-path";</a>
+<span class="sourceLineNo">108</span><a id="line.108">    /**</a>
+<span class="sourceLineNo">109</span><a id="line.109">     * A comma separated list of execution modes used to control how the application is initialized.</a>
+<span class="sourceLineNo">110</span><a id="line.110">     * Each modes can contribute a list (comma separated) of Module classes to be loaded during startup,</a>
+<span class="sourceLineNo">111</span><a id="line.111">     * the order in which they appear is preserved.</a>
+<span class="sourceLineNo">112</span><a id="line.112">     * The default value is: &lt;code&gt;production&lt;/code&gt;.</a>
+<span class="sourceLineNo">113</span><a id="line.113">     */</a>
+<span class="sourceLineNo">114</span><a id="line.114">    public static final String EXECUTION_MODE = "tapestry.execution-mode";</a>
+<span class="sourceLineNo">115</span><a id="line.115">    /**</a>
+<span class="sourceLineNo">116</span><a id="line.116">     * The charset used when rendering page markup; the charset is also used as the request encoding when handling</a>
+<span class="sourceLineNo">117</span><a id="line.117">     * incoming requests. The default is "UTF-8".</a>
+<span class="sourceLineNo">118</span><a id="line.118">     */</a>
+<span class="sourceLineNo">119</span><a id="line.119">    public static final String CHARSET = "tapestry.charset";</a>
+<span class="sourceLineNo">120</span><a id="line.120">    /**</a>
+<span class="sourceLineNo">121</span><a id="line.121">     * Minimum output stream size, in bytes, before output is compressed using GZIP. Shorter streams are not compressed.</a>
+<span class="sourceLineNo">122</span><a id="line.122">     * Tapestry buffers this amount and switches to a GZIP output stream as needed. The default is "100".</a>
+<span class="sourceLineNo">123</span><a id="line.123">     *</a>
+<span class="sourceLineNo">124</span><a id="line.124">     * @see #GZIP_COMPRESSION_ENABLED</a>
+<span class="sourceLineNo">125</span><a id="line.125">     * @since 5.1.0.0</a>
+<span class="sourceLineNo">126</span><a id="line.126">     */</a>
+<span class="sourceLineNo">127</span><a id="line.127">    public static final String MIN_GZIP_SIZE = "tapestry.min-gzip-size";</a>
+<span class="sourceLineNo">128</span><a id="line.128">    /**</a>
+<span class="sourceLineNo">129</span><a id="line.129">     * If "true" (the default) then GZip compression is enabled for dynamic requests and for static assets. If you are</a>
+<span class="sourceLineNo">130</span><a id="line.130">     * using a server that handles GZip compression for you, or you don't want to use the extra processing power</a>
+<span class="sourceLineNo">131</span><a id="line.131">     * necessary to GZIP requests, then override this to "false".</a>
+<span class="sourceLineNo">132</span><a id="line.132">     *</a>
+<span class="sourceLineNo">133</span><a id="line.133">     * @see #MIN_GZIP_SIZE</a>
+<span class="sourceLineNo">134</span><a id="line.134">     * @see org.apache.tapestry5.http.services.ResponseCompressionAnalyzer</a>
+<span class="sourceLineNo">135</span><a id="line.135">     * @see org.apache.tapestry5.http.services.CompressionAnalyzer</a>
+<span class="sourceLineNo">136</span><a id="line.136">     * @since 5.1.0.0</a>
+<span class="sourceLineNo">137</span><a id="line.137">     */</a>
+<span class="sourceLineNo">138</span><a id="line.138">    public static final String GZIP_COMPRESSION_ENABLED = "tapestry.gzip-compression-enabled";</a>
+<span class="sourceLineNo">139</span><a id="line.139">    /**</a>
+<span class="sourceLineNo">140</span><a id="line.140">     * Defines whether the CORS (Cross-Origing Resource Sharing) support </a>
+<span class="sourceLineNo">141</span><a id="line.141">     * should be enabled or not. Default value is "false". If you set this to "true",</a>
+<span class="sourceLineNo">142</span><a id="line.142">     * you should also set {@link #CORS_ALLOWED_ORIGINS}.</a>
+<span class="sourceLineNo">143</span><a id="line.143">     * @see CorsHandler</a>
+<span class="sourceLineNo">144</span><a id="line.144">     * @see CorsHttpServletRequestFilter</a>
+<span class="sourceLineNo">145</span><a id="line.145">     * @since 5.8.2</a>
+<span class="sourceLineNo">146</span><a id="line.146">     */</a>
+<span class="sourceLineNo">147</span><a id="line.147">    public static final String CORS_ENABLED = "tapestry.cors-enabled";</a>
+<span class="sourceLineNo">148</span><a id="line.148"></a>
+<span class="sourceLineNo">149</span><a id="line.149">    /**</a>
+<span class="sourceLineNo">150</span><a id="line.150">     * Comma-delimited of origins allowed for CORS. The special value "*" means allowing all origins.</a>
+<span class="sourceLineNo">151</span><a id="line.151">     * This is used by the default implementation of {@link CorsHandlerHelper#getAllowedOrigin(javax.servlet.http.HttpServletRequest)}.</a>
+<span class="sourceLineNo">152</span><a id="line.152">     * Default value is the empty string (i.e. no origins allowed and CORS actually disabled).</a>
+<span class="sourceLineNo">153</span><a id="line.153">     * @since 5.8.2</a>
+<span class="sourceLineNo">154</span><a id="line.154">     */</a>
+<span class="sourceLineNo">155</span><a id="line.155">    public static final String CORS_ALLOWED_ORIGINS = "tapestry.cors-allowed-origins";</a>
+<span class="sourceLineNo">156</span><a id="line.156">    </a>
+<span class="sourceLineNo">157</span><a id="line.157">    /**</a>
+<span class="sourceLineNo">158</span><a id="line.158">     * Boolean value defining whether the Access-Control-Allow-Credentials HTTP header</a>
+<span class="sourceLineNo">159</span><a id="line.159">     * should be set automatically in the response for CORS requests. Default value is</a>
+<span class="sourceLineNo">160</span><a id="line.160">     * &lt;code&gt;false&lt;/code&gt;. This is used by the default implementation of {@link CorsHandlerHelper#configureCredentials(javax.servlet.http.HttpServletResponse)}.</a>
+<span class="sourceLineNo">161</span><a id="line.161">     * @since 5.8.2</a>
+<span class="sourceLineNo">162</span><a id="line.162">     */</a>
+<span class="sourceLineNo">163</span><a id="line.163">    public static final String CORS_ALLOW_CREDENTIALS = "tapestry.cors-allow-credentials";</a>
+<span class="sourceLineNo">164</span><a id="line.164"></a>
+<span class="sourceLineNo">165</span><a id="line.165">    /**</a>
+<span class="sourceLineNo">166</span><a id="line.166">     * Value to be used in the Access-Control-Allow-Methods in CORS preflight request responses.</a>
+<span class="sourceLineNo">167</span><a id="line.167">     * This is used by {@link CorsHandlerHelper#configureMethods(javax.servlet.http.HttpServletResponse)}.</a>
+<span class="sourceLineNo">168</span><a id="line.168">     * Default value is &lt;code&gt;GET,HEAD,PUT,PATCH,POST,DELETE&lt;/code&gt;.</a>
+<span class="sourceLineNo">169</span><a id="line.169">     * @since 5.8.2</a>
+<span class="sourceLineNo">170</span><a id="line.170">     */</a>
+<span class="sourceLineNo">171</span><a id="line.171">    public static final String CORS_ALLOW_METHODS = "tapestry.cors-allow-methods";</a>
+<span class="sourceLineNo">172</span><a id="line.172">    </a>
+<span class="sourceLineNo">173</span><a id="line.173">    /**</a>
+<span class="sourceLineNo">174</span><a id="line.174">     * Value to be used in the Access-Control-Allow-Headers in CORS preflight request responses.</a>
+<span class="sourceLineNo">175</span><a id="line.175">     * This is used by {@link CorsHandlerHelper#configureAllowedHeaders(javax.servlet.http.HttpServletResponse, javax.servlet.http.HttpServletRequest)},</a>
+<span class="sourceLineNo">176</span><a id="line.176">     * which only sets the header if the value isn't empty.</a>
+<span class="sourceLineNo">177</span><a id="line.177">     * Default value is the empty string.</a>
+<span class="sourceLineNo">178</span><a id="line.178">     * @since 5.8.2</a>
+<span class="sourceLineNo">179</span><a id="line.179">     */</a>
+<span class="sourceLineNo">180</span><a id="line.180">    public static final String CORS_ALLOWED_HEADERS = "tapestry.cors-allowed-headers";</a>
+<span class="sourceLineNo">181</span><a id="line.181">    </a>
+<span class="sourceLineNo">182</span><a id="line.182">    /**</a>
+<span class="sourceLineNo">183</span><a id="line.183">     * Value to be used in the Access-Control-Expose-Headers in CORS preflight request responses.</a>
+<span class="sourceLineNo">184</span><a id="line.184">     * This is used by the default implementation of {@link CorsHandlerHelper#configureExposeHeaders(javax.servlet.http.HttpServletResponse)},</a>
+<span class="sourceLineNo">185</span><a id="line.185">     * which only sets the header if the value isn't empty.</a>
+<span class="sourceLineNo">186</span><a id="line.186">     * Default value is the empty string.</a>
+<span class="sourceLineNo">187</span><a id="line.187">     * @since 5.8.2</a>
+<span class="sourceLineNo">188</span><a id="line.188">     */</a>
+<span class="sourceLineNo">189</span><a id="line.189">    public static final String CORS_EXPOSE_HEADERS = "tapestry.cors-expose-headers";</a>
+<span class="sourceLineNo">190</span><a id="line.190">    </a>
+<span class="sourceLineNo">191</span><a id="line.191">    /**</a>
+<span class="sourceLineNo">192</span><a id="line.192">     * Value to be used in the Access-Control-Max-Age in responses to preflight CORS requests.</a>
+<span class="sourceLineNo">193</span><a id="line.193">     * This is used by {@link CorsHandlerHelper#configureMaxAge(javax.servlet.http.HttpServletResponse)},</a>
+<span class="sourceLineNo">194</span><a id="line.194">     * which only sets the header if the value isn't empty.</a>
+<span class="sourceLineNo">195</span><a id="line.195">     * Default value is the empty string.</a>
+<span class="sourceLineNo">196</span><a id="line.196">     * This is an alias for {@link TapestryHttpSymbolConstants#CORS_MAX_AGE}.</a>
+<span class="sourceLineNo">197</span><a id="line.197">     * @since 5.8.2</a>
+<span class="sourceLineNo">198</span><a id="line.198">     */</a>
+<span class="sourceLineNo">199</span><a id="line.199">    public static final String CORS_MAX_AGE = "tapestry.cors-max-age";</a>
+<span class="sourceLineNo">200</span><a id="line.200"></a>
+<span class="sourceLineNo">201</span><a id="line.201">}</a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</pre>
+</div>
+</main>
+</body>
+</html>

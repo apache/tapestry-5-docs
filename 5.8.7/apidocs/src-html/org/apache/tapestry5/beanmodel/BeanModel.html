@@ -1,0 +1,242 @@
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+<title>Source code</title>
+<link rel="stylesheet" type="text/css" href="../../../../../stylesheet7.css" title="Style">
+</head>
+<body>
+<main role="main">
+<div class="sourceContainer">
+<pre><span class="sourceLineNo">001</span><a id="line.1">// Licensed under the Apache License, Version 2.0 (the "License");</a>
+<span class="sourceLineNo">002</span><a id="line.2">// you may not use this file except in compliance with the License.</a>
+<span class="sourceLineNo">003</span><a id="line.3">// You may obtain a copy of the License at</a>
+<span class="sourceLineNo">004</span><a id="line.4">//</a>
+<span class="sourceLineNo">005</span><a id="line.5">//     http://www.apache.org/licenses/LICENSE-2.0</a>
+<span class="sourceLineNo">006</span><a id="line.6">//</a>
+<span class="sourceLineNo">007</span><a id="line.7">// Unless required by applicable law or agreed to in writing, software</a>
+<span class="sourceLineNo">008</span><a id="line.8">// distributed under the License is distributed on an "AS IS" BASIS,</a>
+<span class="sourceLineNo">009</span><a id="line.9">// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</a>
+<span class="sourceLineNo">010</span><a id="line.10">// See the License for the specific language governing permissions and</a>
+<span class="sourceLineNo">011</span><a id="line.11">// limitations under the License.</a>
+<span class="sourceLineNo">012</span><a id="line.12"></a>
+<span class="sourceLineNo">013</span><a id="line.13">package org.apache.tapestry5.beanmodel;</a>
+<span class="sourceLineNo">014</span><a id="line.14"></a>
+<span class="sourceLineNo">015</span><a id="line.15">import java.util.List;</a>
+<span class="sourceLineNo">016</span><a id="line.16"></a>
+<span class="sourceLineNo">017</span><a id="line.17">import org.apache.tapestry5.beaneditor.DataType;</a>
+<span class="sourceLineNo">018</span><a id="line.18">import org.apache.tapestry5.beaneditor.RelativePosition;</a>
+<span class="sourceLineNo">019</span><a id="line.19"></a>
+<span class="sourceLineNo">020</span><a id="line.20">/**</a>
+<span class="sourceLineNo">021</span><a id="line.21"> * Provides the information necessary to build a user interface to view, create or edit an instance of a particular</a>
+<span class="sourceLineNo">022</span><a id="line.22"> * type.</a>
+<span class="sourceLineNo">023</span><a id="line.23"> *</a>
+<span class="sourceLineNo">024</span><a id="line.24"> * BeanModels are not thread-safe, they are also not serializable.</a>
+<span class="sourceLineNo">025</span><a id="line.25"> *</a>
+<span class="sourceLineNo">026</span><a id="line.26"> * Here, and in {@link org.apache.tapestry5.beanmodel.PropertyModel}, the term "propertyName" is used for simplicitly.</a>
+<span class="sourceLineNo">027</span><a id="line.27"> * However, a full {@linkplain org.apache.tapestry5.beanmodel.services.PropertyConduitSource#create(Class, String) property</a>
+<span class="sourceLineNo">028</span><a id="line.28"> * expression} may be utilized when {@linkplain #add(String) adding new properties to an existing BeanModel}.</a>
+<span class="sourceLineNo">029</span><a id="line.29"> *</a>
+<span class="sourceLineNo">030</span><a id="line.30"> * @see org.apache.tapestry5.beanmodel.services.BeanModelSource</a>
+<span class="sourceLineNo">031</span><a id="line.31"> */</a>
+<span class="sourceLineNo">032</span><a id="line.32">public interface BeanModel&lt;T&gt;</a>
+<span class="sourceLineNo">033</span><a id="line.33">{</a>
+<span class="sourceLineNo">034</span><a id="line.34">    /**</a>
+<span class="sourceLineNo">035</span><a id="line.35">     * Returns the type of bean for which this model was initially created.</a>
+<span class="sourceLineNo">036</span><a id="line.36">     */</a>
+<span class="sourceLineNo">037</span><a id="line.37">    Class&lt;T&gt; getBeanType();</a>
+<span class="sourceLineNo">038</span><a id="line.38"></a>
+<span class="sourceLineNo">039</span><a id="line.39"></a>
+<span class="sourceLineNo">040</span><a id="line.40">    /**</a>
+<span class="sourceLineNo">041</span><a id="line.41">     * Creates a new bean instance.  This is based on {@link org.apache.tapestry5.commons.ObjectLocator#autobuild(Class)},</a>
+<span class="sourceLineNo">042</span><a id="line.42">     * so a public constructor will be used, and dependencies injected.</a>
+<span class="sourceLineNo">043</span><a id="line.43">     *</a>
+<span class="sourceLineNo">044</span><a id="line.44">     * @return new instance of the bean</a>
+<span class="sourceLineNo">045</span><a id="line.45">     */</a>
+<span class="sourceLineNo">046</span><a id="line.46">    T newInstance();</a>
+<span class="sourceLineNo">047</span><a id="line.47"></a>
+<span class="sourceLineNo">048</span><a id="line.48">    /**</a>
+<span class="sourceLineNo">049</span><a id="line.49">     * Returns a list of the editable properties of the bean, in &lt;em&gt;presentation&lt;/em&gt; order.</a>
+<span class="sourceLineNo">050</span><a id="line.50">     */</a>
+<span class="sourceLineNo">051</span><a id="line.51">    List&lt;String&gt; getPropertyNames();</a>
+<span class="sourceLineNo">052</span><a id="line.52"></a>
+<span class="sourceLineNo">053</span><a id="line.53">    /**</a>
+<span class="sourceLineNo">054</span><a id="line.54">     * Returns the named model.</a>
+<span class="sourceLineNo">055</span><a id="line.55">     *</a>
+<span class="sourceLineNo">056</span><a id="line.56">     * @param propertyName name of property to retrieve model for (case is ignored)</a>
+<span class="sourceLineNo">057</span><a id="line.57">     * @return the model for the property</a>
+<span class="sourceLineNo">058</span><a id="line.58">     * @throws RuntimeException if the bean editor model does not have a property model for the provided name</a>
+<span class="sourceLineNo">059</span><a id="line.59">     */</a>
+<span class="sourceLineNo">060</span><a id="line.60">    PropertyModel get(String propertyName);</a>
+<span class="sourceLineNo">061</span><a id="line.61"></a>
+<span class="sourceLineNo">062</span><a id="line.62">    /**</a>
+<span class="sourceLineNo">063</span><a id="line.63">     * Returns the identified model.  Property ids are a stripped version of the property name. Case is ignored.</a>
+<span class="sourceLineNo">064</span><a id="line.64">     *</a>
+<span class="sourceLineNo">065</span><a id="line.65">     * @param propertyId matched caselessly against {@link org.apache.tapestry5.beanmodel.PropertyModel#getId()}</a>
+<span class="sourceLineNo">066</span><a id="line.66">     * @throws RuntimeException if the bean editor model does not have a property model with the indicated id</a>
+<span class="sourceLineNo">067</span><a id="line.67">     */</a>
+<span class="sourceLineNo">068</span><a id="line.68">    PropertyModel getById(String propertyId);</a>
+<span class="sourceLineNo">069</span><a id="line.69"></a>
+<span class="sourceLineNo">070</span><a id="line.70">    /**</a>
+<span class="sourceLineNo">071</span><a id="line.71">     * Adds a new property to the model, returning its mutable model for further refinement. The property is added to</a>
+<span class="sourceLineNo">072</span><a id="line.72">     * the &lt;em&gt;end&lt;/em&gt; of the list of properties. The property must be real (but may have been excluded if there was no</a>
+<span class="sourceLineNo">073</span><a id="line.73">     * {@linkplain org.apache.tapestry5.beaneditor.DataType datatype} associated with the property). To add a synthetic</a>
+<span class="sourceLineNo">074</span><a id="line.74">     * property, use {@link #add(String, org.apache.tapestry5.beanmodel.PropertyConduit)}</a>
+<span class="sourceLineNo">075</span><a id="line.75">     *</a>
+<span class="sourceLineNo">076</span><a id="line.76">     * @param propertyName name of property to add</a>
+<span class="sourceLineNo">077</span><a id="line.77">     * @return the new property model (for further configuration)</a>
+<span class="sourceLineNo">078</span><a id="line.78">     * @throws RuntimeException if the property already exists</a>
+<span class="sourceLineNo">079</span><a id="line.79">     */</a>
+<span class="sourceLineNo">080</span><a id="line.80">    PropertyModel add(String propertyName);</a>
+<span class="sourceLineNo">081</span><a id="line.81"></a>
+<span class="sourceLineNo">082</span><a id="line.82"></a>
+<span class="sourceLineNo">083</span><a id="line.83">    /**</a>
+<span class="sourceLineNo">084</span><a id="line.84">     * Adds a new synthetic property to the model, returning its mutable model for further refinement. The property is added to</a>
+<span class="sourceLineNo">085</span><a id="line.85">     * the &lt;em&gt;end&lt;/em&gt; of the list of properties.</a>
+<span class="sourceLineNo">086</span><a id="line.86">     *</a>
+<span class="sourceLineNo">087</span><a id="line.87">     * @param propertyName name of property to add</a>
+<span class="sourceLineNo">088</span><a id="line.88">     * @param expression   expression for the property</a>
+<span class="sourceLineNo">089</span><a id="line.89">     * @return the new property model (for further configuration)</a>
+<span class="sourceLineNo">090</span><a id="line.90">     * @throws RuntimeException if the property already exists</a>
+<span class="sourceLineNo">091</span><a id="line.91">     * @since 5.3</a>
+<span class="sourceLineNo">092</span><a id="line.92">     */</a>
+<span class="sourceLineNo">093</span><a id="line.93">    PropertyModel addExpression(String propertyName, String expression);</a>
+<span class="sourceLineNo">094</span><a id="line.94"></a>
+<span class="sourceLineNo">095</span><a id="line.95">    /**</a>
+<span class="sourceLineNo">096</span><a id="line.96">     * Adds an empty property (one with no property conduit).</a>
+<span class="sourceLineNo">097</span><a id="line.97">     *</a>
+<span class="sourceLineNo">098</span><a id="line.98">     * @param propertyName name of property to add</a>
+<span class="sourceLineNo">099</span><a id="line.99">     * @return the new property model (for further configuration)</a>
+<span class="sourceLineNo">100</span><a id="line.100">     * @throws RuntimeException if the property already exists</a>
+<span class="sourceLineNo">101</span><a id="line.101">     * @since 5.3</a>
+<span class="sourceLineNo">102</span><a id="line.102">     */</a>
+<span class="sourceLineNo">103</span><a id="line.103">    PropertyModel addEmpty(String propertyName);</a>
+<span class="sourceLineNo">104</span><a id="line.104"></a>
+<span class="sourceLineNo">105</span><a id="line.105">    /**</a>
+<span class="sourceLineNo">106</span><a id="line.106">     * Adds a new property to the model (as with {@link #add(String)}), ordered before or after an existing property.</a>
+<span class="sourceLineNo">107</span><a id="line.107">     *</a>
+<span class="sourceLineNo">108</span><a id="line.108">     * @param position             controls whether the new property is ordered before or after the existing property</a>
+<span class="sourceLineNo">109</span><a id="line.109">     * @param existingPropertyName the name of an existing property (this must exist)</a>
+<span class="sourceLineNo">110</span><a id="line.110">     * @param propertyName         the new property to add</a>
+<span class="sourceLineNo">111</span><a id="line.111">     * @return the new property model (for further configuration)</a>
+<span class="sourceLineNo">112</span><a id="line.112">     * @throws RuntimeException if the existing property does not exist, or if the new property already does exist</a>
+<span class="sourceLineNo">113</span><a id="line.113">     */</a>
+<span class="sourceLineNo">114</span><a id="line.114">    PropertyModel add(RelativePosition position, String existingPropertyName, String propertyName);</a>
+<span class="sourceLineNo">115</span><a id="line.115"></a>
+<span class="sourceLineNo">116</span><a id="line.116">    /**</a>
+<span class="sourceLineNo">117</span><a id="line.117">     * Adds a new property to the model, ordered before or after an existing property.</a>
+<span class="sourceLineNo">118</span><a id="line.118">     *</a>
+<span class="sourceLineNo">119</span><a id="line.119">     * @param position             controls whether the new property is ordered before or after the existing property</a>
+<span class="sourceLineNo">120</span><a id="line.120">     * @param existingPropertyName the name of an existing property (this must exist)</a>
+<span class="sourceLineNo">121</span><a id="line.121">     * @param propertyName         the new property to add</a>
+<span class="sourceLineNo">122</span><a id="line.122">     * @param conduit              conduit used to read or update the property; this may be null for a synthetic or</a>
+<span class="sourceLineNo">123</span><a id="line.123">     *                             placeholder property</a>
+<span class="sourceLineNo">124</span><a id="line.124">     * @return the new property model (for further configuration)</a>
+<span class="sourceLineNo">125</span><a id="line.125">     * @throws RuntimeException if the existing property does not exist, or if the new property already does exist</a>
+<span class="sourceLineNo">126</span><a id="line.126">     */</a>
+<span class="sourceLineNo">127</span><a id="line.127">    PropertyModel add(RelativePosition position, String existingPropertyName, String propertyName,</a>
+<span class="sourceLineNo">128</span><a id="line.128">                      PropertyConduit conduit);</a>
+<span class="sourceLineNo">129</span><a id="line.129"></a>
+<span class="sourceLineNo">130</span><a id="line.130">    /**</a>
+<span class="sourceLineNo">131</span><a id="line.131">     * Adds a new, synthetic property to the model, returning its mutable model for further refinement.</a>
+<span class="sourceLineNo">132</span><a id="line.132">     *</a>
+<span class="sourceLineNo">133</span><a id="line.133">     * @param propertyName name of property to add</a>
+<span class="sourceLineNo">134</span><a id="line.134">     * @param conduit      the conduit used to read or update the property; this may be null for a synthetic or</a>
+<span class="sourceLineNo">135</span><a id="line.135">     *                     placeholder property.  Instead of passing null, please invoke {@link #addEmpty(String)}.</a>
+<span class="sourceLineNo">136</span><a id="line.136">     * @return the model for the property</a>
+<span class="sourceLineNo">137</span><a id="line.137">     * @throws RuntimeException if the property already exists</a>
+<span class="sourceLineNo">138</span><a id="line.138">     * @see #addExpression(String, String)</a>
+<span class="sourceLineNo">139</span><a id="line.139">     */</a>
+<span class="sourceLineNo">140</span><a id="line.140">    PropertyModel add(String propertyName, PropertyConduit conduit);</a>
+<span class="sourceLineNo">141</span><a id="line.141"></a>
+<span class="sourceLineNo">142</span><a id="line.142">    /**</a>
+<span class="sourceLineNo">143</span><a id="line.143">     * Removes the named properties from the model, if present. It is not considered an error to remove a property that</a>
+<span class="sourceLineNo">144</span><a id="line.144">     * does not exist.</a>
+<span class="sourceLineNo">145</span><a id="line.145">     *</a>
+<span class="sourceLineNo">146</span><a id="line.146">     * @param propertyNames the names of properties to be removed (case insensitive)</a>
+<span class="sourceLineNo">147</span><a id="line.147">     * @return the model for further modifications</a>
+<span class="sourceLineNo">148</span><a id="line.148">     */</a>
+<span class="sourceLineNo">149</span><a id="line.149">    BeanModel&lt;T&gt; exclude(String... propertyNames);</a>
+<span class="sourceLineNo">150</span><a id="line.150"></a>
+<span class="sourceLineNo">151</span><a id="line.151">    /**</a>
+<span class="sourceLineNo">152</span><a id="line.152">     * Re-orders the properties of the model into the specified order. Existing properties that are not indicated are</a>
+<span class="sourceLineNo">153</span><a id="line.153">     * retained, but ordered to the end of the list.</a>
+<span class="sourceLineNo">154</span><a id="line.154">     *</a>
+<span class="sourceLineNo">155</span><a id="line.155">     * @param propertyNames property names in order they should be displayed (case insensitive)</a>
+<span class="sourceLineNo">156</span><a id="line.156">     * @return the model for further modifications</a>
+<span class="sourceLineNo">157</span><a id="line.157">     */</a>
+<span class="sourceLineNo">158</span><a id="line.158">    BeanModel&lt;T&gt; reorder(String... propertyNames);</a>
+<span class="sourceLineNo">159</span><a id="line.159"></a>
+<span class="sourceLineNo">160</span><a id="line.160">    /**</a>
+<span class="sourceLineNo">161</span><a id="line.161">     * Re-orders the properties of the model into the specified order. Existing properties that are not indicated are</a>
+<span class="sourceLineNo">162</span><a id="line.162">     * removed.</a>
+<span class="sourceLineNo">163</span><a id="line.163">     *</a>
+<span class="sourceLineNo">164</span><a id="line.164">     * @param propertyNames the names of properties to be retained</a>
+<span class="sourceLineNo">165</span><a id="line.165">     * @return the model for further modifications</a>
+<span class="sourceLineNo">166</span><a id="line.166">     */</a>
+<span class="sourceLineNo">167</span><a id="line.167">    BeanModel&lt;T&gt; include(String... propertyNames);</a>
+<span class="sourceLineNo">168</span><a id="line.168">}</a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</pre>
+</div>
+</main>
+</body>
+</html>

@@ -1,0 +1,166 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html lang="en">
+<head>
+<title>Source code</title>
+<link rel="stylesheet" type="text/css" href="../../../../../stylesheet7.css" title="Style">
+</head>
+<body>
+<div class="sourceContainer">
+<pre><span class="sourceLineNo">001</span>// Licensed under the Apache License, Version 2.0 (the "License");<a name="line.1"></a>
+<span class="sourceLineNo">002</span>// you may not use this file except in compliance with the License.<a name="line.2"></a>
+<span class="sourceLineNo">003</span>// You may obtain a copy of the License at<a name="line.3"></a>
+<span class="sourceLineNo">004</span>//<a name="line.4"></a>
+<span class="sourceLineNo">005</span>// http://www.apache.org/licenses/LICENSE-2.0<a name="line.5"></a>
+<span class="sourceLineNo">006</span>//<a name="line.6"></a>
+<span class="sourceLineNo">007</span>// Unless required by applicable law or agreed to in writing, software<a name="line.7"></a>
+<span class="sourceLineNo">008</span>// distributed under the License is distributed on an "AS IS" BASIS,<a name="line.8"></a>
+<span class="sourceLineNo">009</span>// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.<a name="line.9"></a>
+<span class="sourceLineNo">010</span>// See the License for the specific language governing permissions and<a name="line.10"></a>
+<span class="sourceLineNo">011</span>// limitations under the License.<a name="line.11"></a>
+<span class="sourceLineNo">012</span>package org.apache.tapestry5.services;<a name="line.12"></a>
+<span class="sourceLineNo">013</span><a name="line.13"></a>
+<span class="sourceLineNo">014</span>import org.apache.tapestry5.ioc.internal.util.InternalUtils;<a name="line.14"></a>
+<span class="sourceLineNo">015</span><a name="line.15"></a>
+<span class="sourceLineNo">016</span>/**<a name="line.16"></a>
+<span class="sourceLineNo">017</span> * Used to configure the {@link ComponentClassResolver}, to allow it to map library names to library root packages (the<a name="line.17"></a>
+<span class="sourceLineNo">018</span> * application namespace is a special case of this). In each case, a prefix on the path is mapped to a package.<a name="line.18"></a>
+<span class="sourceLineNo">019</span> *<a name="line.19"></a>
+<span class="sourceLineNo">020</span> * The root package name should have a number of sub-packages:<a name="line.20"></a>
+<span class="sourceLineNo">021</span> * &lt;dl&gt;<a name="line.21"></a>
+<span class="sourceLineNo">022</span> * &lt;dt&gt;pages&lt;/dt&gt;<a name="line.22"></a>
+<span class="sourceLineNo">023</span> * &lt;dd&gt;contains named pages&lt;/dd&gt;<a name="line.23"></a>
+<span class="sourceLineNo">024</span> * &lt;dt&gt;components&lt;/dt&gt;<a name="line.24"></a>
+<span class="sourceLineNo">025</span> * &lt;dd&gt;contains components&lt;/dd&gt;<a name="line.25"></a>
+<span class="sourceLineNo">026</span> * &lt;dt&gt;mixins&lt;/dt&gt;<a name="line.26"></a>
+<span class="sourceLineNo">027</span> * &lt;dd&gt;contains component mixins&lt;/dd&gt;<a name="line.27"></a>
+<span class="sourceLineNo">028</span> * &lt;dt&gt;base&lt;/dt&gt;<a name="line.28"></a>
+<span class="sourceLineNo">029</span> * &lt;dd&gt;contains base classes&lt;/dd&gt;<a name="line.29"></a>
+<span class="sourceLineNo">030</span> * &lt;/dl&gt;<a name="line.30"></a>
+<span class="sourceLineNo">031</span> *<a name="line.31"></a>
+<span class="sourceLineNo">032</span> * @see ComponentLibraryInfo <a name="line.32"></a>
+<span class="sourceLineNo">033</span> */<a name="line.33"></a>
+<span class="sourceLineNo">034</span>public final class LibraryMapping<a name="line.34"></a>
+<span class="sourceLineNo">035</span>{<a name="line.35"></a>
+<span class="sourceLineNo">036</span>    public final String libraryName, rootPackage;<a name="line.36"></a>
+<span class="sourceLineNo">037</span>    <a name="line.37"></a>
+<span class="sourceLineNo">038</span>    /**<a name="line.38"></a>
+<span class="sourceLineNo">039</span>     * Identifies the root package of a library. The application has uses the library name "" (the empty string).<a name="line.39"></a>
+<span class="sourceLineNo">040</span>     * The special library "core" is all the built-in components.<a name="line.40"></a>
+<span class="sourceLineNo">041</span>     *<a name="line.41"></a>
+<span class="sourceLineNo">042</span>     * The library name is sometimes referred to as the "path prefix" or the "virtual folder name". This is for historical<a name="line.42"></a>
+<span class="sourceLineNo">043</span>     * reasons, as the concept of a library and how it was defined and managed evolved from release to release.<a name="line.43"></a>
+<span class="sourceLineNo">044</span>     *<a name="line.44"></a>
+<span class="sourceLineNo">045</span>     * The library name should be alpha numeric, and directly encodable into a URL. It may contain slashes (though this is not<a name="line.45"></a>
+<span class="sourceLineNo">046</span>     * used often), but may not start or end with one.<a name="line.46"></a>
+<span class="sourceLineNo">047</span>     *<a name="line.47"></a>
+<span class="sourceLineNo">048</span>     * Note that it &lt;em&gt;is&lt;/em&gt; allowed to contribute multiple LibraryMappings with the library name to the<a name="line.48"></a>
+<span class="sourceLineNo">049</span>     * {@link ComponentClassResolver}, and the results are merged: the single library will have multiple root packages.<a name="line.49"></a>
+<span class="sourceLineNo">050</span>     * Be careful that &lt;em&gt;none&lt;/em&gt; of the root packages overlap!<a name="line.50"></a>
+<span class="sourceLineNo">051</span>     *<a name="line.51"></a>
+<span class="sourceLineNo">052</span>     * @param libraryName<a name="line.52"></a>
+<span class="sourceLineNo">053</span>     *         the unique identifier for the library.<a name="line.53"></a>
+<span class="sourceLineNo">054</span>     * @param rootPackage<a name="line.54"></a>
+<span class="sourceLineNo">055</span>     *         the root package to search for classes; sub-packages will include ".pages", ".components", etc.<a name="line.55"></a>
+<span class="sourceLineNo">056</span>     */<a name="line.56"></a>
+<span class="sourceLineNo">057</span>    public LibraryMapping(String libraryName, String rootPackage)<a name="line.57"></a>
+<span class="sourceLineNo">058</span>    {<a name="line.58"></a>
+<span class="sourceLineNo">059</span>        assert libraryName != null;<a name="line.59"></a>
+<span class="sourceLineNo">060</span>        assert InternalUtils.isNonBlank(rootPackage);<a name="line.60"></a>
+<span class="sourceLineNo">061</span><a name="line.61"></a>
+<span class="sourceLineNo">062</span>        if (libraryName.startsWith("/") || libraryName.endsWith("/"))<a name="line.62"></a>
+<span class="sourceLineNo">063</span>        {<a name="line.63"></a>
+<span class="sourceLineNo">064</span>            throw new IllegalArgumentException(<a name="line.64"></a>
+<span class="sourceLineNo">065</span>                    "Library names may not start with or end with a slash.");<a name="line.65"></a>
+<span class="sourceLineNo">066</span>        }<a name="line.66"></a>
+<span class="sourceLineNo">067</span><a name="line.67"></a>
+<span class="sourceLineNo">068</span>        this.libraryName = libraryName;<a name="line.68"></a>
+<span class="sourceLineNo">069</span>        this.rootPackage = rootPackage;<a name="line.69"></a>
+<span class="sourceLineNo">070</span>    }<a name="line.70"></a>
+<span class="sourceLineNo">071</span><a name="line.71"></a>
+<span class="sourceLineNo">072</span>    /**<a name="line.72"></a>
+<span class="sourceLineNo">073</span>     * Returns the library name; the method is oddly named for historical reasons. The library name is sometimes<a name="line.73"></a>
+<span class="sourceLineNo">074</span>     * referred to as the virtual folder name.<a name="line.74"></a>
+<span class="sourceLineNo">075</span>     *<a name="line.75"></a>
+<span class="sourceLineNo">076</span>     * @deprecated In 5.4, use {@link #libraryName} instead.<a name="line.76"></a>
+<span class="sourceLineNo">077</span>     */<a name="line.77"></a>
+<span class="sourceLineNo">078</span>    public String getPathPrefix()<a name="line.78"></a>
+<span class="sourceLineNo">079</span>    {<a name="line.79"></a>
+<span class="sourceLineNo">080</span>        return libraryName;<a name="line.80"></a>
+<span class="sourceLineNo">081</span>    }<a name="line.81"></a>
+<span class="sourceLineNo">082</span><a name="line.82"></a>
+<span class="sourceLineNo">083</span>    public String getRootPackage()<a name="line.83"></a>
+<span class="sourceLineNo">084</span>    {<a name="line.84"></a>
+<span class="sourceLineNo">085</span>        return rootPackage;<a name="line.85"></a>
+<span class="sourceLineNo">086</span>    }<a name="line.86"></a>
+<span class="sourceLineNo">087</span>    <a name="line.87"></a>
+<span class="sourceLineNo">088</span>    @Override<a name="line.88"></a>
+<span class="sourceLineNo">089</span>    public String toString()<a name="line.89"></a>
+<span class="sourceLineNo">090</span>    {<a name="line.90"></a>
+<span class="sourceLineNo">091</span>        return String.format("LibraryMapping[%s, %s]", libraryName, rootPackage);<a name="line.91"></a>
+<span class="sourceLineNo">092</span>    }<a name="line.92"></a>
+<span class="sourceLineNo">093</span>    <a name="line.93"></a>
+<span class="sourceLineNo">094</span>}<a name="line.94"></a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</pre>
+</div>
+</body>
+</html>

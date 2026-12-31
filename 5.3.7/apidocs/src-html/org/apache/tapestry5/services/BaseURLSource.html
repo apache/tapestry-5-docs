@@ -1,0 +1,117 @@
+<HTML>
+<BODY BGCOLOR="white">
+<PRE>
+<FONT color="green">001</FONT>    // Copyright 2008, 2011 The Apache Software Foundation<a name="line.1"></a>
+<FONT color="green">002</FONT>    //<a name="line.2"></a>
+<FONT color="green">003</FONT>    // Licensed under the Apache License, Version 2.0 (the "License");<a name="line.3"></a>
+<FONT color="green">004</FONT>    // you may not use this file except in compliance with the License.<a name="line.4"></a>
+<FONT color="green">005</FONT>    // You may obtain a copy of the License at<a name="line.5"></a>
+<FONT color="green">006</FONT>    //<a name="line.6"></a>
+<FONT color="green">007</FONT>    // http://www.apache.org/licenses/LICENSE-2.0<a name="line.7"></a>
+<FONT color="green">008</FONT>    //<a name="line.8"></a>
+<FONT color="green">009</FONT>    // Unless required by applicable law or agreed to in writing, software<a name="line.9"></a>
+<FONT color="green">010</FONT>    // distributed under the License is distributed on an "AS IS" BASIS,<a name="line.10"></a>
+<FONT color="green">011</FONT>    // WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.<a name="line.11"></a>
+<FONT color="green">012</FONT>    // See the License for the specific language governing permissions and<a name="line.12"></a>
+<FONT color="green">013</FONT>    // limitations under the License.<a name="line.13"></a>
+<FONT color="green">014</FONT>    <a name="line.14"></a>
+<FONT color="green">015</FONT>    package org.apache.tapestry5.services;<a name="line.15"></a>
+<FONT color="green">016</FONT>    <a name="line.16"></a>
+<FONT color="green">017</FONT>    import org.apache.tapestry5.ioc.services.ServiceOverride;<a name="line.17"></a>
+<FONT color="green">018</FONT>    <a name="line.18"></a>
+<FONT color="green">019</FONT>    /**<a name="line.19"></a>
+<FONT color="green">020</FONT>     * Used when switching between normal/insecure (HTTP) and secure (HTTPS) mode. When a switch occurs, it is no longer<a name="line.20"></a>
+<FONT color="green">021</FONT>     * possible to use just paths, instead absolute URLs (including the scheme, hostname and possibly port) must be<a name="line.21"></a>
+<FONT color="green">022</FONT>     * generated. The default implementation of this is simple-minded: it just tacks the correct scheme in front of<a name="line.22"></a>
+<FONT color="green">023</FONT>     * {@link org.apache.tapestry5.services.Request#getServerName()}. In production, behind a firewall, it is often<a name="line.23"></a>
+<FONT color="green">024</FONT>     * necessary to do a bit more, since &lt;code&gt;getServerName()&lt;/code&gt; will often be the name of the internal server (not<a name="line.24"></a>
+<FONT color="green">025</FONT>     * visible to the client web browser), and a hard-coded name of a server that &lt;em&gt;is&lt;/em&gt; visible to the web browser<a name="line.25"></a>
+<FONT color="green">026</FONT>     * is needed. Further, in testing, non-default ports are often used. In those cases, an overriding contribution to the<a name="line.26"></a>
+<FONT color="green">027</FONT>     * {@link ServiceOverride} service will allow a custom implementation to supercede the default version. You may also<a name="line.27"></a>
+<FONT color="green">028</FONT>     * contribute application specific values for the following {@link org.apache.tapestry5.SymbolConstants}:<a name="line.28"></a>
+<FONT color="green">029</FONT>     * {@link org.apache.tapestry5.SymbolConstants#HOSTNAME}, {@link org.apache.tapestry5.SymbolConstants#HOSTPORT} and <a name="line.29"></a>
+<FONT color="green">030</FONT>     * {@link org.apache.tapestry5.SymbolConstants#HOSTPORT_SECURE} to alter the behavior of the default BaseURLSource <a name="line.30"></a>
+<FONT color="green">031</FONT>     * implementation. The default values for the SymbolConstants require {@link org.apache.tapestry5.services.Request} <a name="line.31"></a>
+<FONT color="green">032</FONT>     * context to be available. If you contribute specific values for the specified SymbolConstants, it's safe to use <a name="line.32"></a>
+<FONT color="green">033</FONT>     * the default implementation of this service outside of request context, for example in a batch job. For <a name="line.33"></a>
+<FONT color="green">034</FONT>     * {@link org.apache.tapestry5.SymbolConstants#HOSTNAME}, a value starting with a dollar sign ($) will be resolved <a name="line.34"></a>
+<FONT color="green">035</FONT>     * using {@link java.lang.System#getenv()} - contributing "$HOSTNAME" for {@link org.apache.tapestry5.SymbolConstants#HOSTNAME}<a name="line.35"></a>
+<FONT color="green">036</FONT>     * is the most sensible choice for a dynamic value that doesn't use <a name="line.36"></a>
+<FONT color="green">037</FONT>     * {@link org.apache.tapestry5.services.Request#getServerName()}.<a name="line.37"></a>
+<FONT color="green">038</FONT>     */<a name="line.38"></a>
+<FONT color="green">039</FONT>    public interface BaseURLSource<a name="line.39"></a>
+<FONT color="green">040</FONT>    {<a name="line.40"></a>
+<FONT color="green">041</FONT>        /**<a name="line.41"></a>
+<FONT color="green">042</FONT>         * Returns the base portion of the URL, before the context path and servlet path are appended. The return value<a name="line.42"></a>
+<FONT color="green">043</FONT>         * should &lt;em&gt;not&lt;/em&gt; end with a slash; it should end after the host name, or after the port number. The context<a name="line.43"></a>
+<FONT color="green">044</FONT>         * path, servlet path, and path info will be appended to the returned value.<a name="line.44"></a>
+<FONT color="green">045</FONT>         * <a name="line.45"></a>
+<FONT color="green">046</FONT>         * @param secure<a name="line.46"></a>
+<FONT color="green">047</FONT>         *            whether a secure "https" or insecure "http" base URL should be returned<a name="line.47"></a>
+<FONT color="green">048</FONT>         * @return the base URL ready for additional extensions<a name="line.48"></a>
+<FONT color="green">049</FONT>         */<a name="line.49"></a>
+<FONT color="green">050</FONT>        String getBaseURL(boolean secure);<a name="line.50"></a>
+<FONT color="green">051</FONT>    }<a name="line.51"></a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</PRE>
+</BODY>
+</HTML>

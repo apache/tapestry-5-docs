@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+  <title>forms.coffee</title>
+  <meta http-equiv="content-type" content="text/html; charset=UTF-8">
+  <meta name="viewport" content="width=device-width, target-densitydpi=160dpi, initial-scale=1.0; maximum-scale=1.0; user-scalable=0;">
+  <link rel="stylesheet" media="all" href="docco.css" />
+</head>
+<body>
+  <div id="container">
+    <div id="background"></div>
+    
+      <ul id="jump_to">
+        <li>
+          <a class="large" href="javascript:void(0);">Jump To &hellip;</a>
+          <a class="small" href="javascript:void(0);">+</a>
+          <div id="jump_wrapper">
+          <div id="jump_page">
+            
+              
+              <a class="source" href="beanvalidator-validation.html">
+                beanvalidator-validation.coffee
+              </a>
+            
+              
+              <a class="source" href="ajax.html">
+                ajax.coffee
+              </a>
+            
+              
+              <a class="source" href="ajaxformloop.html">
+                ajaxformloop.coffee
+              </a>
+            
+              
+              <a class="source" href="alert.html">
+                alert.coffee
+              </a>
+            
+              
+              <a class="source" href="autocomplete.html">
+                autocomplete.coffee
+              </a>
+            
+              
+              <a class="source" href="bootstrap.html">
+                bootstrap.coffee
+              </a>
+            
+              
+              <a class="source" href="confirm-click.html">
+                confirm-click.coffee
+              </a>
+            
+              
+              <a class="source" href="console.html">
+                console.coffee
+              </a>
+            
+              
+              <a class="source" href="datefield.html">
+                datefield.coffee
+              </a>
+            
+              
+              <a class="source" href="events.html">
+                events.coffee
+              </a>
+            
+              
+              <a class="source" href="exception-display.html">
+                exception-display.coffee
+              </a>
+            
+              
+              <a class="source" href="exception-frame.html">
+                exception-frame.coffee
+              </a>
+            
+              
+              <a class="source" href="fields.html">
+                fields.coffee
+              </a>
+            
+              
+              <a class="source" href="form-fragment.html">
+                form-fragment.coffee
+              </a>
+            
+              
+              <a class="source" href="forms.html">
+                forms.coffee
+              </a>
+            
+              
+              <a class="source" href="init.html">
+                init.coffee
+              </a>
+            
+              
+              <a class="source" href="localdate.html">
+                localdate.coffee
+              </a>
+            
+              
+              <a class="source" href="messages.html">
+                messages.coffee
+              </a>
+            
+              
+              <a class="source" href="moment.html">
+                moment.coffee
+              </a>
+            
+              
+              <a class="source" href="pageinit.html">
+                pageinit.coffee
+              </a>
+            
+              
+              <a class="source" href="palette.html">
+                palette.coffee
+              </a>
+            
+              
+              <a class="source" href="select.html">
+                select.coffee
+              </a>
+            
+              
+              <a class="source" href="time-interval.html">
+                time-interval.coffee
+              </a>
+            
+              
+              <a class="source" href="tree.html">
+                tree.coffee
+              </a>
+            
+              
+              <a class="source" href="utils.html">
+                utils.coffee
+              </a>
+            
+              
+              <a class="source" href="validation.html">
+                validation.coffee
+              </a>
+            
+              
+              <a class="source" href="zone-refresh.html">
+                zone-refresh.coffee
+              </a>
+            
+              
+              <a class="source" href="zone.html">
+                zone.coffee
+              </a>
+            
+          </div>
+        </li>
+      </ul>
+    
+    <ul class="sections">
+        
+          <li id="title">
+              <div class="annotation">
+                  <h1>forms.coffee</h1>
+              </div>
+          </li>
+        
+        
+        
+        <li id="section-1">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-1">&#182;</a>
+              </div>
+              <p>Copyright 2012, 2013 The Apache Software Foundation</p>
+<p>Licensed under the Apache License, Version 2.0 (the “License”);
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at</p>
+<pre><code><span class="hljs-attribute">http</span>:<span class="hljs-comment">#www.apache.org/licenses/LICENSE-2.0</span>
+</code></pre><p>Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an “AS IS” BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.</p>
+
+            </div>
+            
+        </li>
+        
+        
+        <li id="section-2">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-2">&#182;</a>
+              </div>
+              <h2 id="t5-core-forms">t5/core/forms</h2>
+<p>Defines handlers for HTML forms and HTML field elements, specifically to control input validation.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>
+define [<span class="hljs-string">"./events"</span>, <span class="hljs-string">"./dom"</span>, <span class="hljs-string">"underscore"</span>],
+  <span class="hljs-function"><span class="hljs-params">(events, dom, _)</span> -&gt;</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-3">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-3">&#182;</a>
+              </div>
+              <p>Meta-data name that indicates the next submission should skip validation (typically, because
+the form was submitted by a “cancel” button).</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    SKIP_VALIDATION = <span class="hljs-string">"t5:skip-validation"</span>
+<span class="hljs-function">
+    <span class="hljs-title">clearSubmittingHidden</span> = <span class="hljs-params">(form)</span> -&gt;</span>
+      hidden = form.findFirst <span class="hljs-string">"[name='t:submit']"</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-4">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-4">&#182;</a>
+              </div>
+              <p>Clear if found</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>      hidden <span class="hljs-keyword">and</span> hidden.value <span class="hljs-literal">null</span>
+
+      form.meta SKIP_VALIDATION, <span class="hljs-literal">null</span>
+
+      <span class="hljs-keyword">return</span>
+<span class="hljs-function">
+    <span class="hljs-title">setSubmittingHidden</span> = <span class="hljs-params">(form, submitter)</span> -&gt;</span>
+
+      mode = submitter.attr <span class="hljs-string">"data-submit-mode"</span>
+      isCancel = mode <span class="hljs-keyword">is</span> <span class="hljs-string">"cancel"</span>
+      <span class="hljs-keyword">if</span> mode <span class="hljs-keyword">and</span> mode <span class="hljs-keyword">isnt</span> <span class="hljs-string">"normal"</span>
+        form.meta SKIP_VALIDATION, <span class="hljs-literal">true</span>
+
+      hidden = form.findFirst <span class="hljs-string">"[name='t:submit']"</span>
+
+      <span class="hljs-keyword">unless</span> hidden
+        firstHidden = form.findFirst <span class="hljs-string">"input[type=hidden]"</span>
+        hidden = dom.create <span class="hljs-string">"input"</span>, <span class="hljs-attribute">type</span>: <span class="hljs-string">"hidden"</span>, <span class="hljs-attribute">name</span>: <span class="hljs-string">"t:submit"</span>
+        firstHidden.insertBefore hidden</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-5">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-5">&#182;</a>
+              </div>
+              <p>TODO: Research why we need id and name and get rid of one if possible.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>      name = <span class="hljs-keyword">if</span> isCancel <span class="hljs-keyword">then</span> <span class="hljs-string">"cancel"</span> <span class="hljs-keyword">else</span> submitter.element.name</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-6">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-6">&#182;</a>
+              </div>
+              <p>Not going to drag in all of json2 just for this one purpose, but even
+so, I’d like to get rid of this. Prototype includes Object.toJSON(), but jQuery
+is curiously absent an equivalent.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>      hidden.value <span class="hljs-string">"[\"<span class="hljs-subst">#{submitter.element.id}</span>\",\"<span class="hljs-subst">#{name}</span>\"]"</span>
+
+      <span class="hljs-keyword">return</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-7">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-7">&#182;</a>
+              </div>
+              <p>Passed the element wrapper for a form element, returns a map of all the values
+for all non-disabled fields (including hidden fields, select, textarea). This is primarily
+used when assembling an Ajax request for a form submission.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre><span class="hljs-function">    <span class="hljs-title">gatherParameters</span> = <span class="hljs-params">(form)</span> -&gt;</span>
+      result = {}
+
+      fields = form.find <span class="hljs-string">"input, select, textarea"</span>
+
+      _.each fields, <span class="hljs-function"><span class="hljs-params">(field)</span> -&gt;</span>
+          <span class="hljs-keyword">return</span> <span class="hljs-keyword">if</span> field.attr <span class="hljs-string">"disabled"</span>
+
+          type = field.element.type</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-8">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-8">&#182;</a>
+              </div>
+              <p>Ignore types file and submit; file doesn’t make sense for Ajax, and submit
+is handled by keeping a hidden field active with the data Tapestry needs
+on the server.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>          <span class="hljs-keyword">return</span> <span class="hljs-keyword">if</span> type <span class="hljs-keyword">is</span> <span class="hljs-string">"file"</span> <span class="hljs-keyword">or</span> type <span class="hljs-keyword">is</span> <span class="hljs-string">"submit"</span>
+
+          <span class="hljs-keyword">return</span> <span class="hljs-keyword">if</span> (type <span class="hljs-keyword">is</span> <span class="hljs-string">"checkbox"</span> <span class="hljs-keyword">or</span> type <span class="hljs-keyword">is</span> <span class="hljs-string">"radio"</span>) <span class="hljs-keyword">and</span> field.checked() <span class="hljs-keyword">is</span> <span class="hljs-literal">false</span>
+
+          value = field.value()
+
+          <span class="hljs-keyword">return</span> <span class="hljs-keyword">if</span> value <span class="hljs-keyword">is</span> <span class="hljs-literal">null</span>
+
+          name = field.element.name</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-9">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-9">&#182;</a>
+              </div>
+              <p>Many modern UIs create name-less elements on the fly (e.g., Backbone); these may be mixed
+in with normal elements managed by Tapestry but should be ignored (not sent to the server in a POST
+or Ajax update).</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>          <span class="hljs-keyword">return</span> <span class="hljs-keyword">if</span> name <span class="hljs-keyword">is</span> <span class="hljs-string">""</span>
+
+          existing = result[name]
+
+          <span class="hljs-keyword">if</span> _.isArray existing
+            existing.push value
+            <span class="hljs-keyword">return</span>
+
+          <span class="hljs-keyword">if</span> existing
+            result[name] = [existing, value]
+            <span class="hljs-keyword">return</span>
+
+          result[name] = value
+
+      <span class="hljs-keyword">return</span> result
+<span class="hljs-function">
+
+    <span class="hljs-title">defaultValidateAndSubmit</span> = -&gt;</span>
+<span class="hljs-function">
+      <span class="hljs-title">where</span> = -&gt;</span> <span class="hljs-string">"processing form submission"</span>
+
+      <span class="hljs-keyword">try</span>
+
+        <span class="hljs-keyword">if</span> ((<span class="hljs-property">@attr</span> <span class="hljs-string">"data-validate"</span>) <span class="hljs-keyword">is</span> <span class="hljs-string">"submit"</span>) <span class="hljs-keyword">and</span>
+           (<span class="hljs-keyword">not</span> <span class="hljs-property">@meta</span> SKIP_VALIDATION)
+
+          <span class="hljs-property">@meta</span> SKIP_VALIDATION, <span class="hljs-literal">null</span>
+
+          hasError = <span class="hljs-literal">false</span>
+          focusField = <span class="hljs-literal">null</span>
+
+          <span class="hljs-keyword">for</span> field <span class="hljs-keyword">in</span> <span class="hljs-property">@find</span> <span class="hljs-string">"[data-validation]"</span>
+            memo = {}
+<span class="hljs-function">            <span class="hljs-title">where</span> = -&gt;</span> <span class="hljs-string">"triggering <span class="hljs-subst">#{events.field.inputValidation}</span> event on <span class="hljs-subst">#{field.toString()}</span>"</span>
+            field.trigger events.field.inputValidation, memo
+
+            <span class="hljs-keyword">if</span> memo.error
+              hasError = <span class="hljs-literal">true</span>
+              focusField = field <span class="hljs-keyword">unless</span> focusField</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-10">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-10">&#182;</a>
+              </div>
+              <p>Only do form validation if all individual field validation
+was successful.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>          <span class="hljs-keyword">unless</span> hasError
+            memo = {}
+<span class="hljs-function">            <span class="hljs-title">where</span> = -&gt;</span> <span class="hljs-string">"trigging cross-form validation event"</span>
+            <span class="hljs-property">@trigger</span> events.form.validate, memo
+
+            hasError = memo.error
+
+          <span class="hljs-keyword">if</span> hasError
+            clearSubmittingHidden <span class="hljs-keyword">this</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-11">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-11">&#182;</a>
+              </div>
+              <p>If a specific field has been identified as the source of the validation error, then
+focus on it.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>            focusField.focus() <span class="hljs-keyword">if</span> focusField</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-12">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-12">&#182;</a>
+              </div>
+              <p>Trigger an event to inform that form validation results in error</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre><span class="hljs-function">            <span class="hljs-title">where</span> = -&gt;</span> <span class="hljs-string">"triggering validation in error event"</span>
+            <span class="hljs-property">@trigger</span> events.form.validateInError</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-13">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-13">&#182;</a>
+              </div>
+              <p>Cancel the original submit event when there’s an error</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>            <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-14">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-14">&#182;</a>
+              </div>
+              <p>Allow certain types of elements to do last-moment set up. Basically, this is for
+FormFragment, or similar, to make their hidden field enabled or disabled to match
+their UI’s visible/hidden status. This is assumed to work or throw an exception; there
+is no memo.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre><span class="hljs-function">        <span class="hljs-title">where</span> = -&gt;</span> <span class="hljs-string">"triggering <span class="hljs-subst">#{events.form.prepareForSubmit}</span> event (after validation)"</span>
+
+        <span class="hljs-property">@trigger</span> events.form.prepareForSubmit
+
+      <span class="hljs-keyword">catch</span> error
+        <span class="hljs-built_in">console</span>.error <span class="hljs-string">"Form validiation/submit error `<span class="hljs-subst">#{error.toString()}</span>', in form <span class="hljs-subst">#{<span class="hljs-keyword">this</span>.toString()}</span>, <span class="hljs-subst">#{where()}</span>"</span>
+        <span class="hljs-built_in">console</span>.error error
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-15">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-15">&#182;</a>
+              </div>
+              <p>Otherwise, the event is good, there are no validation problems, let the normal processing commence.
+Possibly, the document event handler provided by the t5/core/zone module will intercept form submission if this
+is an Ajax submission.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>      <span class="hljs-keyword">return</span>
+
+    dom.onDocument <span class="hljs-string">"submit"</span>, <span class="hljs-string">"form"</span>, defaultValidateAndSubmit</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-16">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-16">&#182;</a>
+              </div>
+              <p>On any click on a submit or image, update the containing form to indicate that the element
+was responsible for the eventual submit; this is very important to Ajax updates, otherwise the
+information about which control triggered the submit gets lost.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    dom.onDocument <span class="hljs-string">"click"</span>, <span class="hljs-string">"input[type=submit], input[type=image]"</span>, <span class="hljs-function">-&gt;</span>
+      setSubmittingHidden (dom <span class="hljs-property">@element</span>.form), <span class="hljs-keyword">this</span>
+      <span class="hljs-keyword">return</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-17">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-17">&#182;</a>
+              </div>
+              <p>Support for link submits. <code>data-submit-mode</code> will be non-null, possibly “cancel”.
+Update the hidden field, but also cancel the default behavior for the click.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    dom.onDocument <span class="hljs-string">"click"</span>, <span class="hljs-string">"a[data-submit-mode]"</span>, <span class="hljs-function">-&gt;</span>
+      form = <span class="hljs-property">@findParent</span> <span class="hljs-string">"form"</span>
+
+      <span class="hljs-keyword">unless</span> form
+        <span class="hljs-built_in">console</span>.error <span class="hljs-string">"Submitting link element not contained inside a form element."</span>
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>
+
+      setSubmittingHidden form, <span class="hljs-property">@closest</span> <span class="hljs-string">"a[data-submit-mode]"</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-18">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-18">&#182;</a>
+              </div>
+              <p>Now the ugly part; if we just invoke submit() on the form, it does not trigger
+the form’s “submit” event, which we need.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>
+      form.trigger <span class="hljs-string">"submit"</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-19">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-19">&#182;</a>
+              </div>
+              <p>And cancel the default behavior for the original click event</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>      <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>
+
+    exports =
+      <span class="hljs-attribute">gatherParameters</span>: gatherParameters
+
+      <span class="hljs-attribute">setSubmittingElement</span>: setSubmittingHidden</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-20">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-20">&#182;</a>
+              </div>
+              <p>Sets a flag on the form to indicate that client-side validation should be bypassed.
+This is typically associated with submit buttons that “cancel” the form.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>      <span class="hljs-attribute">skipValidation</span>: <span class="hljs-function"><span class="hljs-params">(form)</span> -&gt;</span>
+        form.meta SKIP_VALIDATION, <span class="hljs-literal">true</span></pre></div></div>
+            
+        </li>
+        
+    </ul>
+  </div>
+</body>
+</html>

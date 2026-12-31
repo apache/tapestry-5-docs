@@ -1,0 +1,263 @@
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+<title>Source code</title>
+<link rel="stylesheet" type="text/css" href="../../../../../../stylesheet7.css" title="Style">
+</head>
+<body>
+<main role="main">
+<div class="sourceContainer">
+<pre><span class="sourceLineNo">001</span><a id="line.1">// Licensed under the Apache License, Version 2.0 (the "License");</a>
+<span class="sourceLineNo">002</span><a id="line.2">// you may not use this file except in compliance with the License.</a>
+<span class="sourceLineNo">003</span><a id="line.3">// You may obtain a copy of the License at</a>
+<span class="sourceLineNo">004</span><a id="line.4">//</a>
+<span class="sourceLineNo">005</span><a id="line.5">// http://www.apache.org/licenses/LICENSE-2.0</a>
+<span class="sourceLineNo">006</span><a id="line.6">//</a>
+<span class="sourceLineNo">007</span><a id="line.7">// Unless required by applicable law or agreed to in writing, software</a>
+<span class="sourceLineNo">008</span><a id="line.8">// distributed under the License is distributed on an "AS IS" BASIS,</a>
+<span class="sourceLineNo">009</span><a id="line.9">// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</a>
+<span class="sourceLineNo">010</span><a id="line.10">// See the License for the specific language governing permissions and</a>
+<span class="sourceLineNo">011</span><a id="line.11">// limitations under the License.</a>
+<span class="sourceLineNo">012</span><a id="line.12"></a>
+<span class="sourceLineNo">013</span><a id="line.13">package org.apache.tapestry5.corelib.components;</a>
+<span class="sourceLineNo">014</span><a id="line.14"></a>
+<span class="sourceLineNo">015</span><a id="line.15">import org.apache.tapestry5.*;</a>
+<span class="sourceLineNo">016</span><a id="line.16">import org.apache.tapestry5.annotations.*;</a>
+<span class="sourceLineNo">017</span><a id="line.17">import org.apache.tapestry5.beanmodel.BeanModel;</a>
+<span class="sourceLineNo">018</span><a id="line.18">import org.apache.tapestry5.beanmodel.BeanModelUtils;</a>
+<span class="sourceLineNo">019</span><a id="line.19">import org.apache.tapestry5.beanmodel.services.BeanModelSource;</a>
+<span class="sourceLineNo">020</span><a id="line.20">import org.apache.tapestry5.ioc.annotations.Inject;</a>
+<span class="sourceLineNo">021</span><a id="line.21"></a>
+<span class="sourceLineNo">022</span><a id="line.22">/**</a>
+<span class="sourceLineNo">023</span><a id="line.23"> * A component that creates an entire form for editing the properties of a particular bean (or POJO, or any object</a>
+<span class="sourceLineNo">024</span><a id="line.24"> * with properties). Generates a simple UI for editing the properties of the object, with the UI for each</a>
+<span class="sourceLineNo">025</span><a id="line.25"> * property (text field, checkbox, drop down list) determined from the property type (or by other means, such as an</a>
+<span class="sourceLineNo">026</span><a id="line.26"> * annotation), and the order and validation for the properties determined from annotations on the property's getter and</a>
+<span class="sourceLineNo">027</span><a id="line.27"> * setter methods.</a>
+<span class="sourceLineNo">028</span><a id="line.28"> * &lt;p&gt;</a>
+<span class="sourceLineNo">029</span><a id="line.29"> * You may add block parameters to the component; when the name matches the name of a property (case insensitively), then</a>
+<span class="sourceLineNo">030</span><a id="line.30"> * the corresponding Block is rendered, rather than any of the built in property editor blocks. This allows you to</a>
+<span class="sourceLineNo">031</span><a id="line.31"> * override specific properties with your own customized UI, for cases where the default UI is insufficient, or no</a>
+<span class="sourceLineNo">032</span><a id="line.32"> * built-in editor type is appropriate.</a>
+<span class="sourceLineNo">033</span><a id="line.33"> * &lt;p&gt;</a>
+<span class="sourceLineNo">034</span><a id="line.34"> * BeanEditForm contains a {@link org.apache.tapestry5.corelib.components.Form} component and will trigger all the</a>
+<span class="sourceLineNo">035</span><a id="line.35"> * events of a Form.</a>
+<span class="sourceLineNo">036</span><a id="line.36"> *</a>
+<span class="sourceLineNo">037</span><a id="line.37"> * @tapestrydoc</a>
+<span class="sourceLineNo">038</span><a id="line.38"> * @see org.apache.tapestry5.beanmodel.BeanModel</a>
+<span class="sourceLineNo">039</span><a id="line.39"> * @see org.apache.tapestry5.beanmodel.services.BeanModelSource</a>
+<span class="sourceLineNo">040</span><a id="line.40"> * @see org.apache.tapestry5.corelib.components.PropertyEditor</a>
+<span class="sourceLineNo">041</span><a id="line.41"> * @see org.apache.tapestry5.beaneditor.DataType</a>
+<span class="sourceLineNo">042</span><a id="line.42"> * @see Form</a>
+<span class="sourceLineNo">043</span><a id="line.43"> * @see Errors</a>
+<span class="sourceLineNo">044</span><a id="line.44"> * @see BeanEditor</a>
+<span class="sourceLineNo">045</span><a id="line.45"> */</a>
+<span class="sourceLineNo">046</span><a id="line.46">@SupportsInformalParameters</a>
+<span class="sourceLineNo">047</span><a id="line.47">@Events(EventConstants.PREPARE)</a>
+<span class="sourceLineNo">048</span><a id="line.48">public class BeanEditForm implements ClientElement, FormValidationControl</a>
+<span class="sourceLineNo">049</span><a id="line.49">{</a>
+<span class="sourceLineNo">050</span><a id="line.50"></a>
+<span class="sourceLineNo">051</span><a id="line.51">    /**</a>
+<span class="sourceLineNo">052</span><a id="line.52">     * The text label for the submit button of the form, by default "Create/Update".</a>
+<span class="sourceLineNo">053</span><a id="line.53">     */</a>
+<span class="sourceLineNo">054</span><a id="line.54">    @Parameter(value = "message:core-submit-label", defaultPrefix = BindingConstants.LITERAL)</a>
+<span class="sourceLineNo">055</span><a id="line.55">    @Property</a>
+<span class="sourceLineNo">056</span><a id="line.56">    private String submitLabel;</a>
+<span class="sourceLineNo">057</span><a id="line.57"></a>
+<span class="sourceLineNo">058</span><a id="line.58">    /**</a>
+<span class="sourceLineNo">059</span><a id="line.59">     * The object to be edited. This will be read when the component renders and updated when the form for the component</a>
+<span class="sourceLineNo">060</span><a id="line.60">     * is submitted. Typically, the container will listen for a "prepare" event, in order to ensure that a non-null</a>
+<span class="sourceLineNo">061</span><a id="line.61">     * value is ready to be read or updated. Often, the BeanEditForm can create the object as needed (assuming a public,</a>
+<span class="sourceLineNo">062</span><a id="line.62">     * no arguments constructor). The object property defaults to a property with the same name as the component id.</a>
+<span class="sourceLineNo">063</span><a id="line.63">     */</a>
+<span class="sourceLineNo">064</span><a id="line.64">    @Parameter(required = true, autoconnect = true)</a>
+<span class="sourceLineNo">065</span><a id="line.65">    @Property</a>
+<span class="sourceLineNo">066</span><a id="line.66">    private Object object;</a>
+<span class="sourceLineNo">067</span><a id="line.67"></a>
+<span class="sourceLineNo">068</span><a id="line.68">    /**</a>
+<span class="sourceLineNo">069</span><a id="line.69">     * A comma-separated list of property names to be retained from the</a>
+<span class="sourceLineNo">070</span><a id="line.70">     * {@link org.apache.tapestry5.beanmodel.BeanModel} (only used</a>
+<span class="sourceLineNo">071</span><a id="line.71">     * when a default model is created automatically).</a>
+<span class="sourceLineNo">072</span><a id="line.72">     * Only these properties will be retained, and the properties will also be reordered. The names are</a>
+<span class="sourceLineNo">073</span><a id="line.73">     * case-insensitive.</a>
+<span class="sourceLineNo">074</span><a id="line.74">     */</a>
+<span class="sourceLineNo">075</span><a id="line.75">    @Parameter(defaultPrefix = BindingConstants.LITERAL)</a>
+<span class="sourceLineNo">076</span><a id="line.76">    private String include;</a>
+<span class="sourceLineNo">077</span><a id="line.77"></a>
+<span class="sourceLineNo">078</span><a id="line.78">    /**</a>
+<span class="sourceLineNo">079</span><a id="line.79">     * A comma-separated list of property names to be removed from the {@link org.apache.tapestry5.beanmodel.BeanModel}</a>
+<span class="sourceLineNo">080</span><a id="line.80">     * (only used</a>
+<span class="sourceLineNo">081</span><a id="line.81">     * when a default model is created automatically).</a>
+<span class="sourceLineNo">082</span><a id="line.82">     * The names are case-insensitive.</a>
+<span class="sourceLineNo">083</span><a id="line.83">     */</a>
+<span class="sourceLineNo">084</span><a id="line.84">    @Parameter(defaultPrefix = BindingConstants.LITERAL)</a>
+<span class="sourceLineNo">085</span><a id="line.85">    private String exclude;</a>
+<span class="sourceLineNo">086</span><a id="line.86"></a>
+<span class="sourceLineNo">087</span><a id="line.87">    /**</a>
+<span class="sourceLineNo">088</span><a id="line.88">     * A comma-separated list of property names indicating the order in which the properties should be presented. The</a>
+<span class="sourceLineNo">089</span><a id="line.89">     * names are case insensitive. Any properties not indicated in the list will be appended to the end of the display</a>
+<span class="sourceLineNo">090</span><a id="line.90">     * orde. Only used</a>
+<span class="sourceLineNo">091</span><a id="line.91">     * when a default model is created automatically.</a>
+<span class="sourceLineNo">092</span><a id="line.92">     */</a>
+<span class="sourceLineNo">093</span><a id="line.93">    @Parameter(defaultPrefix = BindingConstants.LITERAL)</a>
+<span class="sourceLineNo">094</span><a id="line.94">    private String reorder;</a>
+<span class="sourceLineNo">095</span><a id="line.95"></a>
+<span class="sourceLineNo">096</span><a id="line.96">    /**</a>
+<span class="sourceLineNo">097</span><a id="line.97">     * A comma-separated list of property names to be added to the {@link org.apache.tapestry5.beanmodel.BeanModel}</a>
+<span class="sourceLineNo">098</span><a id="line.98">     * (only used</a>
+<span class="sourceLineNo">099</span><a id="line.99">     * when a default model is created automatically).</a>
+<span class="sourceLineNo">100</span><a id="line.100">     */</a>
+<span class="sourceLineNo">101</span><a id="line.101">    @Parameter(defaultPrefix = BindingConstants.LITERAL)</a>
+<span class="sourceLineNo">102</span><a id="line.102">    private String add;</a>
+<span class="sourceLineNo">103</span><a id="line.103"></a>
+<span class="sourceLineNo">104</span><a id="line.104">    /**</a>
+<span class="sourceLineNo">105</span><a id="line.105">     * Specifies the CSS class attribute for the form; the factory default is "well".</a>
+<span class="sourceLineNo">106</span><a id="line.106">     */</a>
+<span class="sourceLineNo">107</span><a id="line.107">    @Property</a>
+<span class="sourceLineNo">108</span><a id="line.108">    @Parameter(name = "class", defaultPrefix = BindingConstants.LITERAL, value = "message:private-core-components.beaneditform.class")</a>
+<span class="sourceLineNo">109</span><a id="line.109">    private String className;</a>
+<span class="sourceLineNo">110</span><a id="line.110"></a>
+<span class="sourceLineNo">111</span><a id="line.111">    @Component(parameters = "validationId=componentResources.id", publishParameters = "clientValidation,autofocus,zone")</a>
+<span class="sourceLineNo">112</span><a id="line.112">    private Form form;</a>
+<span class="sourceLineNo">113</span><a id="line.113"></a>
+<span class="sourceLineNo">114</span><a id="line.114">    /**</a>
+<span class="sourceLineNo">115</span><a id="line.115">     * If set to true, then the form will include an additional button after the submit button labeled "Cancel".</a>
+<span class="sourceLineNo">116</span><a id="line.116">     * The cancel button will submit the form, bypassing client-side validation. The BeanEditForm will fire a</a>
+<span class="sourceLineNo">117</span><a id="line.117">     * {@link EventConstants#CANCELED} event (before the form's {@link EventConstants#VALIDATE} event).</a>
+<span class="sourceLineNo">118</span><a id="line.118">     *</a>
+<span class="sourceLineNo">119</span><a id="line.119">     * @since 5.2.0</a>
+<span class="sourceLineNo">120</span><a id="line.120">     */</a>
+<span class="sourceLineNo">121</span><a id="line.121">    @Property</a>
+<span class="sourceLineNo">122</span><a id="line.122">    @Parameter</a>
+<span class="sourceLineNo">123</span><a id="line.123">    private boolean cancel;</a>
+<span class="sourceLineNo">124</span><a id="line.124"></a>
+<span class="sourceLineNo">125</span><a id="line.125">    /**</a>
+<span class="sourceLineNo">126</span><a id="line.126">     * The model that identifies the parameters to be edited, their order, and every other aspect. If not specified, a</a>
+<span class="sourceLineNo">127</span><a id="line.127">     * default bean model will be created from the type of the object bound to the object parameter. The add, include,</a>
+<span class="sourceLineNo">128</span><a id="line.128">     * exclude and reorder parameters are &lt;em&gt;only&lt;/em&gt; applied to a default model, not an explicitly provided one.</a>
+<span class="sourceLineNo">129</span><a id="line.129">     */</a>
+<span class="sourceLineNo">130</span><a id="line.130">    @SuppressWarnings("unused")</a>
+<span class="sourceLineNo">131</span><a id="line.131">    @Parameter</a>
+<span class="sourceLineNo">132</span><a id="line.132">    @Property</a>
+<span class="sourceLineNo">133</span><a id="line.133">    private BeanModel model;</a>
+<span class="sourceLineNo">134</span><a id="line.134"></a>
+<span class="sourceLineNo">135</span><a id="line.135">    @Inject</a>
+<span class="sourceLineNo">136</span><a id="line.136">    private ComponentResources resources;</a>
+<span class="sourceLineNo">137</span><a id="line.137"></a>
+<span class="sourceLineNo">138</span><a id="line.138">    @Inject</a>
+<span class="sourceLineNo">139</span><a id="line.139">    private BeanModelSource beanModelSource;</a>
+<span class="sourceLineNo">140</span><a id="line.140"></a>
+<span class="sourceLineNo">141</span><a id="line.141">    boolean onPrepareFromForm()</a>
+<span class="sourceLineNo">142</span><a id="line.142">    {</a>
+<span class="sourceLineNo">143</span><a id="line.143">        resources.triggerEvent(EventConstants.PREPARE, null, null);</a>
+<span class="sourceLineNo">144</span><a id="line.144"></a>
+<span class="sourceLineNo">145</span><a id="line.145">        if (model == null)</a>
+<span class="sourceLineNo">146</span><a id="line.146">        {</a>
+<span class="sourceLineNo">147</span><a id="line.147">            Class beanType = resources.getBoundType("object");</a>
+<span class="sourceLineNo">148</span><a id="line.148"></a>
+<span class="sourceLineNo">149</span><a id="line.149">            model = beanModelSource.createEditModel(beanType, resources.getContainerMessages());</a>
+<span class="sourceLineNo">150</span><a id="line.150"></a>
+<span class="sourceLineNo">151</span><a id="line.151">            BeanModelUtils.modify(model, add, include, exclude, reorder);</a>
+<span class="sourceLineNo">152</span><a id="line.152">        }</a>
+<span class="sourceLineNo">153</span><a id="line.153"></a>
+<span class="sourceLineNo">154</span><a id="line.154">        return true;</a>
+<span class="sourceLineNo">155</span><a id="line.155">    }</a>
+<span class="sourceLineNo">156</span><a id="line.156"></a>
+<span class="sourceLineNo">157</span><a id="line.157">    /**</a>
+<span class="sourceLineNo">158</span><a id="line.158">     * Returns the client id of the embedded form.</a>
+<span class="sourceLineNo">159</span><a id="line.159">     */</a>
+<span class="sourceLineNo">160</span><a id="line.160">    public String getClientId()</a>
+<span class="sourceLineNo">161</span><a id="line.161">    {</a>
+<span class="sourceLineNo">162</span><a id="line.162">        return form.getClientId();</a>
+<span class="sourceLineNo">163</span><a id="line.163">    }</a>
+<span class="sourceLineNo">164</span><a id="line.164"></a>
+<span class="sourceLineNo">165</span><a id="line.165">    public void clearErrors()</a>
+<span class="sourceLineNo">166</span><a id="line.166">    {</a>
+<span class="sourceLineNo">167</span><a id="line.167">        form.clearErrors();</a>
+<span class="sourceLineNo">168</span><a id="line.168">    }</a>
+<span class="sourceLineNo">169</span><a id="line.169"></a>
+<span class="sourceLineNo">170</span><a id="line.170">    public boolean getHasErrors()</a>
+<span class="sourceLineNo">171</span><a id="line.171">    {</a>
+<span class="sourceLineNo">172</span><a id="line.172">        return form.getHasErrors();</a>
+<span class="sourceLineNo">173</span><a id="line.173">    }</a>
+<span class="sourceLineNo">174</span><a id="line.174"></a>
+<span class="sourceLineNo">175</span><a id="line.175">    public boolean isValid()</a>
+<span class="sourceLineNo">176</span><a id="line.176">    {</a>
+<span class="sourceLineNo">177</span><a id="line.177">        return form.isValid();</a>
+<span class="sourceLineNo">178</span><a id="line.178">    }</a>
+<span class="sourceLineNo">179</span><a id="line.179"></a>
+<span class="sourceLineNo">180</span><a id="line.180">    public void recordError(Field field, String errorMessage)</a>
+<span class="sourceLineNo">181</span><a id="line.181">    {</a>
+<span class="sourceLineNo">182</span><a id="line.182">        form.recordError(field, errorMessage);</a>
+<span class="sourceLineNo">183</span><a id="line.183">    }</a>
+<span class="sourceLineNo">184</span><a id="line.184"></a>
+<span class="sourceLineNo">185</span><a id="line.185">    public void recordError(String errorMessage)</a>
+<span class="sourceLineNo">186</span><a id="line.186">    {</a>
+<span class="sourceLineNo">187</span><a id="line.187">        form.recordError(errorMessage);</a>
+<span class="sourceLineNo">188</span><a id="line.188">    }</a>
+<span class="sourceLineNo">189</span><a id="line.189">}</a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</pre>
+</div>
+</main>
+</body>
+</html>

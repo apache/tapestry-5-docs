@@ -1,0 +1,526 @@
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+<title>Source code</title>
+<link rel="stylesheet" type="text/css" href="../../../../../../stylesheet7.css" title="Style">
+</head>
+<body>
+<main role="main">
+<div class="sourceContainer">
+<pre><span class="sourceLineNo">001</span><a id="line.1">// Licensed under the Apache License, Version 2.0 (the "License");</a>
+<span class="sourceLineNo">002</span><a id="line.2">// you may not use this file except in compliance with the License.</a>
+<span class="sourceLineNo">003</span><a id="line.3">// You may obtain a copy of the License at</a>
+<span class="sourceLineNo">004</span><a id="line.4">//</a>
+<span class="sourceLineNo">005</span><a id="line.5">// http://www.apache.org/licenses/LICENSE-2.0</a>
+<span class="sourceLineNo">006</span><a id="line.6">//</a>
+<span class="sourceLineNo">007</span><a id="line.7">// Unless required by applicable law or agreed to in writing, software</a>
+<span class="sourceLineNo">008</span><a id="line.8">// distributed under the License is distributed on an "AS IS" BASIS,</a>
+<span class="sourceLineNo">009</span><a id="line.9">// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</a>
+<span class="sourceLineNo">010</span><a id="line.10">// See the License for the specific language governing permissions and</a>
+<span class="sourceLineNo">011</span><a id="line.11">// limitations under the License.</a>
+<span class="sourceLineNo">012</span><a id="line.12"></a>
+<span class="sourceLineNo">013</span><a id="line.13">package org.apache.tapestry5.internal.services;</a>
+<span class="sourceLineNo">014</span><a id="line.14"></a>
+<span class="sourceLineNo">015</span><a id="line.15">import java.lang.ref.Reference;</a>
+<span class="sourceLineNo">016</span><a id="line.16">import java.lang.ref.SoftReference;</a>
+<span class="sourceLineNo">017</span><a id="line.17">import java.net.MalformedURLException;</a>
+<span class="sourceLineNo">018</span><a id="line.18">import java.net.URL;</a>
+<span class="sourceLineNo">019</span><a id="line.19">import java.util.Arrays;</a>
+<span class="sourceLineNo">020</span><a id="line.20">import java.util.List;</a>
+<span class="sourceLineNo">021</span><a id="line.21">import java.util.Locale;</a>
+<span class="sourceLineNo">022</span><a id="line.22">import java.util.Map;</a>
+<span class="sourceLineNo">023</span><a id="line.23">import java.util.concurrent.atomic.AtomicBoolean;</a>
+<span class="sourceLineNo">024</span><a id="line.24"></a>
+<span class="sourceLineNo">025</span><a id="line.25">import org.apache.tapestry5.Asset;</a>
+<span class="sourceLineNo">026</span><a id="line.26">import org.apache.tapestry5.ComponentResources;</a>
+<span class="sourceLineNo">027</span><a id="line.27">import org.apache.tapestry5.commons.Resource;</a>
+<span class="sourceLineNo">028</span><a id="line.28">import org.apache.tapestry5.commons.internal.util.LockSupport;</a>
+<span class="sourceLineNo">029</span><a id="line.29">import org.apache.tapestry5.commons.util.CollectionFactory;</a>
+<span class="sourceLineNo">030</span><a id="line.30">import org.apache.tapestry5.commons.util.StrategyRegistry;</a>
+<span class="sourceLineNo">031</span><a id="line.31">import org.apache.tapestry5.http.services.Request;</a>
+<span class="sourceLineNo">032</span><a id="line.32">import org.apache.tapestry5.internal.AssetConstants;</a>
+<span class="sourceLineNo">033</span><a id="line.33">import org.apache.tapestry5.internal.TapestryInternalUtils;</a>
+<span class="sourceLineNo">034</span><a id="line.34">import org.apache.tapestry5.internal.services.assets.ResourceChangeTracker;</a>
+<span class="sourceLineNo">035</span><a id="line.35">import org.apache.tapestry5.ioc.Invokable;</a>
+<span class="sourceLineNo">036</span><a id="line.36">import org.apache.tapestry5.ioc.OperationTracker;</a>
+<span class="sourceLineNo">037</span><a id="line.37">import org.apache.tapestry5.ioc.annotations.PostInjection;</a>
+<span class="sourceLineNo">038</span><a id="line.38">import org.apache.tapestry5.ioc.internal.util.InternalUtils;</a>
+<span class="sourceLineNo">039</span><a id="line.39">import org.apache.tapestry5.ioc.services.SymbolSource;</a>
+<span class="sourceLineNo">040</span><a id="line.40">import org.apache.tapestry5.ioc.services.ThreadLocale;</a>
+<span class="sourceLineNo">041</span><a id="line.41">import org.apache.tapestry5.services.AssetFactory;</a>
+<span class="sourceLineNo">042</span><a id="line.42">import org.apache.tapestry5.services.AssetNotFoundException;</a>
+<span class="sourceLineNo">043</span><a id="line.43">import org.apache.tapestry5.services.AssetSource;</a>
+<span class="sourceLineNo">044</span><a id="line.44">import org.slf4j.Logger;</a>
+<span class="sourceLineNo">045</span><a id="line.45"></a>
+<span class="sourceLineNo">046</span><a id="line.46">@SuppressWarnings("all")</a>
+<span class="sourceLineNo">047</span><a id="line.47">public class AssetSourceImpl extends LockSupport implements AssetSource</a>
+<span class="sourceLineNo">048</span><a id="line.48">{</a>
+<span class="sourceLineNo">049</span><a id="line.49"></a>
+<span class="sourceLineNo">050</span><a id="line.50">    private final List&lt;String&gt; EXTERNAL_URL_PREFIXES = Arrays.asList(</a>
+<span class="sourceLineNo">051</span><a id="line.51">            AssetConstants.HTTP, AssetConstants.HTTPS, AssetConstants.PROTOCOL_RELATIVE, AssetConstants.FTP);</a>
+<span class="sourceLineNo">052</span><a id="line.52"></a>
+<span class="sourceLineNo">053</span><a id="line.53">    private final StrategyRegistry&lt;AssetFactory&gt; registry;</a>
+<span class="sourceLineNo">054</span><a id="line.54"></a>
+<span class="sourceLineNo">055</span><a id="line.55">    private final ThreadLocale threadLocale;</a>
+<span class="sourceLineNo">056</span><a id="line.56"></a>
+<span class="sourceLineNo">057</span><a id="line.57">    private final Map&lt;String, Resource&gt; prefixToRootResource = CollectionFactory.newMap();</a>
+<span class="sourceLineNo">058</span><a id="line.58"></a>
+<span class="sourceLineNo">059</span><a id="line.59">    private final Map&lt;Resource, SoftReference&lt;Asset&gt;&gt; cache = CollectionFactory.newConcurrentMap();</a>
+<span class="sourceLineNo">060</span><a id="line.60"></a>
+<span class="sourceLineNo">061</span><a id="line.61">    private final SymbolSource symbolSource;</a>
+<span class="sourceLineNo">062</span><a id="line.62"></a>
+<span class="sourceLineNo">063</span><a id="line.63">    private final Logger logger;</a>
+<span class="sourceLineNo">064</span><a id="line.64"></a>
+<span class="sourceLineNo">065</span><a id="line.65">    private final AtomicBoolean firstWarning = new AtomicBoolean(true);</a>
+<span class="sourceLineNo">066</span><a id="line.66"></a>
+<span class="sourceLineNo">067</span><a id="line.67">    private final OperationTracker tracker;</a>
+<span class="sourceLineNo">068</span><a id="line.68"></a>
+<span class="sourceLineNo">069</span><a id="line.69">    private final Request request;</a>
+<span class="sourceLineNo">070</span><a id="line.70"></a>
+<span class="sourceLineNo">071</span><a id="line.71">    private final Map&lt;String, AssetFactory&gt; configuration;</a>
+<span class="sourceLineNo">072</span><a id="line.72"></a>
+<span class="sourceLineNo">073</span><a id="line.73">    public AssetSourceImpl(ThreadLocale threadLocale,</a>
+<span class="sourceLineNo">074</span><a id="line.74"></a>
+<span class="sourceLineNo">075</span><a id="line.75">                           Map&lt;String, AssetFactory&gt; configuration, SymbolSource symbolSource, Logger logger, OperationTracker tracker)</a>
+<span class="sourceLineNo">076</span><a id="line.76">    {</a>
+<span class="sourceLineNo">077</span><a id="line.77">        this(threadLocale, configuration, symbolSource, logger, tracker, null);</a>
+<span class="sourceLineNo">078</span><a id="line.78">    }</a>
+<span class="sourceLineNo">079</span><a id="line.79"></a>
+<span class="sourceLineNo">080</span><a id="line.80"></a>
+<span class="sourceLineNo">081</span><a id="line.81">    public AssetSourceImpl(ThreadLocale threadLocale,</a>
+<span class="sourceLineNo">082</span><a id="line.82"></a>
+<span class="sourceLineNo">083</span><a id="line.83">                           Map&lt;String, AssetFactory&gt; configuration, SymbolSource symbolSource, Logger logger, OperationTracker tracker, Request request)</a>
+<span class="sourceLineNo">084</span><a id="line.84">    {</a>
+<span class="sourceLineNo">085</span><a id="line.85">        this.configuration = configuration;</a>
+<span class="sourceLineNo">086</span><a id="line.86">        this.threadLocale = threadLocale;</a>
+<span class="sourceLineNo">087</span><a id="line.87">        this.symbolSource = symbolSource;</a>
+<span class="sourceLineNo">088</span><a id="line.88">        this.logger = logger;</a>
+<span class="sourceLineNo">089</span><a id="line.89">        this.tracker = tracker;</a>
+<span class="sourceLineNo">090</span><a id="line.90">        this.request = request;</a>
+<span class="sourceLineNo">091</span><a id="line.91"></a>
+<span class="sourceLineNo">092</span><a id="line.92">        Map&lt;Class, AssetFactory&gt; byResourceClass = CollectionFactory.newMap();</a>
+<span class="sourceLineNo">093</span><a id="line.93"></a>
+<span class="sourceLineNo">094</span><a id="line.94">        for (Map.Entry&lt;String, AssetFactory&gt; e : configuration.entrySet())</a>
+<span class="sourceLineNo">095</span><a id="line.95">        {</a>
+<span class="sourceLineNo">096</span><a id="line.96">            String prefix = e.getKey();</a>
+<span class="sourceLineNo">097</span><a id="line.97">            AssetFactory factory = e.getValue();</a>
+<span class="sourceLineNo">098</span><a id="line.98"></a>
+<span class="sourceLineNo">099</span><a id="line.99">            Resource rootResource = factory.getRootResource();</a>
+<span class="sourceLineNo">100</span><a id="line.100"></a>
+<span class="sourceLineNo">101</span><a id="line.101">            byResourceClass.put(rootResource.getClass(), factory);</a>
+<span class="sourceLineNo">102</span><a id="line.102"></a>
+<span class="sourceLineNo">103</span><a id="line.103">            prefixToRootResource.put(prefix, rootResource);</a>
+<span class="sourceLineNo">104</span><a id="line.104">        }</a>
+<span class="sourceLineNo">105</span><a id="line.105"></a>
+<span class="sourceLineNo">106</span><a id="line.106">        registry = StrategyRegistry.newInstance(AssetFactory.class, byResourceClass);</a>
+<span class="sourceLineNo">107</span><a id="line.107">    }</a>
+<span class="sourceLineNo">108</span><a id="line.108"></a>
+<span class="sourceLineNo">109</span><a id="line.109">    @PostInjection</a>
+<span class="sourceLineNo">110</span><a id="line.110">    public void clearCacheWhenResourcesChange(ResourceChangeTracker tracker)</a>
+<span class="sourceLineNo">111</span><a id="line.111">    {</a>
+<span class="sourceLineNo">112</span><a id="line.112">        tracker.clearOnInvalidation(cache);</a>
+<span class="sourceLineNo">113</span><a id="line.113">    }</a>
+<span class="sourceLineNo">114</span><a id="line.114"></a>
+<span class="sourceLineNo">115</span><a id="line.115">    public Asset getClasspathAsset(String path)</a>
+<span class="sourceLineNo">116</span><a id="line.116">    {</a>
+<span class="sourceLineNo">117</span><a id="line.117">        return getClasspathAsset(path, null);</a>
+<span class="sourceLineNo">118</span><a id="line.118">    }</a>
+<span class="sourceLineNo">119</span><a id="line.119"></a>
+<span class="sourceLineNo">120</span><a id="line.120">    public Asset getClasspathAsset(String path, Locale locale)</a>
+<span class="sourceLineNo">121</span><a id="line.121">    {</a>
+<span class="sourceLineNo">122</span><a id="line.122">        return getAsset(null, path, locale);</a>
+<span class="sourceLineNo">123</span><a id="line.123">    }</a>
+<span class="sourceLineNo">124</span><a id="line.124"></a>
+<span class="sourceLineNo">125</span><a id="line.125">    public Asset getContextAsset(String path, Locale locale)</a>
+<span class="sourceLineNo">126</span><a id="line.126">    {</a>
+<span class="sourceLineNo">127</span><a id="line.127">        return getAsset(prefixToRootResource.get(AssetConstants.CONTEXT), path, locale);</a>
+<span class="sourceLineNo">128</span><a id="line.128">    }</a>
+<span class="sourceLineNo">129</span><a id="line.129"></a>
+<span class="sourceLineNo">130</span><a id="line.130">    public Asset getAsset(Resource baseResource, String path, Locale locale)</a>
+<span class="sourceLineNo">131</span><a id="line.131">    {</a>
+<span class="sourceLineNo">132</span><a id="line.132">        return getAssetInLocale(baseResource, path, defaulted(locale));</a>
+<span class="sourceLineNo">133</span><a id="line.133">    }</a>
+<span class="sourceLineNo">134</span><a id="line.134"></a>
+<span class="sourceLineNo">135</span><a id="line.135">    public Resource resourceForPath(String path)</a>
+<span class="sourceLineNo">136</span><a id="line.136">    {</a>
+<span class="sourceLineNo">137</span><a id="line.137">        return findResource(null, path);</a>
+<span class="sourceLineNo">138</span><a id="line.138">    }</a>
+<span class="sourceLineNo">139</span><a id="line.139"></a>
+<span class="sourceLineNo">140</span><a id="line.140">    public Asset getExpandedAsset(String path)</a>
+<span class="sourceLineNo">141</span><a id="line.141">    {</a>
+<span class="sourceLineNo">142</span><a id="line.142">        return getUnlocalizedAsset(symbolSource.expandSymbols(path));</a>
+<span class="sourceLineNo">143</span><a id="line.143">    }</a>
+<span class="sourceLineNo">144</span><a id="line.144"></a>
+<span class="sourceLineNo">145</span><a id="line.145">    public Asset getComponentAsset(final ComponentResources resources, final String path, final String libraryName)</a>
+<span class="sourceLineNo">146</span><a id="line.146">    {</a>
+<span class="sourceLineNo">147</span><a id="line.147">        assert resources != null;</a>
+<span class="sourceLineNo">148</span><a id="line.148"></a>
+<span class="sourceLineNo">149</span><a id="line.149">        assert InternalUtils.isNonBlank(path);</a>
+<span class="sourceLineNo">150</span><a id="line.150"></a>
+<span class="sourceLineNo">151</span><a id="line.151">        return tracker.invoke(String.format("Resolving '%s' for component %s", path, resources.getCompleteId()),</a>
+<span class="sourceLineNo">152</span><a id="line.152">                new Invokable&lt;Asset&gt;()</a>
+<span class="sourceLineNo">153</span><a id="line.153">                {</a>
+<span class="sourceLineNo">154</span><a id="line.154">                    public Asset invoke()</a>
+<span class="sourceLineNo">155</span><a id="line.155">                    {</a>
+<span class="sourceLineNo">156</span><a id="line.156">                        // First, expand symbols:</a>
+<span class="sourceLineNo">157</span><a id="line.157"></a>
+<span class="sourceLineNo">158</span><a id="line.158">                        String expanded = symbolSource.expandSymbols(path);</a>
+<span class="sourceLineNo">159</span><a id="line.159"></a>
+<span class="sourceLineNo">160</span><a id="line.160">                        int dotx = expanded.indexOf(':');</a>
+<span class="sourceLineNo">161</span><a id="line.161"></a>
+<span class="sourceLineNo">162</span><a id="line.162">                        // We special case the hell out of 'classpath:' so that we can provide warnings today (5.4) and</a>
+<span class="sourceLineNo">163</span><a id="line.163">                        // blow up in a useful fashion tomorrow (5.5).</a>
+<span class="sourceLineNo">164</span><a id="line.164"></a>
+<span class="sourceLineNo">165</span><a id="line.165">                        if (expanded.startsWith("//") || (dotx &gt; 0 &amp;&amp; !expanded.substring(0, dotx).equalsIgnoreCase(AssetConstants.CLASSPATH)))</a>
+<span class="sourceLineNo">166</span><a id="line.166">                        {</a>
+<span class="sourceLineNo">167</span><a id="line.167">                            final String prefix = dotx &gt;= 0 ? expanded.substring(0, dotx) : AssetConstants.PROTOCOL_RELATIVE;</a>
+<span class="sourceLineNo">168</span><a id="line.168">                            if (EXTERNAL_URL_PREFIXES.contains(prefix))</a>
+<span class="sourceLineNo">169</span><a id="line.169">                            {</a>
+<span class="sourceLineNo">170</span><a id="line.170"></a>
+<span class="sourceLineNo">171</span><a id="line.171">                                String url;</a>
+<span class="sourceLineNo">172</span><a id="line.172">                                if (prefix.equals(AssetConstants.PROTOCOL_RELATIVE))</a>
+<span class="sourceLineNo">173</span><a id="line.173">                                {</a>
+<span class="sourceLineNo">174</span><a id="line.174">                                    url = (request != null &amp;&amp; request.isSecure() ? "https:" : "http:") + expanded;</a>
+<span class="sourceLineNo">175</span><a id="line.175">                                    url = url.replace("//:", "//");</a>
+<span class="sourceLineNo">176</span><a id="line.176">                                } else</a>
+<span class="sourceLineNo">177</span><a id="line.177">                                {</a>
+<span class="sourceLineNo">178</span><a id="line.178">                                    url = expanded;</a>
+<span class="sourceLineNo">179</span><a id="line.179">                                }</a>
+<span class="sourceLineNo">180</span><a id="line.180"></a>
+<span class="sourceLineNo">181</span><a id="line.181">                                try</a>
+<span class="sourceLineNo">182</span><a id="line.182">                                {</a>
+<span class="sourceLineNo">183</span><a id="line.183">                                    UrlResource resource = new UrlResource(new URL(url));</a>
+<span class="sourceLineNo">184</span><a id="line.184">                                    return new UrlAsset(url, resource);</a>
+<span class="sourceLineNo">185</span><a id="line.185">                                } catch (MalformedURLException e)</a>
+<span class="sourceLineNo">186</span><a id="line.186">                                {</a>
+<span class="sourceLineNo">187</span><a id="line.187">                                    throw new RuntimeException(e);</a>
+<span class="sourceLineNo">188</span><a id="line.188">                                }</a>
+<span class="sourceLineNo">189</span><a id="line.189">                            } else</a>
+<span class="sourceLineNo">190</span><a id="line.190">                            {</a>
+<span class="sourceLineNo">191</span><a id="line.191">                                return getAssetInLocale(resources.getBaseResource(), expanded, resources.getLocale());</a>
+<span class="sourceLineNo">192</span><a id="line.192">                            }</a>
+<span class="sourceLineNo">193</span><a id="line.193">                        }</a>
+<span class="sourceLineNo">194</span><a id="line.194"></a>
+<span class="sourceLineNo">195</span><a id="line.195">                        // No prefix, so implicitly classpath:, or explicitly classpath:</a>
+<span class="sourceLineNo">196</span><a id="line.196"></a>
+<span class="sourceLineNo">197</span><a id="line.197">                        String restOfPath = expanded.substring(dotx + 1);</a>
+<span class="sourceLineNo">198</span><a id="line.198"></a>
+<span class="sourceLineNo">199</span><a id="line.199">                        // This is tricky, because a relative path (including "../") is ok in 5.3, since its just somewhere</a>
+<span class="sourceLineNo">200</span><a id="line.200">                        // else on the classpath (though you can "stray" out of the "safe" zone).  In 5.4, under /META-INF/assets/</a>
+<span class="sourceLineNo">201</span><a id="line.201">                        // it's possible to "stray" out beyond the safe zone more easily, into parts of the classpath that can't be</a>
+<span class="sourceLineNo">202</span><a id="line.202">                        // represented in the URL.</a>
+<span class="sourceLineNo">203</span><a id="line.203"></a>
+<span class="sourceLineNo">204</span><a id="line.204">                        // Ends with trailing slash:</a>
+<span class="sourceLineNo">205</span><a id="line.205">                        String metaRoot = "META-INF/assets/" + toPathPrefix(libraryName);</a>
+<span class="sourceLineNo">206</span><a id="line.206"></a>
+<span class="sourceLineNo">207</span><a id="line.207">                        String trimmedRestOfPath = restOfPath.startsWith("/") ? restOfPath.substring(1) : restOfPath;</a>
+<span class="sourceLineNo">208</span><a id="line.208"></a>
+<span class="sourceLineNo">209</span><a id="line.209"></a>
+<span class="sourceLineNo">210</span><a id="line.210">                        // TAP5-2044: Some components specify a full path, starting with META-INF/assets/, and we should just trust them.</a>
+<span class="sourceLineNo">211</span><a id="line.211">                        // The warning logic below is for compnents that specify a relative path. Our bad decisions come back to haunt us;</a>
+<span class="sourceLineNo">212</span><a id="line.212">                        // Resource paths should always had a leading slash to differentiate relative from complete.</a>
+<span class="sourceLineNo">213</span><a id="line.213">                        String metaPath = trimmedRestOfPath.startsWith("META-INF/assets/") ? trimmedRestOfPath : metaRoot + trimmedRestOfPath;</a>
+<span class="sourceLineNo">214</span><a id="line.214"></a>
+<span class="sourceLineNo">215</span><a id="line.215">                        // Based on the path, metaResource is where it should exist in a 5.4 and beyond world ... unless the expanded</a>
+<span class="sourceLineNo">216</span><a id="line.216">                        // path was a bit too full of ../ sequences, in which case the expanded path is not valid and we adjust the</a>
+<span class="sourceLineNo">217</span><a id="line.217">                        // error we write.</a>
+<span class="sourceLineNo">218</span><a id="line.218"></a>
+<span class="sourceLineNo">219</span><a id="line.219">                        Resource metaResource = findLocalizedResource(null, metaPath, resources.getLocale());</a>
+<span class="sourceLineNo">220</span><a id="line.220"></a>
+<span class="sourceLineNo">221</span><a id="line.221">                        Asset result = getComponentAsset(resources, expanded, metaResource);</a>
+<span class="sourceLineNo">222</span><a id="line.222"></a>
+<span class="sourceLineNo">223</span><a id="line.223">                        if (result == null)</a>
+<span class="sourceLineNo">224</span><a id="line.224">                        {</a>
+<span class="sourceLineNo">225</span><a id="line.225">                            throw new RuntimeException(String.format("Unable to locate asset '%s' for component %s. It should be located at %s.",</a>
+<span class="sourceLineNo">226</span><a id="line.226">                                    path, resources.getCompleteId(),</a>
+<span class="sourceLineNo">227</span><a id="line.227">                                    metaPath));</a>
+<span class="sourceLineNo">228</span><a id="line.228">                        }</a>
+<span class="sourceLineNo">229</span><a id="line.229"></a>
+<span class="sourceLineNo">230</span><a id="line.230">                        // This is the best way to tell if the result is an asset for a Classpath resource.</a>
+<span class="sourceLineNo">231</span><a id="line.231"></a>
+<span class="sourceLineNo">232</span><a id="line.232">                        Resource resultResource = result.getResource();</a>
+<span class="sourceLineNo">233</span><a id="line.233"></a>
+<span class="sourceLineNo">234</span><a id="line.234">                        if (!resultResource.equals(metaResource))</a>
+<span class="sourceLineNo">235</span><a id="line.235">                        {</a>
+<span class="sourceLineNo">236</span><a id="line.236">                            if (firstWarning.getAndSet(false))</a>
+<span class="sourceLineNo">237</span><a id="line.237">                            {</a>
+<span class="sourceLineNo">238</span><a id="line.238">                                logger.error("Packaging of classpath assets has changed in release 5.4; " +</a>
+<span class="sourceLineNo">239</span><a id="line.239">                                        "Assets should no longer be on the main classpath, " +</a>
+<span class="sourceLineNo">240</span><a id="line.240">                                        "but should be moved to 'META-INF/assets/' or a sub-folder. Future releases of Tapestry may " +</a>
+<span class="sourceLineNo">241</span><a id="line.241">                                        "no longer support assets on the main classpath.");</a>
+<span class="sourceLineNo">242</span><a id="line.242">                            }</a>
+<span class="sourceLineNo">243</span><a id="line.243"></a>
+<span class="sourceLineNo">244</span><a id="line.244">                            if (metaResource.getFolder().startsWith(metaRoot))</a>
+<span class="sourceLineNo">245</span><a id="line.245">                            {</a>
+<span class="sourceLineNo">246</span><a id="line.246">                                logger.warn(String.format("Classpath asset '/%s' should be moved to folder '/%s/'.",</a>
+<span class="sourceLineNo">247</span><a id="line.247">                                        resultResource.getPath(),</a>
+<span class="sourceLineNo">248</span><a id="line.248">                                        metaResource.getFolder()));</a>
+<span class="sourceLineNo">249</span><a id="line.249">                            } else</a>
+<span class="sourceLineNo">250</span><a id="line.250">                            {</a>
+<span class="sourceLineNo">251</span><a id="line.251">                                logger.warn(String.format("Classpath asset '/%s' should be moved under folder '/%s', and the relative path adjusted.",</a>
+<span class="sourceLineNo">252</span><a id="line.252">                                        resultResource.getPath(),</a>
+<span class="sourceLineNo">253</span><a id="line.253">                                        metaRoot));</a>
+<span class="sourceLineNo">254</span><a id="line.254">                            }</a>
+<span class="sourceLineNo">255</span><a id="line.255">                        }</a>
+<span class="sourceLineNo">256</span><a id="line.256"></a>
+<span class="sourceLineNo">257</span><a id="line.257">                        return result;</a>
+<span class="sourceLineNo">258</span><a id="line.258">                    }</a>
+<span class="sourceLineNo">259</span><a id="line.259">                }</a>
+<span class="sourceLineNo">260</span><a id="line.260"></a>
+<span class="sourceLineNo">261</span><a id="line.261">        );</a>
+<span class="sourceLineNo">262</span><a id="line.262">    }</a>
+<span class="sourceLineNo">263</span><a id="line.263"></a>
+<span class="sourceLineNo">264</span><a id="line.264">    private Asset getComponentAsset(ComponentResources resources, String expandedPath, Resource metaResource)</a>
+<span class="sourceLineNo">265</span><a id="line.265">    {</a>
+<span class="sourceLineNo">266</span><a id="line.266"></a>
+<span class="sourceLineNo">267</span><a id="line.267">        if (expandedPath.contains(":") || expandedPath.startsWith("/"))</a>
+<span class="sourceLineNo">268</span><a id="line.268">        {</a>
+<span class="sourceLineNo">269</span><a id="line.269">            return getAssetInLocale(resources.getBaseResource(), expandedPath, resources.getLocale());</a>
+<span class="sourceLineNo">270</span><a id="line.270">        }</a>
+<span class="sourceLineNo">271</span><a id="line.271"></a>
+<span class="sourceLineNo">272</span><a id="line.272">        // So, it's relative to the component.  First, check if there's a match using the 5.4 rules.</a>
+<span class="sourceLineNo">273</span><a id="line.273"></a>
+<span class="sourceLineNo">274</span><a id="line.274">        if (metaResource.exists())</a>
+<span class="sourceLineNo">275</span><a id="line.275">        {</a>
+<span class="sourceLineNo">276</span><a id="line.276">            return getAssetForResource(metaResource);</a>
+<span class="sourceLineNo">277</span><a id="line.277">        }</a>
+<span class="sourceLineNo">278</span><a id="line.278"></a>
+<span class="sourceLineNo">279</span><a id="line.279">        Resource oldStyle = findLocalizedResource(resources.getBaseResource(), expandedPath, resources.getLocale());</a>
+<span class="sourceLineNo">280</span><a id="line.280"></a>
+<span class="sourceLineNo">281</span><a id="line.281">        if (oldStyle == null || !oldStyle.exists())</a>
+<span class="sourceLineNo">282</span><a id="line.282">        {</a>
+<span class="sourceLineNo">283</span><a id="line.283">            return null;</a>
+<span class="sourceLineNo">284</span><a id="line.284">        }</a>
+<span class="sourceLineNo">285</span><a id="line.285"></a>
+<span class="sourceLineNo">286</span><a id="line.286">        return getAssetForResource(oldStyle);</a>
+<span class="sourceLineNo">287</span><a id="line.287">    }</a>
+<span class="sourceLineNo">288</span><a id="line.288"></a>
+<span class="sourceLineNo">289</span><a id="line.289">    /**</a>
+<span class="sourceLineNo">290</span><a id="line.290">     * Figure out the relative path, under /META-INF/assets/ for resources for a given library.</a>
+<span class="sourceLineNo">291</span><a id="line.291">     * The application library is the blank string and goes directly in /assets/; other libraries</a>
+<span class="sourceLineNo">292</span><a id="line.292">     * are like virtual folders within /assets/.</a>
+<span class="sourceLineNo">293</span><a id="line.293">     */</a>
+<span class="sourceLineNo">294</span><a id="line.294">    private String toPathPrefix(String libraryName)</a>
+<span class="sourceLineNo">295</span><a id="line.295">    {</a>
+<span class="sourceLineNo">296</span><a id="line.296">        return libraryName.equals("") ? "" : libraryName + "/";</a>
+<span class="sourceLineNo">297</span><a id="line.297">    }</a>
+<span class="sourceLineNo">298</span><a id="line.298"></a>
+<span class="sourceLineNo">299</span><a id="line.299">    public Asset getUnlocalizedAsset(String path)</a>
+<span class="sourceLineNo">300</span><a id="line.300">    {</a>
+<span class="sourceLineNo">301</span><a id="line.301">        return getAssetInLocale(null, path, null);</a>
+<span class="sourceLineNo">302</span><a id="line.302">    }</a>
+<span class="sourceLineNo">303</span><a id="line.303"></a>
+<span class="sourceLineNo">304</span><a id="line.304">    private Asset getAssetInLocale(Resource baseResource, String path, Locale locale)</a>
+<span class="sourceLineNo">305</span><a id="line.305">    {</a>
+<span class="sourceLineNo">306</span><a id="line.306">        return getLocalizedAssetFromResource(findResource(baseResource, path), locale);</a>
+<span class="sourceLineNo">307</span><a id="line.307">    }</a>
+<span class="sourceLineNo">308</span><a id="line.308"></a>
+<span class="sourceLineNo">309</span><a id="line.309">    /**</a>
+<span class="sourceLineNo">310</span><a id="line.310">     * @param baseResource</a>
+<span class="sourceLineNo">311</span><a id="line.311">     *         the base resource (or null for classpath root) that path will extend from</a>
+<span class="sourceLineNo">312</span><a id="line.312">     * @param path</a>
+<span class="sourceLineNo">313</span><a id="line.313">     *         extension path from the base resource</a>
+<span class="sourceLineNo">314</span><a id="line.314">     * @return the resource, unlocalized, which may not exist (may be for a path with no actual resource)</a>
+<span class="sourceLineNo">315</span><a id="line.315">     */</a>
+<span class="sourceLineNo">316</span><a id="line.316">    private Resource findResource(Resource baseResource, String path)</a>
+<span class="sourceLineNo">317</span><a id="line.317">    {</a>
+<span class="sourceLineNo">318</span><a id="line.318">        assert path != null;</a>
+<span class="sourceLineNo">319</span><a id="line.319">        int colonx = path.indexOf(':');</a>
+<span class="sourceLineNo">320</span><a id="line.320"></a>
+<span class="sourceLineNo">321</span><a id="line.321">        if (colonx &lt; 0)</a>
+<span class="sourceLineNo">322</span><a id="line.322">        {</a>
+<span class="sourceLineNo">323</span><a id="line.323">            Resource root = baseResource != null ? baseResource : prefixToRootResource.get(AssetConstants.CLASSPATH);</a>
+<span class="sourceLineNo">324</span><a id="line.324"></a>
+<span class="sourceLineNo">325</span><a id="line.325">            return root.forFile(path);</a>
+<span class="sourceLineNo">326</span><a id="line.326">        }</a>
+<span class="sourceLineNo">327</span><a id="line.327"></a>
+<span class="sourceLineNo">328</span><a id="line.328">        String prefix = path.substring(0, colonx);</a>
+<span class="sourceLineNo">329</span><a id="line.329"></a>
+<span class="sourceLineNo">330</span><a id="line.330">        Resource root = prefixToRootResource.get(prefix);</a>
+<span class="sourceLineNo">331</span><a id="line.331"></a>
+<span class="sourceLineNo">332</span><a id="line.332">        if (root == null)</a>
+<span class="sourceLineNo">333</span><a id="line.333">            throw new IllegalArgumentException(String.format("Unknown prefix for asset path '%s'.", path));</a>
+<span class="sourceLineNo">334</span><a id="line.334"></a>
+<span class="sourceLineNo">335</span><a id="line.335">        return root.forFile(path.substring(colonx + 1));</a>
+<span class="sourceLineNo">336</span><a id="line.336">    }</a>
+<span class="sourceLineNo">337</span><a id="line.337"></a>
+<span class="sourceLineNo">338</span><a id="line.338">    /**</a>
+<span class="sourceLineNo">339</span><a id="line.339">     * Finds a localized resource.</a>
+<span class="sourceLineNo">340</span><a id="line.340">     *</a>
+<span class="sourceLineNo">341</span><a id="line.341">     * @param baseResource</a>
+<span class="sourceLineNo">342</span><a id="line.342">     *         base resource, or null for classpath root</a>
+<span class="sourceLineNo">343</span><a id="line.343">     * @param path</a>
+<span class="sourceLineNo">344</span><a id="line.344">     *         path from baseResource to expected resource</a>
+<span class="sourceLineNo">345</span><a id="line.345">     * @param locale</a>
+<span class="sourceLineNo">346</span><a id="line.346">     *         locale to localize for, or null to not localize</a>
+<span class="sourceLineNo">347</span><a id="line.347">     * @return resource, which may not exist</a>
+<span class="sourceLineNo">348</span><a id="line.348">     */</a>
+<span class="sourceLineNo">349</span><a id="line.349">    private Resource findLocalizedResource(Resource baseResource, String path, Locale locale)</a>
+<span class="sourceLineNo">350</span><a id="line.350">    {</a>
+<span class="sourceLineNo">351</span><a id="line.351">        Resource unlocalized = findResource(baseResource, path);</a>
+<span class="sourceLineNo">352</span><a id="line.352"></a>
+<span class="sourceLineNo">353</span><a id="line.353">        if (locale == null || !unlocalized.exists())</a>
+<span class="sourceLineNo">354</span><a id="line.354">        {</a>
+<span class="sourceLineNo">355</span><a id="line.355">            return unlocalized;</a>
+<span class="sourceLineNo">356</span><a id="line.356">        }</a>
+<span class="sourceLineNo">357</span><a id="line.357"></a>
+<span class="sourceLineNo">358</span><a id="line.358">        return localize(unlocalized, locale);</a>
+<span class="sourceLineNo">359</span><a id="line.359">    }</a>
+<span class="sourceLineNo">360</span><a id="line.360"></a>
+<span class="sourceLineNo">361</span><a id="line.361">    private Resource localize(Resource unlocalized, Locale locale)</a>
+<span class="sourceLineNo">362</span><a id="line.362">    {</a>
+<span class="sourceLineNo">363</span><a id="line.363">        Resource localized = unlocalized.forLocale(locale);</a>
+<span class="sourceLineNo">364</span><a id="line.364"></a>
+<span class="sourceLineNo">365</span><a id="line.365">        return localized != null ? localized : unlocalized;</a>
+<span class="sourceLineNo">366</span><a id="line.366">    }</a>
+<span class="sourceLineNo">367</span><a id="line.367"></a>
+<span class="sourceLineNo">368</span><a id="line.368">    private Asset getLocalizedAssetFromResource(Resource unlocalized, Locale locale)</a>
+<span class="sourceLineNo">369</span><a id="line.369">    {</a>
+<span class="sourceLineNo">370</span><a id="line.370">        final Resource localized;</a>
+<span class="sourceLineNo">371</span><a id="line.371">        if (locale == null)</a>
+<span class="sourceLineNo">372</span><a id="line.372">        {</a>
+<span class="sourceLineNo">373</span><a id="line.373">            localized = unlocalized;</a>
+<span class="sourceLineNo">374</span><a id="line.374">        } else</a>
+<span class="sourceLineNo">375</span><a id="line.375">        {</a>
+<span class="sourceLineNo">376</span><a id="line.376">            Reference&lt;Asset&gt; reference = cache.get(unlocalized);</a>
+<span class="sourceLineNo">377</span><a id="line.377">            if (reference != null)</a>
+<span class="sourceLineNo">378</span><a id="line.378">            {</a>
+<span class="sourceLineNo">379</span><a id="line.379">                Asset asset = reference.get();</a>
+<span class="sourceLineNo">380</span><a id="line.380">                if (asset != null)</a>
+<span class="sourceLineNo">381</span><a id="line.381">                {</a>
+<span class="sourceLineNo">382</span><a id="line.382">                    unlocalized = asset.getResource(); // Prefer resource from cache to use its cache</a>
+<span class="sourceLineNo">383</span><a id="line.383">                }</a>
+<span class="sourceLineNo">384</span><a id="line.384">            }</a>
+<span class="sourceLineNo">385</span><a id="line.385"></a>
+<span class="sourceLineNo">386</span><a id="line.386">            localized = unlocalized.forLocale(locale);</a>
+<span class="sourceLineNo">387</span><a id="line.387">        }</a>
+<span class="sourceLineNo">388</span><a id="line.388"></a>
+<span class="sourceLineNo">389</span><a id="line.389">        if (localized == null || !localized.exists())</a>
+<span class="sourceLineNo">390</span><a id="line.390">        {</a>
+<span class="sourceLineNo">391</span><a id="line.391">            throw new AssetNotFoundException(String.format("Unable to locate asset '%s' (the file does not exist).", unlocalized), unlocalized);</a>
+<span class="sourceLineNo">392</span><a id="line.392">        }</a>
+<span class="sourceLineNo">393</span><a id="line.393"></a>
+<span class="sourceLineNo">394</span><a id="line.394">        return getAssetForResource(localized);</a>
+<span class="sourceLineNo">395</span><a id="line.395">    }</a>
+<span class="sourceLineNo">396</span><a id="line.396"></a>
+<span class="sourceLineNo">397</span><a id="line.397">    private Asset getAssetForResource(Resource resource)</a>
+<span class="sourceLineNo">398</span><a id="line.398">    {</a>
+<span class="sourceLineNo">399</span><a id="line.399">        try</a>
+<span class="sourceLineNo">400</span><a id="line.400">        {</a>
+<span class="sourceLineNo">401</span><a id="line.401">            acquireReadLock();</a>
+<span class="sourceLineNo">402</span><a id="line.402"></a>
+<span class="sourceLineNo">403</span><a id="line.403">            Asset result = TapestryInternalUtils.getAndDeref(cache, resource);</a>
+<span class="sourceLineNo">404</span><a id="line.404"></a>
+<span class="sourceLineNo">405</span><a id="line.405">            if (result == null)</a>
+<span class="sourceLineNo">406</span><a id="line.406">            {</a>
+<span class="sourceLineNo">407</span><a id="line.407">                result = createAssetFromResource(resource);</a>
+<span class="sourceLineNo">408</span><a id="line.408">                cache.put(resource, new SoftReference(result));</a>
+<span class="sourceLineNo">409</span><a id="line.409">            }</a>
+<span class="sourceLineNo">410</span><a id="line.410"></a>
+<span class="sourceLineNo">411</span><a id="line.411">            return result;</a>
+<span class="sourceLineNo">412</span><a id="line.412">        } finally</a>
+<span class="sourceLineNo">413</span><a id="line.413">        {</a>
+<span class="sourceLineNo">414</span><a id="line.414">            releaseReadLock();</a>
+<span class="sourceLineNo">415</span><a id="line.415">        }</a>
+<span class="sourceLineNo">416</span><a id="line.416">    }</a>
+<span class="sourceLineNo">417</span><a id="line.417"></a>
+<span class="sourceLineNo">418</span><a id="line.418">    private Locale defaulted(Locale locale)</a>
+<span class="sourceLineNo">419</span><a id="line.419">    {</a>
+<span class="sourceLineNo">420</span><a id="line.420">        return locale != null ? locale : threadLocale.getLocale();</a>
+<span class="sourceLineNo">421</span><a id="line.421">    }</a>
+<span class="sourceLineNo">422</span><a id="line.422"></a>
+<span class="sourceLineNo">423</span><a id="line.423">    private Asset createAssetFromResource(Resource resource)</a>
+<span class="sourceLineNo">424</span><a id="line.424">    {</a>
+<span class="sourceLineNo">425</span><a id="line.425">        // The class of the resource is derived from the class of the base resource.</a>
+<span class="sourceLineNo">426</span><a id="line.426">        // So we can then use the class of the resource as a key to locate the correct asset</a>
+<span class="sourceLineNo">427</span><a id="line.427">        // factory.</a>
+<span class="sourceLineNo">428</span><a id="line.428"></a>
+<span class="sourceLineNo">429</span><a id="line.429">        try</a>
+<span class="sourceLineNo">430</span><a id="line.430">        {</a>
+<span class="sourceLineNo">431</span><a id="line.431">            upgradeReadLockToWriteLock();</a>
+<span class="sourceLineNo">432</span><a id="line.432"></a>
+<span class="sourceLineNo">433</span><a id="line.433">            // Check for competing thread beat us to it (not very likely!):</a>
+<span class="sourceLineNo">434</span><a id="line.434"></a>
+<span class="sourceLineNo">435</span><a id="line.435">            Asset result = TapestryInternalUtils.getAndDeref(cache, resource);</a>
+<span class="sourceLineNo">436</span><a id="line.436"></a>
+<span class="sourceLineNo">437</span><a id="line.437">            if (result != null)</a>
+<span class="sourceLineNo">438</span><a id="line.438">            {</a>
+<span class="sourceLineNo">439</span><a id="line.439">                return result;</a>
+<span class="sourceLineNo">440</span><a id="line.440">            }</a>
+<span class="sourceLineNo">441</span><a id="line.441"></a>
+<span class="sourceLineNo">442</span><a id="line.442">            Class resourceClass = resource.getClass();</a>
+<span class="sourceLineNo">443</span><a id="line.443"></a>
+<span class="sourceLineNo">444</span><a id="line.444">            AssetFactory factory = registry.get(resourceClass);</a>
+<span class="sourceLineNo">445</span><a id="line.445"></a>
+<span class="sourceLineNo">446</span><a id="line.446">            return factory.createAsset(resource);</a>
+<span class="sourceLineNo">447</span><a id="line.447">        } finally</a>
+<span class="sourceLineNo">448</span><a id="line.448">        {</a>
+<span class="sourceLineNo">449</span><a id="line.449">            downgradeWriteLockToReadLock();</a>
+<span class="sourceLineNo">450</span><a id="line.450">        }</a>
+<span class="sourceLineNo">451</span><a id="line.451">    }</a>
+<span class="sourceLineNo">452</span><a id="line.452">}</a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</pre>
+</div>
+</main>
+</body>
+</html>

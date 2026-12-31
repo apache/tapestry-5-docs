@@ -1,0 +1,134 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html lang="en">
+<head>
+<title>Source code</title>
+<link rel="stylesheet" type="text/css" href="../../../../../stylesheet7.css" title="Style">
+</head>
+<body>
+<div class="sourceContainer">
+<pre><span class="sourceLineNo">001</span>// Copyright 2007, 2008, 2011 The Apache Software Foundation<a name="line.1"></a>
+<span class="sourceLineNo">002</span>//<a name="line.2"></a>
+<span class="sourceLineNo">003</span>// Licensed under the Apache License, Version 2.0 (the "License");<a name="line.3"></a>
+<span class="sourceLineNo">004</span>// you may not use this file except in compliance with the License.<a name="line.4"></a>
+<span class="sourceLineNo">005</span>// You may obtain a copy of the License at<a name="line.5"></a>
+<span class="sourceLineNo">006</span>//<a name="line.6"></a>
+<span class="sourceLineNo">007</span>// http://www.apache.org/licenses/LICENSE-2.0<a name="line.7"></a>
+<span class="sourceLineNo">008</span>//<a name="line.8"></a>
+<span class="sourceLineNo">009</span>// Unless required by applicable law or agreed to in writing, software<a name="line.9"></a>
+<span class="sourceLineNo">010</span>// distributed under the License is distributed on an "AS IS" BASIS,<a name="line.10"></a>
+<span class="sourceLineNo">011</span>// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.<a name="line.11"></a>
+<span class="sourceLineNo">012</span>// See the License for the specific language governing permissions and<a name="line.12"></a>
+<span class="sourceLineNo">013</span>// limitations under the License.<a name="line.13"></a>
+<span class="sourceLineNo">014</span><a name="line.14"></a>
+<span class="sourceLineNo">015</span>package org.apache.tapestry5.services;<a name="line.15"></a>
+<span class="sourceLineNo">016</span><a name="line.16"></a>
+<span class="sourceLineNo">017</span>import org.apache.tapestry5.ComponentResources;<a name="line.17"></a>
+<span class="sourceLineNo">018</span>import org.apache.tapestry5.Field;<a name="line.18"></a>
+<span class="sourceLineNo">019</span>import org.apache.tapestry5.FieldValidator;<a name="line.19"></a>
+<span class="sourceLineNo">020</span>import org.apache.tapestry5.ioc.AnnotationProvider;<a name="line.20"></a>
+<span class="sourceLineNo">021</span>import org.apache.tapestry5.ioc.Messages;<a name="line.21"></a>
+<span class="sourceLineNo">022</span><a name="line.22"></a>
+<span class="sourceLineNo">023</span>import java.util.Locale;<a name="line.23"></a>
+<span class="sourceLineNo">024</span><a name="line.24"></a>
+<span class="sourceLineNo">025</span>/**<a name="line.25"></a>
+<span class="sourceLineNo">026</span> * For a particular field, generates the default validation for the field, in accordance with a number of factors and<a name="line.26"></a>
+<span class="sourceLineNo">027</span> * contributions.<a name="line.27"></a>
+<span class="sourceLineNo">028</span> */<a name="line.28"></a>
+<span class="sourceLineNo">029</span>public interface FieldValidatorDefaultSource<a name="line.29"></a>
+<span class="sourceLineNo">030</span>{<a name="line.30"></a>
+<span class="sourceLineNo">031</span>    /**<a name="line.31"></a>
+<span class="sourceLineNo">032</span>     * Analyzes the property type and property annotations to determine the default set of validations for the property,<a name="line.32"></a>
+<span class="sourceLineNo">033</span>     * which are wrapped to form a {@link org.apache.tapestry5.FieldValidator} for a field.<a name="line.33"></a>
+<span class="sourceLineNo">034</span>     * <a name="line.34"></a>
+<span class="sourceLineNo">035</span>     * @param field<a name="line.35"></a>
+<span class="sourceLineNo">036</span>     *            Field component for which a validator is being created<a name="line.36"></a>
+<span class="sourceLineNo">037</span>     * @param overrideId<a name="line.37"></a>
+<span class="sourceLineNo">038</span>     *            the id of the component, used to locate related messages for labels and errors<a name="line.38"></a>
+<span class="sourceLineNo">039</span>     * @param overrideMessages<a name="line.39"></a>
+<span class="sourceLineNo">040</span>     *            where to search for label and error messages<a name="line.40"></a>
+<span class="sourceLineNo">041</span>     * @param locale<a name="line.41"></a>
+<span class="sourceLineNo">042</span>     *            locale used for locating messages<a name="line.42"></a>
+<span class="sourceLineNo">043</span>     * @param propertyType<a name="line.43"></a>
+<span class="sourceLineNo">044</span>     *            type of property bound to the editting parameter of the field (typically, the<a name="line.44"></a>
+<span class="sourceLineNo">045</span>     *            parameter named "value").<a name="line.45"></a>
+<span class="sourceLineNo">046</span>     * @param propertyAnnotations<a name="line.46"></a>
+<span class="sourceLineNo">047</span>     *            source of annotations for the property being editted<a name="line.47"></a>
+<span class="sourceLineNo">048</span>     * @return a validator reflecting all default validations for the field<a name="line.48"></a>
+<span class="sourceLineNo">049</span>     */<a name="line.49"></a>
+<span class="sourceLineNo">050</span>    FieldValidator createDefaultValidator(Field field, String overrideId, Messages overrideMessages, Locale locale,<a name="line.50"></a>
+<span class="sourceLineNo">051</span>            Class propertyType, AnnotationProvider propertyAnnotations);<a name="line.51"></a>
+<span class="sourceLineNo">052</span><a name="line.52"></a>
+<span class="sourceLineNo">053</span>    /**<a name="line.53"></a>
+<span class="sourceLineNo">054</span>     * A convenience for the full version; assumes that the resources are associated with a<a name="line.54"></a>
+<span class="sourceLineNo">055</span>     * {@link org.apache.tapestry5.Field}.<a name="line.55"></a>
+<span class="sourceLineNo">056</span>     * <a name="line.56"></a>
+<span class="sourceLineNo">057</span>     * @param resources<a name="line.57"></a>
+<span class="sourceLineNo">058</span>     * @param parameterName<a name="line.58"></a>
+<span class="sourceLineNo">059</span>     * @return a validator reflecting all default validations for the field<a name="line.59"></a>
+<span class="sourceLineNo">060</span>     */<a name="line.60"></a>
+<span class="sourceLineNo">061</span>    FieldValidator createDefaultValidator(ComponentResources resources, String parameterName);<a name="line.61"></a>
+<span class="sourceLineNo">062</span>}<a name="line.62"></a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</pre>
+</div>
+</body>
+</html>

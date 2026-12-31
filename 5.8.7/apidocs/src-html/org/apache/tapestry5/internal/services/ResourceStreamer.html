@@ -1,0 +1,159 @@
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+<title>Source code</title>
+<link rel="stylesheet" type="text/css" href="../../../../../../stylesheet7.css" title="Style">
+</head>
+<body>
+<main role="main">
+<div class="sourceContainer">
+<pre><span class="sourceLineNo">001</span><a id="line.1">// Copyright 2006, 2008, 2011, 2013 The Apache Software Foundation</a>
+<span class="sourceLineNo">002</span><a id="line.2">//</a>
+<span class="sourceLineNo">003</span><a id="line.3">// Licensed under the Apache License, Version 2.0 (the "License");</a>
+<span class="sourceLineNo">004</span><a id="line.4">// you may not use this file except in compliance with the License.</a>
+<span class="sourceLineNo">005</span><a id="line.5">// You may obtain a copy of the License at</a>
+<span class="sourceLineNo">006</span><a id="line.6">//</a>
+<span class="sourceLineNo">007</span><a id="line.7">// http://www.apache.org/licenses/LICENSE-2.0</a>
+<span class="sourceLineNo">008</span><a id="line.8">//</a>
+<span class="sourceLineNo">009</span><a id="line.9">// Unless required by applicable law or agreed to in writing, software</a>
+<span class="sourceLineNo">010</span><a id="line.10">// distributed under the License is distributed on an "AS IS" BASIS,</a>
+<span class="sourceLineNo">011</span><a id="line.11">// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</a>
+<span class="sourceLineNo">012</span><a id="line.12">// See the License for the specific language governing permissions and</a>
+<span class="sourceLineNo">013</span><a id="line.13">// limitations under the License.</a>
+<span class="sourceLineNo">014</span><a id="line.14"></a>
+<span class="sourceLineNo">015</span><a id="line.15">package org.apache.tapestry5.internal.services;</a>
+<span class="sourceLineNo">016</span><a id="line.16"></a>
+<span class="sourceLineNo">017</span><a id="line.17">import org.apache.tapestry5.commons.Resource;</a>
+<span class="sourceLineNo">018</span><a id="line.18">import org.apache.tapestry5.services.assets.StreamableResource;</a>
+<span class="sourceLineNo">019</span><a id="line.19">import org.apache.tapestry5.services.assets.StreamableResourceSource;</a>
+<span class="sourceLineNo">020</span><a id="line.20"></a>
+<span class="sourceLineNo">021</span><a id="line.21">import javax.servlet.http.HttpServletResponse;</a>
+<span class="sourceLineNo">022</span><a id="line.22">import java.io.IOException;</a>
+<span class="sourceLineNo">023</span><a id="line.23">import java.util.EnumSet;</a>
+<span class="sourceLineNo">024</span><a id="line.24">import java.util.Set;</a>
+<span class="sourceLineNo">025</span><a id="line.25"></a>
+<span class="sourceLineNo">026</span><a id="line.26">/**</a>
+<span class="sourceLineNo">027</span><a id="line.27"> * Responsible for streaming the contents of a resource to the client. This is sometimes a simple</a>
+<span class="sourceLineNo">028</span><a id="line.28"> * {@link Resource} (often from the {@link org.apache.tapestry5.internal.services.javascript.ModuleDispatcher},</a>
+<span class="sourceLineNo">029</span><a id="line.29"> * or more frequently an asset represented as a {@link StreamableResource} (via {@link AssetDispatcher}, {@link org.apache.tapestry5.services.assets.AssetRequestHandler},</a>
+<span class="sourceLineNo">030</span><a id="line.30"> * and {@link StreamableResourceSource}). As of 5.4, the ResourceStreamer handles ETag support, as well as</a>
+<span class="sourceLineNo">031</span><a id="line.31"> * validation of the checksum (provided in the URL).</a>
+<span class="sourceLineNo">032</span><a id="line.32"> *</a>
+<span class="sourceLineNo">033</span><a id="line.33"> * @since 5.1.0.0</a>
+<span class="sourceLineNo">034</span><a id="line.34"> */</a>
+<span class="sourceLineNo">035</span><a id="line.35">public interface ResourceStreamer</a>
+<span class="sourceLineNo">036</span><a id="line.36">{</a>
+<span class="sourceLineNo">037</span><a id="line.37">    /**</a>
+<span class="sourceLineNo">038</span><a id="line.38">     * Used to customize the behavior of {@link #streamResource(org.apache.tapestry5.commons.Resource, java.lang.String, java.util.Set)}.</a>
+<span class="sourceLineNo">039</span><a id="line.39">     *</a>
+<span class="sourceLineNo">040</span><a id="line.40">     * @since 5.4</a>
+<span class="sourceLineNo">041</span><a id="line.41">     */</a>
+<span class="sourceLineNo">042</span><a id="line.42">    enum Options</a>
+<span class="sourceLineNo">043</span><a id="line.43">    {</a>
+<span class="sourceLineNo">044</span><a id="line.44">        /**</a>
+<span class="sourceLineNo">045</span><a id="line.45">         * Omit the normal expiration date header; this is appropriate for JavaScript modules, which cannot include</a>
+<span class="sourceLineNo">046</span><a id="line.46">         * their own checksum in the URL (instead, we rely on ETags to prevent unwanted data transfer).</a>
+<span class="sourceLineNo">047</span><a id="line.47">         */</a>
+<span class="sourceLineNo">048</span><a id="line.48">        OMIT_EXPIRATION</a>
+<span class="sourceLineNo">049</span><a id="line.49">    }</a>
+<span class="sourceLineNo">050</span><a id="line.50"></a>
+<span class="sourceLineNo">051</span><a id="line.51">    static final Set&lt;Options&gt; DEFAULT_OPTIONS = EnumSet.noneOf(Options.class);</a>
+<span class="sourceLineNo">052</span><a id="line.52"></a>
+<span class="sourceLineNo">053</span><a id="line.53">    /**</a>
+<span class="sourceLineNo">054</span><a id="line.54">     * Streams the content of the resource to the client (or sends</a>
+<span class="sourceLineNo">055</span><a id="line.55">     * an alternative response such as {@link HttpServletResponse#SC_NOT_MODIFIED}). Encapsulates logic for compression</a>
+<span class="sourceLineNo">056</span><a id="line.56">     * and for caching.</a>
+<span class="sourceLineNo">057</span><a id="line.57">     *</a>
+<span class="sourceLineNo">058</span><a id="line.58">     * @param resource</a>
+<span class="sourceLineNo">059</span><a id="line.59">     *         to stream</a>
+<span class="sourceLineNo">060</span><a id="line.60">     * @param providedChecksum</a>
+<span class="sourceLineNo">061</span><a id="line.61">     *         checksum from URL (or null/blank to not validate against checksum, which is normal for modules)</a>
+<span class="sourceLineNo">062</span><a id="line.62">     * @param options</a>
+<span class="sourceLineNo">063</span><a id="line.63">     *         enable or disable certain features</a>
+<span class="sourceLineNo">064</span><a id="line.64">     * @see StreamableResourceSource</a>
+<span class="sourceLineNo">065</span><a id="line.65">     */</a>
+<span class="sourceLineNo">066</span><a id="line.66">    boolean streamResource(Resource resource, String providedChecksum, Set&lt;Options&gt; options) throws IOException;</a>
+<span class="sourceLineNo">067</span><a id="line.67"></a>
+<span class="sourceLineNo">068</span><a id="line.68">    /**</a>
+<span class="sourceLineNo">069</span><a id="line.69">     * Streams a resource that has been assembled elsewhere.  The StreamableResource may reflect either a normal</a>
+<span class="sourceLineNo">070</span><a id="line.70">     * or a compressed stream, depending on the type of resource and the capabilities of the client.</a>
+<span class="sourceLineNo">071</span><a id="line.71">     *</a>
+<span class="sourceLineNo">072</span><a id="line.72">     * @param resource</a>
+<span class="sourceLineNo">073</span><a id="line.73">     *         content to stream</a>
+<span class="sourceLineNo">074</span><a id="line.74">     * @param providedChecksum</a>
+<span class="sourceLineNo">075</span><a id="line.75">     *         checksum provided (in the URL) to validate against the {@linkplain org.apache.tapestry5.services.assets.StreamableResource#getChecksum()} actual checksum}</a>
+<span class="sourceLineNo">076</span><a id="line.76">     *         for the resource, may be null/blank to not validate against the checksum</a>
+<span class="sourceLineNo">077</span><a id="line.77">     * @param options</a>
+<span class="sourceLineNo">078</span><a id="line.78">     *         enable or disable certain features</a>
+<span class="sourceLineNo">079</span><a id="line.79">     * @return true if the request was handled (even if sending a {@link HttpServletResponse#SC_NOT_MODIFIED} response),</a>
+<span class="sourceLineNo">080</span><a id="line.80">     *         or false if the request was not handled (because the provided checksum did not match the actual checksum).</a>
+<span class="sourceLineNo">081</span><a id="line.81">     * @throws IOException</a>
+<span class="sourceLineNo">082</span><a id="line.82">     * @since 5.4</a>
+<span class="sourceLineNo">083</span><a id="line.83">     */</a>
+<span class="sourceLineNo">084</span><a id="line.84">    boolean streamResource(StreamableResource resource, String providedChecksum, Set&lt;Options&gt; options) throws IOException;</a>
+<span class="sourceLineNo">085</span><a id="line.85">}</a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</pre>
+</div>
+</main>
+</body>
+</html>

@@ -1,0 +1,203 @@
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+<title>Source code</title>
+<link rel="stylesheet" type="text/css" href="../../../../../../stylesheet7.css" title="Style">
+</head>
+<body>
+<main role="main">
+<div class="sourceContainer">
+<pre><span class="sourceLineNo">001</span><a id="line.1">// Copyright 2011 The Apache Software Foundation</a>
+<span class="sourceLineNo">002</span><a id="line.2">//</a>
+<span class="sourceLineNo">003</span><a id="line.3">// Licensed under the Apache License, Version 2.0 (the "License");</a>
+<span class="sourceLineNo">004</span><a id="line.4">// you may not use this file except in compliance with the License.</a>
+<span class="sourceLineNo">005</span><a id="line.5">// You may obtain a copy of the License at</a>
+<span class="sourceLineNo">006</span><a id="line.6">//</a>
+<span class="sourceLineNo">007</span><a id="line.7">// http://www.apache.org/licenses/LICENSE-2.0</a>
+<span class="sourceLineNo">008</span><a id="line.8">//</a>
+<span class="sourceLineNo">009</span><a id="line.9">// Unless required by applicable law or agreed to in writing, software</a>
+<span class="sourceLineNo">010</span><a id="line.10">// distributed under the License is distributed on an "AS IS" BASIS,</a>
+<span class="sourceLineNo">011</span><a id="line.11">// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</a>
+<span class="sourceLineNo">012</span><a id="line.12">// See the License for the specific language governing permissions and</a>
+<span class="sourceLineNo">013</span><a id="line.13">// limitations under the License.</a>
+<span class="sourceLineNo">014</span><a id="line.14"></a>
+<span class="sourceLineNo">015</span><a id="line.15">package org.apache.tapestry5.internal.plastic;</a>
+<span class="sourceLineNo">016</span><a id="line.16"></a>
+<span class="sourceLineNo">017</span><a id="line.17">import java.lang.reflect.Constructor;</a>
+<span class="sourceLineNo">018</span><a id="line.18">import java.lang.reflect.Modifier;</a>
+<span class="sourceLineNo">019</span><a id="line.19">import java.util.HashMap;</a>
+<span class="sourceLineNo">020</span><a id="line.20">import java.util.Map;</a>
+<span class="sourceLineNo">021</span><a id="line.21"></a>
+<span class="sourceLineNo">022</span><a id="line.22">import org.apache.tapestry5.plastic.ClassInstantiator;</a>
+<span class="sourceLineNo">023</span><a id="line.23">import org.apache.tapestry5.plastic.InstanceContext;</a>
+<span class="sourceLineNo">024</span><a id="line.24"></a>
+<span class="sourceLineNo">025</span><a id="line.25">@SuppressWarnings("all")</a>
+<span class="sourceLineNo">026</span><a id="line.26">public class ClassInstantiatorImpl&lt;T&gt; implements ClassInstantiator&lt;T&gt;, InstanceContext</a>
+<span class="sourceLineNo">027</span><a id="line.27">{</a>
+<span class="sourceLineNo">028</span><a id="line.28">    private final Class clazz;</a>
+<span class="sourceLineNo">029</span><a id="line.29"></a>
+<span class="sourceLineNo">030</span><a id="line.30">    private final Constructor&lt;T&gt; ctor;</a>
+<span class="sourceLineNo">031</span><a id="line.31"></a>
+<span class="sourceLineNo">032</span><a id="line.32">    private final StaticContext staticContext;</a>
+<span class="sourceLineNo">033</span><a id="line.33"></a>
+<span class="sourceLineNo">034</span><a id="line.34">    private final ClassInstantiatorImpl&lt;T&gt; parent;</a>
+<span class="sourceLineNo">035</span><a id="line.35"></a>
+<span class="sourceLineNo">036</span><a id="line.36">    private final Class withType;</a>
+<span class="sourceLineNo">037</span><a id="line.37"></a>
+<span class="sourceLineNo">038</span><a id="line.38">    private final Object withValue;</a>
+<span class="sourceLineNo">039</span><a id="line.39"></a>
+<span class="sourceLineNo">040</span><a id="line.40">    ClassInstantiatorImpl(Class&lt;T&gt; clazz, Constructor ctor, StaticContext staticContext)</a>
+<span class="sourceLineNo">041</span><a id="line.41">    {</a>
+<span class="sourceLineNo">042</span><a id="line.42">        this(clazz, ctor, staticContext, null, null, null);</a>
+<span class="sourceLineNo">043</span><a id="line.43">    }</a>
+<span class="sourceLineNo">044</span><a id="line.44"></a>
+<span class="sourceLineNo">045</span><a id="line.45">    private &lt;W&gt; ClassInstantiatorImpl(Class clazz, Constructor ctor, StaticContext staticContext,</a>
+<span class="sourceLineNo">046</span><a id="line.46">            ClassInstantiatorImpl&lt;T&gt; parent, Class&lt;W&gt; withType, W withValue)</a>
+<span class="sourceLineNo">047</span><a id="line.47">    {</a>
+<span class="sourceLineNo">048</span><a id="line.48">        this.clazz = clazz;</a>
+<span class="sourceLineNo">049</span><a id="line.49">        this.ctor = ctor;</a>
+<span class="sourceLineNo">050</span><a id="line.50">        this.staticContext = staticContext;</a>
+<span class="sourceLineNo">051</span><a id="line.51">        this.parent = parent;</a>
+<span class="sourceLineNo">052</span><a id="line.52">        this.withType = withType;</a>
+<span class="sourceLineNo">053</span><a id="line.53">        this.withValue = withValue;</a>
+<span class="sourceLineNo">054</span><a id="line.54">    }</a>
+<span class="sourceLineNo">055</span><a id="line.55"></a>
+<span class="sourceLineNo">056</span><a id="line.56">    @Override</a>
+<span class="sourceLineNo">057</span><a id="line.57">    public &lt;V&gt; ClassInstantiator&lt;T&gt; with(Class&lt;V&gt; valueType, V instanceContextValue)</a>
+<span class="sourceLineNo">058</span><a id="line.58">    {</a>
+<span class="sourceLineNo">059</span><a id="line.59">        assert valueType != null;</a>
+<span class="sourceLineNo">060</span><a id="line.60">        assert instanceContextValue != null;</a>
+<span class="sourceLineNo">061</span><a id="line.61"></a>
+<span class="sourceLineNo">062</span><a id="line.62">        Object existing = find(valueType);</a>
+<span class="sourceLineNo">063</span><a id="line.63"></a>
+<span class="sourceLineNo">064</span><a id="line.64">        if (existing != null)</a>
+<span class="sourceLineNo">065</span><a id="line.65">            throw new IllegalStateException(String.format(</a>
+<span class="sourceLineNo">066</span><a id="line.66">                    "An instance context value of type %s has already been added.", valueType.getName()));</a>
+<span class="sourceLineNo">067</span><a id="line.67"></a>
+<span class="sourceLineNo">068</span><a id="line.68">        // A little optimization: the new CI doesn't need this CI as a parent, if this CI has no type/value pair</a>
+<span class="sourceLineNo">069</span><a id="line.69">        </a>
+<span class="sourceLineNo">070</span><a id="line.70">        return new ClassInstantiatorImpl(clazz, ctor, staticContext, withType == null ? null : this, valueType,</a>
+<span class="sourceLineNo">071</span><a id="line.71">                instanceContextValue);</a>
+<span class="sourceLineNo">072</span><a id="line.72">    }</a>
+<span class="sourceLineNo">073</span><a id="line.73"></a>
+<span class="sourceLineNo">074</span><a id="line.74">    @Override</a>
+<span class="sourceLineNo">075</span><a id="line.75">    public &lt;V&gt; V get(Class&lt;V&gt; valueType)</a>
+<span class="sourceLineNo">076</span><a id="line.76">    {</a>
+<span class="sourceLineNo">077</span><a id="line.77">        V result = find(valueType);</a>
+<span class="sourceLineNo">078</span><a id="line.78"></a>
+<span class="sourceLineNo">079</span><a id="line.79">        if (result == null)</a>
+<span class="sourceLineNo">080</span><a id="line.80">            throw new IllegalArgumentException(String.format(</a>
+<span class="sourceLineNo">081</span><a id="line.81">                    "Instance context for class %s does not contain a value for type %s.", clazz.getName(), valueType));</a>
+<span class="sourceLineNo">082</span><a id="line.82"></a>
+<span class="sourceLineNo">083</span><a id="line.83">        return result;</a>
+<span class="sourceLineNo">084</span><a id="line.84">    }</a>
+<span class="sourceLineNo">085</span><a id="line.85"></a>
+<span class="sourceLineNo">086</span><a id="line.86">    private &lt;V&gt; V find(Class&lt;V&gt; valueType)</a>
+<span class="sourceLineNo">087</span><a id="line.87">    {</a>
+<span class="sourceLineNo">088</span><a id="line.88">        ClassInstantiatorImpl cursor = this;</a>
+<span class="sourceLineNo">089</span><a id="line.89"></a>
+<span class="sourceLineNo">090</span><a id="line.90">        while (cursor != null)</a>
+<span class="sourceLineNo">091</span><a id="line.91">        {</a>
+<span class="sourceLineNo">092</span><a id="line.92">            if (cursor.withType == valueType) { return valueType.cast(cursor.withValue); }</a>
+<span class="sourceLineNo">093</span><a id="line.93"></a>
+<span class="sourceLineNo">094</span><a id="line.94">            cursor = cursor.parent;</a>
+<span class="sourceLineNo">095</span><a id="line.95">        }</a>
+<span class="sourceLineNo">096</span><a id="line.96"></a>
+<span class="sourceLineNo">097</span><a id="line.97">        return null;</a>
+<span class="sourceLineNo">098</span><a id="line.98">    }</a>
+<span class="sourceLineNo">099</span><a id="line.99"></a>
+<span class="sourceLineNo">100</span><a id="line.100">    @Override</a>
+<span class="sourceLineNo">101</span><a id="line.101">    public T newInstance()</a>
+<span class="sourceLineNo">102</span><a id="line.102">    {</a>
+<span class="sourceLineNo">103</span><a id="line.103">        if (Modifier.isAbstract(clazz.getModifiers()))</a>
+<span class="sourceLineNo">104</span><a id="line.104">            throw new IllegalStateException(String.format("Class %s is abstract and can not be instantiated.",</a>
+<span class="sourceLineNo">105</span><a id="line.105">                    clazz.getName()));</a>
+<span class="sourceLineNo">106</span><a id="line.106"></a>
+<span class="sourceLineNo">107</span><a id="line.107">        try</a>
+<span class="sourceLineNo">108</span><a id="line.108">        {</a>
+<span class="sourceLineNo">109</span><a id="line.109">            return ctor.newInstance(staticContext, this);</a>
+<span class="sourceLineNo">110</span><a id="line.110">        }</a>
+<span class="sourceLineNo">111</span><a id="line.111">        catch (Throwable ex)</a>
+<span class="sourceLineNo">112</span><a id="line.112">        {</a>
+<span class="sourceLineNo">113</span><a id="line.113">            throw new RuntimeException(String.format("Unable to instantiate instance of transformed class %s: %s",</a>
+<span class="sourceLineNo">114</span><a id="line.114">                    clazz.getName(), PlasticInternalUtils.toMessage(ex)), ex);</a>
+<span class="sourceLineNo">115</span><a id="line.115">        }</a>
+<span class="sourceLineNo">116</span><a id="line.116">    }</a>
+<span class="sourceLineNo">117</span><a id="line.117"></a>
+<span class="sourceLineNo">118</span><a id="line.118">    @Override</a>
+<span class="sourceLineNo">119</span><a id="line.119">    public Class&lt;T&gt; getInstanceType()</a>
+<span class="sourceLineNo">120</span><a id="line.120">    {</a>
+<span class="sourceLineNo">121</span><a id="line.121">        return clazz;</a>
+<span class="sourceLineNo">122</span><a id="line.122">    }</a>
+<span class="sourceLineNo">123</span><a id="line.123"></a>
+<span class="sourceLineNo">124</span><a id="line.124">    @Override</a>
+<span class="sourceLineNo">125</span><a id="line.125">    public String toString()</a>
+<span class="sourceLineNo">126</span><a id="line.126">    {</a>
+<span class="sourceLineNo">127</span><a id="line.127">        return String.format("ClassInstantiator[%s]", clazz.getName());</a>
+<span class="sourceLineNo">128</span><a id="line.128">    }</a>
+<span class="sourceLineNo">129</span><a id="line.129">}</a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</pre>
+</div>
+</main>
+</body>
+</html>

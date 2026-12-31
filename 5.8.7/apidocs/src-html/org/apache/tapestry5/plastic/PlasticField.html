@@ -1,0 +1,233 @@
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+<title>Source code</title>
+<link rel="stylesheet" type="text/css" href="../../../../../stylesheet7.css" title="Style">
+</head>
+<body>
+<main role="main">
+<div class="sourceContainer">
+<pre><span class="sourceLineNo">001</span><a id="line.1">// Licensed under the Apache License, Version 2.0 (the "License");</a>
+<span class="sourceLineNo">002</span><a id="line.2">// you may not use this file except in compliance with the License.</a>
+<span class="sourceLineNo">003</span><a id="line.3">// You may obtain a copy of the License at</a>
+<span class="sourceLineNo">004</span><a id="line.4">//</a>
+<span class="sourceLineNo">005</span><a id="line.5">// http://www.apache.org/licenses/LICENSE-2.0</a>
+<span class="sourceLineNo">006</span><a id="line.6">//</a>
+<span class="sourceLineNo">007</span><a id="line.7">// Unless required by applicable law or agreed to in writing, software</a>
+<span class="sourceLineNo">008</span><a id="line.8">// distributed under the License is distributed on an "AS IS" BASIS,</a>
+<span class="sourceLineNo">009</span><a id="line.9">// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</a>
+<span class="sourceLineNo">010</span><a id="line.10">// See the License for the specific language governing permissions and</a>
+<span class="sourceLineNo">011</span><a id="line.11">// limitations under the License.</a>
+<span class="sourceLineNo">012</span><a id="line.12"></a>
+<span class="sourceLineNo">013</span><a id="line.13">package org.apache.tapestry5.plastic;</a>
+<span class="sourceLineNo">014</span><a id="line.14"></a>
+<span class="sourceLineNo">015</span><a id="line.15">/**</a>
+<span class="sourceLineNo">016</span><a id="line.16"> * Represents a field of a class being {@linkplain PlasticClass transformed}.</a>
+<span class="sourceLineNo">017</span><a id="line.17"> *</a>
+<span class="sourceLineNo">018</span><a id="line.18"> * No methods of this object should be invoked after the class transformation is completed.</a>
+<span class="sourceLineNo">019</span><a id="line.19"> */</a>
+<span class="sourceLineNo">020</span><a id="line.20">public interface PlasticField extends AnnotationAccess</a>
+<span class="sourceLineNo">021</span><a id="line.21">{</a>
+<span class="sourceLineNo">022</span><a id="line.22">    /** Returns the class containing this field. */</a>
+<span class="sourceLineNo">023</span><a id="line.23">    PlasticClass getPlasticClass();</a>
+<span class="sourceLineNo">024</span><a id="line.24"></a>
+<span class="sourceLineNo">025</span><a id="line.25">    /**</a>
+<span class="sourceLineNo">026</span><a id="line.26">     * Returns a handle that can be used to directly access a private field of a</a>
+<span class="sourceLineNo">027</span><a id="line.27">     * transformed class instance.</a>
+<span class="sourceLineNo">028</span><a id="line.28">     */</a>
+<span class="sourceLineNo">029</span><a id="line.29">    FieldHandle getHandle();</a>
+<span class="sourceLineNo">030</span><a id="line.30"></a>
+<span class="sourceLineNo">031</span><a id="line.31">    /**</a>
+<span class="sourceLineNo">032</span><a id="line.32">     * Returns the name of the field.</a>
+<span class="sourceLineNo">033</span><a id="line.33">     */</a>
+<span class="sourceLineNo">034</span><a id="line.34">    String getName();</a>
+<span class="sourceLineNo">035</span><a id="line.35"></a>
+<span class="sourceLineNo">036</span><a id="line.36">    /**</a>
+<span class="sourceLineNo">037</span><a id="line.37">     * Returns the fully qualified class name for the field's type or (for a primitive type)</a>
+<span class="sourceLineNo">038</span><a id="line.38">     * the primitive type name ("int", "char", etc.). For array types, the returned name includes</a>
+<span class="sourceLineNo">039</span><a id="line.39">     * a "[]" suffix.</a>
+<span class="sourceLineNo">040</span><a id="line.40">     */</a>
+<span class="sourceLineNo">041</span><a id="line.41">    String getTypeName();</a>
+<span class="sourceLineNo">042</span><a id="line.42"></a>
+<span class="sourceLineNo">043</span><a id="line.43">    /**</a>
+<span class="sourceLineNo">044</span><a id="line.44">     * Claims the field, used to indicate that the field is "processed". A field may only</a>
+<span class="sourceLineNo">045</span><a id="line.45">     * be claimed once. Claiming a field is intended as a mechanism to detect or prevent</a>
+<span class="sourceLineNo">046</span><a id="line.46">     * conflicts between different isolated transformations of the field. The tag value used does not matter, and is</a>
+<span class="sourceLineNo">047</span><a id="line.47">     * typically either an annotation (that drove the transformation) or the instance of {@link PlasticClassTransformer}</a>
+<span class="sourceLineNo">048</span><a id="line.48">     * that performed the transformation. That tag value is only used when generating the error message for the case</a>
+<span class="sourceLineNo">049</span><a id="line.49">     * where a field is claimed for than once.</a>
+<span class="sourceLineNo">050</span><a id="line.50">     * </a>
+<span class="sourceLineNo">051</span><a id="line.51">     * @throws RuntimeException</a>
+<span class="sourceLineNo">052</span><a id="line.52">     *             if the field is claimed a second time</a>
+<span class="sourceLineNo">053</span><a id="line.53">     * @throws AssertionError</a>
+<span class="sourceLineNo">054</span><a id="line.54">     *             if tag is null</a>
+<span class="sourceLineNo">055</span><a id="line.55">     * @see PlasticClass#getUnclaimedFields()</a>
+<span class="sourceLineNo">056</span><a id="line.56">     * @return the field for further manipulation</a>
+<span class="sourceLineNo">057</span><a id="line.57">     */</a>
+<span class="sourceLineNo">058</span><a id="line.58">    PlasticField claim(Object tag);</a>
+<span class="sourceLineNo">059</span><a id="line.59"></a>
+<span class="sourceLineNo">060</span><a id="line.60">    /**</a>
+<span class="sourceLineNo">061</span><a id="line.61">     * Returns true if the field has already been {@linkplain #claim(Object) claimed}.</a>
+<span class="sourceLineNo">062</span><a id="line.62">     * </a>
+<span class="sourceLineNo">063</span><a id="line.63">     * @see PlasticClass#getUnclaimedFields()</a>
+<span class="sourceLineNo">064</span><a id="line.64">     */</a>
+<span class="sourceLineNo">065</span><a id="line.65">    boolean isClaimed();</a>
+<span class="sourceLineNo">066</span><a id="line.66"></a>
+<span class="sourceLineNo">067</span><a id="line.67">    /**</a>
+<span class="sourceLineNo">068</span><a id="line.68">     * Converts the field to be read-only, and provide the indicated value. The field's value will be</a>
+<span class="sourceLineNo">069</span><a id="line.69">     * set inside the class' constructor.</a>
+<span class="sourceLineNo">070</span><a id="line.70">     * </a>
+<span class="sourceLineNo">071</span><a id="line.71">     * @param value</a>
+<span class="sourceLineNo">072</span><a id="line.72">     *            to inject, which must be type compatible with the field (possibly, a wrapper type if the field is</a>
+<span class="sourceLineNo">073</span><a id="line.73">     *            a primitive value). The value may not be null.</a>
+<span class="sourceLineNo">074</span><a id="line.74">     * @return the field for further manipulation</a>
+<span class="sourceLineNo">075</span><a id="line.75">     * @throws IllegalStateException</a>
+<span class="sourceLineNo">076</span><a id="line.76">     *             if the field already has an injection, or the field has a conduit</a>
+<span class="sourceLineNo">077</span><a id="line.77">     */</a>
+<span class="sourceLineNo">078</span><a id="line.78">    PlasticField inject(Object value);</a>
+<span class="sourceLineNo">079</span><a id="line.79"></a>
+<span class="sourceLineNo">080</span><a id="line.80">    /**</a>
+<span class="sourceLineNo">081</span><a id="line.81">     * Converts the field to be read-only, and provide the value, which is computed</a>
+<span class="sourceLineNo">082</span><a id="line.82">     * indirectly inside the class' constructor.</a>
+<span class="sourceLineNo">083</span><a id="line.83">     * </a>
+<span class="sourceLineNo">084</span><a id="line.84">     * @param computedValue</a>
+<span class="sourceLineNo">085</span><a id="line.85">     *            provides the actual value to be injected, and must return a value type compatible</a>
+<span class="sourceLineNo">086</span><a id="line.86">     *            with the field (possibly a wrapper type if the field is a primitive value). The computedValue may not</a>
+<span class="sourceLineNo">087</span><a id="line.87">     *            be null.</a>
+<span class="sourceLineNo">088</span><a id="line.88">     * @return the field for further manipulation</a>
+<span class="sourceLineNo">089</span><a id="line.89">     * @throws IllegalStateException</a>
+<span class="sourceLineNo">090</span><a id="line.90">     *             if the field already has an injection, or the field has a conduit</a>
+<span class="sourceLineNo">091</span><a id="line.91">     */</a>
+<span class="sourceLineNo">092</span><a id="line.92">    PlasticField injectComputed(ComputedValue&lt;?&gt; computedValue);</a>
+<span class="sourceLineNo">093</span><a id="line.93"></a>
+<span class="sourceLineNo">094</span><a id="line.94">    /**</a>
+<span class="sourceLineNo">095</span><a id="line.95">     * As with {@link #inject(Object)}, but the value is extracted from the {@link InstanceContext}.</a>
+<span class="sourceLineNo">096</span><a id="line.96">     * </a>
+<span class="sourceLineNo">097</span><a id="line.97">     * @return this field for further manipulation</a>
+<span class="sourceLineNo">098</span><a id="line.98">     */</a>
+<span class="sourceLineNo">099</span><a id="line.99">    PlasticField injectFromInstanceContext();</a>
+<span class="sourceLineNo">100</span><a id="line.100"></a>
+<span class="sourceLineNo">101</span><a id="line.101">    /**</a>
+<span class="sourceLineNo">102</span><a id="line.102">     * Intercepts all access to the field, replacing such access with calls on the conduit. Even access via</a>
+<span class="sourceLineNo">103</span><a id="line.103">     * the FieldHandle will instead delegate to the conduit. Once a conduit is provided, it is not possible</a>
+<span class="sourceLineNo">104</span><a id="line.104">     * to inject a value into the field.</a>
+<span class="sourceLineNo">105</span><a id="line.105">     *</a>
+<span class="sourceLineNo">106</span><a id="line.106">     * Normally, once a conduit is in place, the field will never be actually read or written. This is problematic for</a>
+<span class="sourceLineNo">107</span><a id="line.107">     * debugging, so {@link TransformationOption#FIELD_WRITEBEHIND} is useful when operating in a non-production mode.</a>
+<span class="sourceLineNo">108</span><a id="line.108">     *</a>
+<span class="sourceLineNo">109</span><a id="line.109">     * @return the field for further manipulation</a>
+<span class="sourceLineNo">110</span><a id="line.110">     * @throws IllegalStateException</a>
+<span class="sourceLineNo">111</span><a id="line.111">     *             if the field already has an injection or a conduit</a>
+<span class="sourceLineNo">112</span><a id="line.112">     * @return this field for further manipulation</a>
+<span class="sourceLineNo">113</span><a id="line.113">     */</a>
+<span class="sourceLineNo">114</span><a id="line.114">    &lt;F&gt; PlasticField setConduit(FieldConduit&lt;F&gt; conduit);</a>
+<span class="sourceLineNo">115</span><a id="line.115"></a>
+<span class="sourceLineNo">116</span><a id="line.116">    /**</a>
+<span class="sourceLineNo">117</span><a id="line.117">     * Sets the conduit for the field to a value computed when the class is instantiated</a>
+<span class="sourceLineNo">118</span><a id="line.118">     * </a>
+<span class="sourceLineNo">119</span><a id="line.119">     * @param computedConduit</a>
+<span class="sourceLineNo">120</span><a id="line.120">     *            object that will compute the actual conduit to be used</a>
+<span class="sourceLineNo">121</span><a id="line.121">     * @return this field for further manipulation</a>
+<span class="sourceLineNo">122</span><a id="line.122">     */</a>
+<span class="sourceLineNo">123</span><a id="line.123">   &lt;F&gt;  PlasticField setComputedConduit(ComputedValue&lt;FieldConduit&lt;F&gt;&gt; computedConduit);</a>
+<span class="sourceLineNo">124</span><a id="line.124"></a>
+<span class="sourceLineNo">125</span><a id="line.125">    /**</a>
+<span class="sourceLineNo">126</span><a id="line.126">     * Creates access to the field, using the default property name derived from the name of the field.</a>
+<span class="sourceLineNo">127</span><a id="line.127">     * The default property name is the same as the name of the field, but with any leading or trailing underscore</a>
+<span class="sourceLineNo">128</span><a id="line.128">     * characters removed (a common convention among some programmers). Also, strips leading "m_" from the field name</a>
+<span class="sourceLineNo">129</span><a id="line.129">     * (another common convention).</a>
+<span class="sourceLineNo">130</span><a id="line.130">     * </a>
+<span class="sourceLineNo">131</span><a id="line.131">     * @param accessType</a>
+<span class="sourceLineNo">132</span><a id="line.132">     *            which methods to create</a>
+<span class="sourceLineNo">133</span><a id="line.133">     * @return the field for further manipulation</a>
+<span class="sourceLineNo">134</span><a id="line.134">     * @throws IllegalArgumentException</a>
+<span class="sourceLineNo">135</span><a id="line.135">     *             if an accessor method to be created already exists (possibly inherited from a base class)</a>
+<span class="sourceLineNo">136</span><a id="line.136">     */</a>
+<span class="sourceLineNo">137</span><a id="line.137">    PlasticField createAccessors(PropertyAccessType accessType);</a>
+<span class="sourceLineNo">138</span><a id="line.138"></a>
+<span class="sourceLineNo">139</span><a id="line.139">    /**</a>
+<span class="sourceLineNo">140</span><a id="line.140">     * Creates accessors, possibly replacing existing methods (or overriding methods from a super class).</a>
+<span class="sourceLineNo">141</span><a id="line.141">     * The method names consist of the property name, with its first character converted to upper-case, prefixed</a>
+<span class="sourceLineNo">142</span><a id="line.142">     * with "get" or "set". The accessor methods must not already exist.</a>
+<span class="sourceLineNo">143</span><a id="line.143">     * </a>
+<span class="sourceLineNo">144</span><a id="line.144">     * @param accessType</a>
+<span class="sourceLineNo">145</span><a id="line.145">     *            which methods to create</a>
+<span class="sourceLineNo">146</span><a id="line.146">     * @param propertyName</a>
+<span class="sourceLineNo">147</span><a id="line.147">     *            the name of the property (from which the names of the methods are generated)</a>
+<span class="sourceLineNo">148</span><a id="line.148">     * @return the field for further manipulation</a>
+<span class="sourceLineNo">149</span><a id="line.149">     * @throws IllegalArgumentException</a>
+<span class="sourceLineNo">150</span><a id="line.150">     *             if an accessor method to be created already exists (possibly inherited from a base class)</a>
+<span class="sourceLineNo">151</span><a id="line.151">     */</a>
+<span class="sourceLineNo">152</span><a id="line.152">    PlasticField createAccessors(PropertyAccessType accessType, String propertyName);</a>
+<span class="sourceLineNo">153</span><a id="line.153"></a>
+<span class="sourceLineNo">154</span><a id="line.154">    /** Returns the field's fully qualified generic type, or null if not defined. */</a>
+<span class="sourceLineNo">155</span><a id="line.155">    String getGenericSignature();</a>
+<span class="sourceLineNo">156</span><a id="line.156"></a>
+<span class="sourceLineNo">157</span><a id="line.157">    /** Returns the modifiers on the field. */</a>
+<span class="sourceLineNo">158</span><a id="line.158">    int getModifiers();</a>
+<span class="sourceLineNo">159</span><a id="line.159">}</a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</pre>
+</div>
+</main>
+</body>
+</html>

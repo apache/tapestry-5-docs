@@ -1,0 +1,111 @@
+<HTML>
+<BODY BGCOLOR="white">
+<PRE>
+<FONT color="green">001</FONT>    // Copyright 2006, 2007, 2008, 2009, 2011 The Apache Software Foundation<a name="line.1"></a>
+<FONT color="green">002</FONT>    //<a name="line.2"></a>
+<FONT color="green">003</FONT>    // Licensed under the Apache License, Version 2.0 (the "License");<a name="line.3"></a>
+<FONT color="green">004</FONT>    // you may not use this file except in compliance with the License.<a name="line.4"></a>
+<FONT color="green">005</FONT>    // You may obtain a copy of the License at<a name="line.5"></a>
+<FONT color="green">006</FONT>    //<a name="line.6"></a>
+<FONT color="green">007</FONT>    // http://www.apache.org/licenses/LICENSE-2.0<a name="line.7"></a>
+<FONT color="green">008</FONT>    //<a name="line.8"></a>
+<FONT color="green">009</FONT>    // Unless required by applicable law or agreed to in writing, software<a name="line.9"></a>
+<FONT color="green">010</FONT>    // distributed under the License is distributed on an "AS IS" BASIS,<a name="line.10"></a>
+<FONT color="green">011</FONT>    // WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.<a name="line.11"></a>
+<FONT color="green">012</FONT>    // See the License for the specific language governing permissions and<a name="line.12"></a>
+<FONT color="green">013</FONT>    // limitations under the License.<a name="line.13"></a>
+<FONT color="green">014</FONT>    <a name="line.14"></a>
+<FONT color="green">015</FONT>    package org.apache.tapestry5.internal.services;<a name="line.15"></a>
+<FONT color="green">016</FONT>    <a name="line.16"></a>
+<FONT color="green">017</FONT>    import org.apache.tapestry5.internal.structure.Page;<a name="line.17"></a>
+<FONT color="green">018</FONT>    import org.apache.tapestry5.runtime.PageLifecycleListener;<a name="line.18"></a>
+<FONT color="green">019</FONT>    <a name="line.19"></a>
+<FONT color="green">020</FONT>    /**<a name="line.20"></a>
+<FONT color="green">021</FONT>     * Per-thread service that caches page instances for the duration of the request, and is also responsible for tracking<a name="line.21"></a>
+<FONT color="green">022</FONT>     * the active page (the page which will ultimately render the response).<a name="line.22"></a>
+<FONT color="green">023</FONT>     * &lt;p/&gt;<a name="line.23"></a>
+<FONT color="green">024</FONT>     * Since {@link org.apache.tapestry5.internal.structure.Page} is internal, most user-code should use the<a name="line.24"></a>
+<FONT color="green">025</FONT>     * {@link org.apache.tapestry5.services.ComponentSource} service instead.<a name="line.25"></a>
+<FONT color="green">026</FONT>     * &lt;p&gt;<a name="line.26"></a>
+<FONT color="green">027</FONT>     * Starting in 5.2, page instances are shared (with externalized mutable state), not pooled, but the cache is still<a name="line.27"></a>
+<FONT color="green">028</FONT>     * useful for managing the page's {@linkplain PageLifecycleListener lifecycle}.<a name="line.28"></a>
+<FONT color="green">029</FONT>     */<a name="line.29"></a>
+<FONT color="green">030</FONT>    public interface RequestPageCache<a name="line.30"></a>
+<FONT color="green">031</FONT>    {<a name="line.31"></a>
+<FONT color="green">032</FONT>        /**<a name="line.32"></a>
+<FONT color="green">033</FONT>         * Gets the page via its page name, in the current locale. The logical page name is resolved to a class name, which<a name="line.33"></a>
+<FONT color="green">034</FONT>         * is used to obtain the page (from the page pool). Note that under certain circumstances, a page may have multiple<a name="line.34"></a>
+<FONT color="green">035</FONT>         * names (even beyond simple case-insensitivity), and RequestPageCache caches correctly.<a name="line.35"></a>
+<FONT color="green">036</FONT>         * <a name="line.36"></a>
+<FONT color="green">037</FONT>         * @param pageName<a name="line.37"></a>
+<FONT color="green">038</FONT>         *            the name of the page to retrieve (this is the logical page name, not the fully qualified class<a name="line.38"></a>
+<FONT color="green">039</FONT>         *            name)<a name="line.39"></a>
+<FONT color="green">040</FONT>         * @return a page instance reserved for this request<a name="line.40"></a>
+<FONT color="green">041</FONT>         * @throws IllegalArgumentException<a name="line.41"></a>
+<FONT color="green">042</FONT>         *             if the name can not be resolved to a page instance<a name="line.42"></a>
+<FONT color="green">043</FONT>         */<a name="line.43"></a>
+<FONT color="green">044</FONT>        Page get(String pageName);<a name="line.44"></a>
+<FONT color="green">045</FONT>    }<a name="line.45"></a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</PRE>
+</BODY>
+</HTML>

@@ -1,0 +1,228 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html lang="en">
+<head>
+<title>Source code</title>
+<link rel="stylesheet" type="text/css" href="../../../../../../stylesheet7.css" title="Style">
+</head>
+<body>
+<div class="sourceContainer">
+<pre><span class="sourceLineNo">001</span>// Licensed under the Apache License, Version 2.0 (the "License");<a name="line.1"></a>
+<span class="sourceLineNo">002</span>// you may not use this file except in compliance with the License.<a name="line.2"></a>
+<span class="sourceLineNo">003</span>// You may obtain a copy of the License at<a name="line.3"></a>
+<span class="sourceLineNo">004</span>//<a name="line.4"></a>
+<span class="sourceLineNo">005</span>//     http://www.apache.org/licenses/LICENSE-2.0<a name="line.5"></a>
+<span class="sourceLineNo">006</span>//<a name="line.6"></a>
+<span class="sourceLineNo">007</span>// Unless required by applicable law or agreed to in writing, software<a name="line.7"></a>
+<span class="sourceLineNo">008</span>// distributed under the License is distributed on an "AS IS" BASIS,<a name="line.8"></a>
+<span class="sourceLineNo">009</span>// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.<a name="line.9"></a>
+<span class="sourceLineNo">010</span>// See the License for the specific language governing permissions and<a name="line.10"></a>
+<span class="sourceLineNo">011</span>// limitations under the License.<a name="line.11"></a>
+<span class="sourceLineNo">012</span><a name="line.12"></a>
+<span class="sourceLineNo">013</span>package org.apache.tapestry5.internal.structure;<a name="line.13"></a>
+<span class="sourceLineNo">014</span><a name="line.14"></a>
+<span class="sourceLineNo">015</span>import org.apache.tapestry5.Binding;<a name="line.15"></a>
+<span class="sourceLineNo">016</span>import org.apache.tapestry5.Block;<a name="line.16"></a>
+<span class="sourceLineNo">017</span>import org.apache.tapestry5.ComponentResources;<a name="line.17"></a>
+<span class="sourceLineNo">018</span>import org.apache.tapestry5.ComponentResourcesCommon;<a name="line.18"></a>
+<span class="sourceLineNo">019</span>import org.apache.tapestry5.internal.InternalComponentResources;<a name="line.19"></a>
+<span class="sourceLineNo">020</span>import org.apache.tapestry5.internal.InternalComponentResourcesCommon;<a name="line.20"></a>
+<span class="sourceLineNo">021</span>import org.apache.tapestry5.internal.services.Instantiator;<a name="line.21"></a>
+<span class="sourceLineNo">022</span>import org.apache.tapestry5.ioc.Location;<a name="line.22"></a>
+<span class="sourceLineNo">023</span>import org.apache.tapestry5.runtime.Component;<a name="line.23"></a>
+<span class="sourceLineNo">024</span>import org.apache.tapestry5.runtime.ComponentEvent;<a name="line.24"></a>
+<span class="sourceLineNo">025</span>import org.apache.tapestry5.runtime.RenderCommand;<a name="line.25"></a>
+<span class="sourceLineNo">026</span>import org.apache.tapestry5.runtime.RenderQueue;<a name="line.26"></a>
+<span class="sourceLineNo">027</span>import org.slf4j.Logger;<a name="line.27"></a>
+<span class="sourceLineNo">028</span><a name="line.28"></a>
+<span class="sourceLineNo">029</span>/**<a name="line.29"></a>
+<span class="sourceLineNo">030</span> * Defines an element of a {@link org.apache.tapestry5.internal.structure.Page} that is a full {@link org.apache.tapestry5.runtime.Component},<a name="line.30"></a>
+<span class="sourceLineNo">031</span> * including the possibility of its own template and mixins. This is distinct from other {@linkplain org.apache.tapestry5.runtime.RenderCommand renderable}<a name="line.31"></a>
+<span class="sourceLineNo">032</span> * elements of the page, which represent fixed or dynamic text, or markup element that may have dynamic attribute values.<a name="line.32"></a>
+<span class="sourceLineNo">033</span> */<a name="line.33"></a>
+<span class="sourceLineNo">034</span>public interface ComponentPageElement extends ComponentResourcesCommon, InternalComponentResourcesCommon, RenderCommand, BodyPageElement<a name="line.34"></a>
+<span class="sourceLineNo">035</span>{<a name="line.35"></a>
+<span class="sourceLineNo">036</span>    /**<a name="line.36"></a>
+<span class="sourceLineNo">037</span>     * Returns the core component associated with this page element (as opposed to any mixins attached to the<a name="line.37"></a>
+<span class="sourceLineNo">038</span>     * component).<a name="line.38"></a>
+<span class="sourceLineNo">039</span>     */<a name="line.39"></a>
+<span class="sourceLineNo">040</span>    Component getComponent();<a name="line.40"></a>
+<span class="sourceLineNo">041</span><a name="line.41"></a>
+<span class="sourceLineNo">042</span>    /**<a name="line.42"></a>
+<span class="sourceLineNo">043</span>     * Returns the resources associated with the core component.<a name="line.43"></a>
+<span class="sourceLineNo">044</span>     */<a name="line.44"></a>
+<span class="sourceLineNo">045</span>    InternalComponentResources getComponentResources();<a name="line.45"></a>
+<span class="sourceLineNo">046</span><a name="line.46"></a>
+<span class="sourceLineNo">047</span>    /**<a name="line.47"></a>
+<span class="sourceLineNo">048</span>     * Returns the page which contains this component.<a name="line.48"></a>
+<span class="sourceLineNo">049</span>     */<a name="line.49"></a>
+<span class="sourceLineNo">050</span>    Page getContainingPage();<a name="line.50"></a>
+<span class="sourceLineNo">051</span><a name="line.51"></a>
+<span class="sourceLineNo">052</span>    /**<a name="line.52"></a>
+<span class="sourceLineNo">053</span>     * Containing component (or null for the root component of a page).<a name="line.53"></a>
+<span class="sourceLineNo">054</span>     */<a name="line.54"></a>
+<span class="sourceLineNo">055</span>    ComponentPageElement getContainerElement();<a name="line.55"></a>
+<span class="sourceLineNo">056</span><a name="line.56"></a>
+<span class="sourceLineNo">057</span>    /**<a name="line.57"></a>
+<span class="sourceLineNo">058</span>     * Used during the construction of a page. Adds a page element as part of the template for this page element. A page<a name="line.58"></a>
+<span class="sourceLineNo">059</span>     * element will eventually render by sequentially rendering these elements. A page elements template is really just<a name="line.59"></a>
+<span class="sourceLineNo">060</span>     * the outermost portions of the component's template ... where a template contains elements that are all<a name="line.60"></a>
+<span class="sourceLineNo">061</span>     * components, those components will receive portions of the template as their body.<a name="line.61"></a>
+<span class="sourceLineNo">062</span>     */<a name="line.62"></a>
+<span class="sourceLineNo">063</span>    void addToTemplate(RenderCommand element);<a name="line.63"></a>
+<span class="sourceLineNo">064</span><a name="line.64"></a>
+<span class="sourceLineNo">065</span>    /**<a name="line.65"></a>
+<span class="sourceLineNo">066</span>     * Used during the contruction of a page to add a non-anonymous Block to the component.<a name="line.66"></a>
+<span class="sourceLineNo">067</span>     *<a name="line.67"></a>
+<span class="sourceLineNo">068</span>     * @see ComponentResourcesCommon#getBlock(String)<a name="line.68"></a>
+<span class="sourceLineNo">069</span>     */<a name="line.69"></a>
+<span class="sourceLineNo">070</span>    void addBlock(String blockId, Block block);<a name="line.70"></a>
+<span class="sourceLineNo">071</span><a name="line.71"></a>
+<span class="sourceLineNo">072</span>    /**<a name="line.72"></a>
+<span class="sourceLineNo">073</span>     * Adds a mixin.<a name="line.73"></a>
+<span class="sourceLineNo">074</span>     *<a name="line.74"></a>
+<span class="sourceLineNo">075</span>     * @param mixinId<a name="line.75"></a>
+<span class="sourceLineNo">076</span>     *         a unique id for the mixin, the last term of the mixin's class name<a name="line.76"></a>
+<span class="sourceLineNo">077</span>     * @param instantiator<a name="line.77"></a>
+<span class="sourceLineNo">078</span>     *         used to instantiate an instance of the mixin<a name="line.78"></a>
+<span class="sourceLineNo">079</span>     * @param order<a name="line.79"></a>
+<span class="sourceLineNo">080</span>     *         Ordering strings used to determine the order of mixin execution.<a name="line.80"></a>
+<span class="sourceLineNo">081</span>     */<a name="line.81"></a>
+<span class="sourceLineNo">082</span>    void addMixin(String mixinId, Instantiator instantiator, String... order);<a name="line.82"></a>
+<span class="sourceLineNo">083</span><a name="line.83"></a>
+<span class="sourceLineNo">084</span>    /**<a name="line.84"></a>
+<span class="sourceLineNo">085</span>     * @param mixinId<a name="line.85"></a>
+<span class="sourceLineNo">086</span>     *         id of previously added mixin<a name="line.86"></a>
+<span class="sourceLineNo">087</span>     * @param parameterName<a name="line.87"></a>
+<span class="sourceLineNo">088</span>     *         simple (unqualified) name of parameter<a name="line.88"></a>
+<span class="sourceLineNo">089</span>     * @param binding<a name="line.89"></a>
+<span class="sourceLineNo">090</span>     *         binding for parameter<a name="line.90"></a>
+<span class="sourceLineNo">091</span>     * @since 5.1.0.0<a name="line.91"></a>
+<span class="sourceLineNo">092</span>     */<a name="line.92"></a>
+<span class="sourceLineNo">093</span>    void bindMixinParameter(String mixinId, String parameterName, Binding binding);<a name="line.93"></a>
+<span class="sourceLineNo">094</span><a name="line.94"></a>
+<span class="sourceLineNo">095</span>    /**<a name="line.95"></a>
+<span class="sourceLineNo">096</span>     * Retrieves a component page element by its id. The search is caseless.<a name="line.96"></a>
+<span class="sourceLineNo">097</span>     *<a name="line.97"></a>
+<span class="sourceLineNo">098</span>     * @param id<a name="line.98"></a>
+<span class="sourceLineNo">099</span>     *         used to locate the element<a name="line.99"></a>
+<span class="sourceLineNo">100</span>     * @return the page element<a name="line.100"></a>
+<span class="sourceLineNo">101</span>     * @throws IllegalArgumentException<a name="line.101"></a>
+<span class="sourceLineNo">102</span>     *         if no component exists with the given id<a name="line.102"></a>
+<span class="sourceLineNo">103</span>     */<a name="line.103"></a>
+<span class="sourceLineNo">104</span>    ComponentPageElement getEmbeddedElement(String id);<a name="line.104"></a>
+<span class="sourceLineNo">105</span><a name="line.105"></a>
+<span class="sourceLineNo">106</span>    /**<a name="line.106"></a>
+<span class="sourceLineNo">107</span>     * Returns the {@link org.apache.tapestry5.ComponentResources} for a mixin attached to this component element. Mixin<a name="line.107"></a>
+<span class="sourceLineNo">108</span>     * ids are the simple names of the mixin class.<a name="line.108"></a>
+<span class="sourceLineNo">109</span>     *<a name="line.109"></a>
+<span class="sourceLineNo">110</span>     * @param mixinId<a name="line.110"></a>
+<span class="sourceLineNo">111</span>     *         the mixin id (case insensitive)<a name="line.111"></a>
+<span class="sourceLineNo">112</span>     * @return the resources for the component<a name="line.112"></a>
+<span class="sourceLineNo">113</span>     * @throws IllegalArgumentException<a name="line.113"></a>
+<span class="sourceLineNo">114</span>     *         if no mixin with the given id exists<a name="line.114"></a>
+<span class="sourceLineNo">115</span>     */<a name="line.115"></a>
+<span class="sourceLineNo">116</span>    ComponentResources getMixinResources(String mixinId);<a name="line.116"></a>
+<span class="sourceLineNo">117</span><a name="line.117"></a>
+<span class="sourceLineNo">118</span>    /**<a name="line.118"></a>
+<span class="sourceLineNo">119</span>     * Invoked when the component should render its body.<a name="line.119"></a>
+<span class="sourceLineNo">120</span>     */<a name="line.120"></a>
+<span class="sourceLineNo">121</span>    void enqueueBeforeRenderBody(RenderQueue queue);<a name="line.121"></a>
+<span class="sourceLineNo">122</span><a name="line.122"></a>
+<span class="sourceLineNo">123</span>    /**<a name="line.123"></a>
+<span class="sourceLineNo">124</span>     * Asks each mixin and component to {@link Component#dispatchComponentEvent(ComponentEvent)}, returning true if any<a name="line.124"></a>
+<span class="sourceLineNo">125</span>     * handler was found.<a name="line.125"></a>
+<span class="sourceLineNo">126</span>     *<a name="line.126"></a>
+<span class="sourceLineNo">127</span>     * @param event<a name="line.127"></a>
+<span class="sourceLineNo">128</span>     *         to be handled<a name="line.128"></a>
+<span class="sourceLineNo">129</span>     * @return true if a handler was found<a name="line.129"></a>
+<span class="sourceLineNo">130</span>     */<a name="line.130"></a>
+<span class="sourceLineNo">131</span>    boolean dispatchEvent(ComponentEvent event);<a name="line.131"></a>
+<span class="sourceLineNo">132</span><a name="line.132"></a>
+<span class="sourceLineNo">133</span>    /**<a name="line.133"></a>
+<span class="sourceLineNo">134</span>     * Creates a new child component of the invoked component.  The new element will be added as an embedded element of<a name="line.134"></a>
+<span class="sourceLineNo">135</span>     * its container.<a name="line.135"></a>
+<span class="sourceLineNo">136</span>     *<a name="line.136"></a>
+<span class="sourceLineNo">137</span>     * @param id<a name="line.137"></a>
+<span class="sourceLineNo">138</span>     *         simple id of the new component<a name="line.138"></a>
+<span class="sourceLineNo">139</span>     * @param nestedId<a name="line.139"></a>
+<span class="sourceLineNo">140</span>     * @param completeId<a name="line.140"></a>
+<span class="sourceLineNo">141</span>     * @param elementName<a name="line.141"></a>
+<span class="sourceLineNo">142</span>     *         name of the component's element in its container's template<a name="line.142"></a>
+<span class="sourceLineNo">143</span>     * @param instantiator<a name="line.143"></a>
+<span class="sourceLineNo">144</span>     *         used to create a component instance, and access the component's model<a name="line.144"></a>
+<span class="sourceLineNo">145</span>     * @param location<a name="line.145"></a>
+<span class="sourceLineNo">146</span>     *         location of the element within its container's template @return the new component<a name="line.146"></a>
+<span class="sourceLineNo">147</span>     */<a name="line.147"></a>
+<span class="sourceLineNo">148</span>    ComponentPageElement newChild(String id, String nestedId, String completeId, String elementName,<a name="line.148"></a>
+<span class="sourceLineNo">149</span>                                  Instantiator instantiator,<a name="line.149"></a>
+<span class="sourceLineNo">150</span>                                  Location location);<a name="line.150"></a>
+<span class="sourceLineNo">151</span><a name="line.151"></a>
+<span class="sourceLineNo">152</span>    /**<a name="line.152"></a>
+<span class="sourceLineNo">153</span>     * Returns a logger used to for logging event dispatch and event method invocation.<a name="line.153"></a>
+<span class="sourceLineNo">154</span>     */<a name="line.154"></a>
+<span class="sourceLineNo">155</span>    Logger getEventLogger();<a name="line.155"></a>
+<span class="sourceLineNo">156</span>}<a name="line.156"></a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</pre>
+</div>
+</body>
+</html>

@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+  <title>alert.coffee</title>
+  <meta http-equiv="content-type" content="text/html; charset=UTF-8">
+  <meta name="viewport" content="width=device-width, target-densitydpi=160dpi, initial-scale=1.0; maximum-scale=1.0; user-scalable=0;">
+  <link rel="stylesheet" media="all" href="docco.css" />
+</head>
+<body>
+  <div id="container">
+    <div id="background"></div>
+    
+      <ul id="jump_to">
+        <li>
+          <a class="large" href="javascript:void(0);">Jump To &hellip;</a>
+          <a class="small" href="javascript:void(0);">+</a>
+          <div id="jump_wrapper">
+          <div id="jump_page_wrapper">
+            <div id="jump_page">
+              
+                
+                <a class="source" href="beanvalidator-validation.html">beanvalidator-validation.coffee</a>
+              
+                
+                <a class="source" href="t5-core-dom-jquery.html">
+                  t5-core-dom-jquery.coffee
+                </a>
+              
+                
+                <a class="source" href="t5-core-dom-prototype.html">
+                  t5-core-dom-prototype.coffee
+                </a>
+              
+                
+                <a class="source" href="ajax.html">
+                  ajax.coffee
+                </a>
+              
+                
+                <a class="source" href="ajaxformloop.html">
+                  ajaxformloop.coffee
+                </a>
+              
+                
+                <a class="source" href="alert.html">
+                  alert.coffee
+                </a>
+              
+                
+                <a class="source" href="autocomplete.html">
+                  autocomplete.coffee
+                </a>
+              
+                
+                <a class="source" href="bootstrap.html">
+                  bootstrap.coffee
+                </a>
+              
+                
+                <a class="source" href="confirm-click.html">
+                  confirm-click.coffee
+                </a>
+              
+                
+                <a class="source" href="console.html">
+                  console.coffee
+                </a>
+              
+                
+                <a class="source" href="datefield.html">
+                  datefield.coffee
+                </a>
+              
+                
+                <a class="source" href="events.html">
+                  events.coffee
+                </a>
+              
+                
+                <a class="source" href="exception-display.html">
+                  exception-display.coffee
+                </a>
+              
+                
+                <a class="source" href="exception-frame.html">
+                  exception-frame.coffee
+                </a>
+              
+                
+                <a class="source" href="fields.html">
+                  fields.coffee
+                </a>
+              
+                
+                <a class="source" href="form-fragment.html">
+                  form-fragment.coffee
+                </a>
+              
+                
+                <a class="source" href="forms.html">
+                  forms.coffee
+                </a>
+              
+                
+                <a class="source" href="init.html">
+                  init.coffee
+                </a>
+              
+                
+                <a class="source" href="localdate.html">
+                  localdate.coffee
+                </a>
+              
+                
+                <a class="source" href="messages.html">
+                  messages.coffee
+                </a>
+              
+                
+                <a class="source" href="moment.html">
+                  moment.coffee
+                </a>
+              
+                
+                <a class="source" href="pageinit.html">
+                  pageinit.coffee
+                </a>
+              
+                
+                <a class="source" href="palette.html">
+                  palette.coffee
+                </a>
+              
+                
+                <a class="source" href="select.html">
+                  select.coffee
+                </a>
+              
+                
+                <a class="source" href="time-interval.html">
+                  time-interval.coffee
+                </a>
+              
+                
+                <a class="source" href="tree.html">
+                  tree.coffee
+                </a>
+              
+                
+                <a class="source" href="utils.html">
+                  utils.coffee
+                </a>
+              
+                
+                <a class="source" href="validation.html">
+                  validation.coffee
+                </a>
+              
+                
+                <a class="source" href="zone-refresh.html">
+                  zone-refresh.coffee
+                </a>
+              
+                
+                <a class="source" href="zone.html">
+                  zone.coffee
+                </a>
+              
+            </div>
+          </div>
+        </li>
+      </ul>
+    
+    <ul class="sections">
+        
+          <li id="title">
+              <div class="annotation">
+                  <h1>alert.coffee</h1>
+              </div>
+          </li>
+        
+        
+        
+        <li id="section-1">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-1">&#182;</a>
+              </div>
+              <p>Copyright 2012-2013 The Apache Software Foundation</p>
+<p>Licensed under the Apache License, Version 2.0 (the “License”);
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at</p>
+<pre><code>http:<span class="hljs-comment">#www.apache.org/licenses/LICENSE-2.0</span></code></pre>
+<p>Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an “AS IS” BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.</p>
+
+            </div>
+            
+        </li>
+        
+        
+        <li id="section-2">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-2">&#182;</a>
+              </div>
+              <h2 id="t5corealert">t5/core/alert</h2>
+<p>Support for the core/Alerts components.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>define [<span class="hljs-string">&quot;./dom&quot;</span>, <span class="hljs-string">&quot;./console&quot;</span>, <span class="hljs-string">&quot;./messages&quot;</span>, <span class="hljs-string">&quot;./ajax&quot;</span>, <span class="hljs-string">&quot;underscore&quot;</span>, <span class="hljs-string">&quot;./bootstrap&quot;</span>],
+  <span class="hljs-function"><span class="hljs-params">(dom, <span class="hljs-built_in">console</span>, messages, ajax, _, {glyph})</span> -&gt;</span>
+
+    severityToClass =
+      info: <span class="hljs-string">&quot;alert-info&quot;</span>
+      success: <span class="hljs-string">&quot;alert-success&quot;</span>
+      warn: <span class="hljs-string">&quot;alert-warning&quot;</span>
+      error: <span class="hljs-string">&quot;alert-danger&quot;</span>
+<span class="hljs-function">
+    <span class="hljs-title">getURL</span> = <span class="hljs-params">(container)</span> -&gt;</span> container.attr <span class="hljs-string">&quot;data-dismiss-url&quot;</span>
+<span class="hljs-function">
+    <span class="hljs-title">removeAlert</span> = <span class="hljs-params">(container, alert)</span> -&gt;</span>
+      alert.remove()
+
+      <span class="hljs-keyword">if</span> container.find(<span class="hljs-string">&quot;.alert&quot;</span>).length <span class="hljs-keyword">is</span> <span class="hljs-number">0</span>
+        container.update <span class="hljs-literal">null</span>
+<span class="hljs-function">
+    <span class="hljs-title">dismissAll</span> = <span class="hljs-params">(container)</span> -&gt;</span>
+
+      alerts = container.find <span class="hljs-string">&quot;[data-alert-id]&quot;</span>
+
+      <span class="hljs-keyword">if</span> alerts.length <span class="hljs-keyword">is</span> <span class="hljs-number">0</span>
+        container.update <span class="hljs-literal">null</span>
+        <span class="hljs-keyword">return</span>
+
+      ajax (getURL container),
+        success: <span class="hljs-function">-&gt;</span> container.update <span class="hljs-literal">null</span>
+<span class="hljs-function">
+    <span class="hljs-title">dismissOne</span> = <span class="hljs-params">(container, button)</span> -&gt;</span>
+
+      alert = button.parent()
+
+      id = alert.attr <span class="hljs-string">&quot;data-alert-id&quot;</span>
+
+      <span class="hljs-keyword">unless</span> id
+        removeAlert container, alert
+        <span class="hljs-keyword">return</span>
+
+      ajax (getURL container),
+        data: { id }
+        success: <span class="hljs-function">-&gt;</span> removeAlert container, alert
+<span class="hljs-function">
+    <span class="hljs-title">setupUI</span> = <span class="hljs-params">(outer)</span> -&gt;</span>
+
+      outer.update <span class="hljs-string">&quot;&quot;&quot;
+        &lt;div data-container-type=&quot;inner&quot;&gt;&lt;/div&gt;
+      &quot;&quot;&quot;</span>
+
+      <span class="hljs-keyword">if</span> (outer.attr <span class="hljs-string">&quot;data-show-dismiss-all&quot;</span>) <span class="hljs-keyword">is</span> <span class="hljs-string">&quot;true&quot;</span>
+        outer.append <span class="hljs-string">&quot;&quot;&quot;
+         &lt;div class=&quot;pull-right&quot;&gt;
+            &lt;button class=&quot;btn btn-xs btn-default&quot; data-action=&quot;dismiss-all&quot;&gt;
+              <span class="hljs-subst">#{glyph <span class="hljs-string">&quot;remove&quot;</span>}</span>
+              <span class="hljs-subst">#{messages <span class="hljs-string">&quot;core-dismiss-label&quot;</span>}</span>
+            &lt;/button&gt;
+          &lt;/div&gt;
+         &quot;&quot;&quot;</span>
+
+      outer.<span class="hljs-literal">on</span> <span class="hljs-string">&quot;click&quot;</span>, <span class="hljs-string">&quot;[data-action=dismiss-all]&quot;</span>, <span class="hljs-function">-&gt;</span>
+        dismissAll outer
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>
+
+      outer.<span class="hljs-literal">on</span> <span class="hljs-string">&quot;click&quot;</span>, <span class="hljs-string">&quot;button.close&quot;</span>, <span class="hljs-function">-&gt;</span>
+        dismissOne outer, <span class="hljs-built_in">this</span>
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>
+<span class="hljs-function">
+    <span class="hljs-title">findInnerContainer</span> = -&gt;</span>
+      outer = dom.body.findFirst <span class="hljs-string">&quot;[data-container-type=alerts]&quot;</span>
+
+      <span class="hljs-keyword">unless</span> outer
+        <span class="hljs-built_in">console</span>.error <span class="hljs-string">&quot;Unable to locate alert container element to present an alert.&quot;</span>
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">null</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-3">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-3">&#182;</a>
+              </div>
+              <p>Set up the inner content when needed</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>      <span class="hljs-keyword">unless</span> outer.element.firstChild
+        setupUI outer
+
+      <span class="hljs-keyword">return</span> outer?.findFirst <span class="hljs-string">&quot;[data-container-type=inner]&quot;</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-4">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-4">&#182;</a>
+              </div>
+              <p>The <code>data</code> for the alert has a number of keys to control its behavior:</p>
+<ul>
+<li>severity - used to determine the CSS class, may be “warn”, “error”, or “info” (the default)</li>
+<li>message - message to display to as te alert’s body</li>
+<li>markup - if true, then the message contains markup that should not be HTML escaped</li>
+</ul>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre><span class="hljs-function">    <span class="hljs-title">alert</span> = <span class="hljs-params">(data)</span> -&gt;</span>
+
+      container = findInnerContainer()
+
+      <span class="hljs-keyword">return</span> <span class="hljs-keyword">unless</span> container</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-5">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-5">&#182;</a>
+              </div>
+              <p>Map from severity name to a CSS class; using alert-info if no severity, or unknown severity</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>      className = severityToClass[data.severity] <span class="hljs-keyword">or</span> <span class="hljs-string">&quot;alert-info&quot;</span>
+
+      content = <span class="hljs-keyword">if</span> data.markup <span class="hljs-keyword">then</span> data.message <span class="hljs-keyword">else</span> _.<span class="hljs-built_in">escape</span> data.message</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-6">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-6">&#182;</a>
+              </div>
+              <p>Note that <code>data-dismiss=alert</code> is purposely excluded</p>
+<ul>
+<li>we want to handle closes w/ notifications to the server if not transient</li>
+<li>we don’t want to rely on bootstrap.js, as that will drag jQuery into the application
+Also, the <span> tag makes it easier to pull out just the content when doing tests,
+but we only add this add if the alert doesn’t have a message that contains markup (TAP5-1863)</li>
+</ul>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>      element = dom.create &quot;div&quot;,
+        &quot;data-alert-id&quot;: data.id
+        class: &quot;alert alert-dismissable &quot; + className
+        if data.markup
+          &quot;&quot;&quot;
+            &lt;button type=&quot;button&quot; class=&quot;close&quot;&gt;&amp;times;&lt;/button&gt;
+            #{content}
+            &quot;&quot;&quot;
+        else
+          &quot;&quot;&quot;
+            &lt;button type=&quot;button&quot; class=&quot;close&quot;&gt;&amp;times;&lt;/button&gt;
+            &lt;span&gt;#{content}&lt;/span&gt;
+            &quot;&quot;&quot;
+
+      container.append element
+
+      if data[&#x27;transient&#x27;]
+        outerContainer = container.findParent &#x27;[data-container-type=alerts]&#x27;
+        _.delay removeAlert, exports.TRANSIENT_DURATION, outerContainer, element
+
+    alert.TRANSIENT_DURATION = 5000</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-7">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-7">&#182;</a>
+              </div>
+              <p>Export the alert function</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-built_in">exports</span> = alert</pre></div></div>
+            
+        </li>
+        
+    </ul>
+  </div>
+</body>
+</html>

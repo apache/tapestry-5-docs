@@ -1,0 +1,148 @@
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+<title>Source code</title>
+<link rel="stylesheet" type="text/css" href="../../../../../../stylesheet7.css" title="Style">
+</head>
+<body>
+<main role="main">
+<div class="sourceContainer">
+<pre><span class="sourceLineNo">001</span><a id="line.1">// Licensed under the Apache License, Version 2.0 (the "License");</a>
+<span class="sourceLineNo">002</span><a id="line.2">// you may not use this file except in compliance with the License.</a>
+<span class="sourceLineNo">003</span><a id="line.3">// You may obtain a copy of the License at</a>
+<span class="sourceLineNo">004</span><a id="line.4">//</a>
+<span class="sourceLineNo">005</span><a id="line.5">// http://www.apache.org/licenses/LICENSE-2.0</a>
+<span class="sourceLineNo">006</span><a id="line.6">//</a>
+<span class="sourceLineNo">007</span><a id="line.7">// Unless required by applicable law or agreed to in writing, software</a>
+<span class="sourceLineNo">008</span><a id="line.8">// distributed under the License is distributed on an "AS IS" BASIS,</a>
+<span class="sourceLineNo">009</span><a id="line.9">// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</a>
+<span class="sourceLineNo">010</span><a id="line.10">// See the License for the specific language governing permissions and</a>
+<span class="sourceLineNo">011</span><a id="line.11">// limitations under the License.</a>
+<span class="sourceLineNo">012</span><a id="line.12"></a>
+<span class="sourceLineNo">013</span><a id="line.13">package org.apache.tapestry5.services.javascript;</a>
+<span class="sourceLineNo">014</span><a id="line.14"></a>
+<span class="sourceLineNo">015</span><a id="line.15">import org.apache.tapestry5.commons.Resource;</a>
+<span class="sourceLineNo">016</span><a id="line.16">import org.apache.tapestry5.dom.Element;</a>
+<span class="sourceLineNo">017</span><a id="line.17">import org.apache.tapestry5.ioc.annotations.UsesMappedConfiguration;</a>
+<span class="sourceLineNo">018</span><a id="line.18"></a>
+<span class="sourceLineNo">019</span><a id="line.19">import java.util.List;</a>
+<span class="sourceLineNo">020</span><a id="line.20"></a>
+<span class="sourceLineNo">021</span><a id="line.21">/**</a>
+<span class="sourceLineNo">022</span><a id="line.22"> * Responsible for managing access to the JavaScript modules.</a>
+<span class="sourceLineNo">023</span><a id="line.23"> *</a>
+<span class="sourceLineNo">024</span><a id="line.24"> * The configuration of the service allows overrides of the default search path; the configuration keys</a>
+<span class="sourceLineNo">025</span><a id="line.25"> * are module names, and the configuration values are the {@link JavaScriptModuleConfiguration} definitions for those module names.</a>
+<span class="sourceLineNo">026</span><a id="line.26"> * This is primarily used to wrap non-AMD compliant libraries for use with RequireJS (via contributed {@link JavaScriptModuleConfiguration}s).</a>
+<span class="sourceLineNo">027</span><a id="line.27"> *</a>
+<span class="sourceLineNo">028</span><a id="line.28"> * @since 5.4</a>
+<span class="sourceLineNo">029</span><a id="line.29"> * @see ModuleConfigurationCallback</a>
+<span class="sourceLineNo">030</span><a id="line.30"> * @see AMDWrapper</a>
+<span class="sourceLineNo">031</span><a id="line.31"> */</a>
+<span class="sourceLineNo">032</span><a id="line.32">@UsesMappedConfiguration(JavaScriptModuleConfiguration.class)</a>
+<span class="sourceLineNo">033</span><a id="line.33">public interface ModuleManager</a>
+<span class="sourceLineNo">034</span><a id="line.34">{</a>
+<span class="sourceLineNo">035</span><a id="line.35">    /**</a>
+<span class="sourceLineNo">036</span><a id="line.36">     * Invoked by the internal {@link org.apache.tapestry5.internal.services.DocumentLinker} service to write the configuration</a>
+<span class="sourceLineNo">037</span><a id="line.37">     * for the module system into the page.</a>
+<span class="sourceLineNo">038</span><a id="line.38">     *</a>
+<span class="sourceLineNo">039</span><a id="line.39">     * @param body</a>
+<span class="sourceLineNo">040</span><a id="line.40">     *         {@code &lt;body&gt;} element of the page, to which new {@code &lt;script&gt;} element(s) will be added.</a>
+<span class="sourceLineNo">041</span><a id="line.41">     * @param moduleConfigurationCallbacks</a>
+<span class="sourceLineNo">042</span><a id="line.42">     *         a list of {@link org.apache.tapestry5.services.javascript.ModuleConfigurationCallback}s, which</a>
+<span class="sourceLineNo">043</span><a id="line.43">     *         is used to customize the configuration before it is written.</a>
+<span class="sourceLineNo">044</span><a id="line.44">     */</a>
+<span class="sourceLineNo">045</span><a id="line.45">    void writeConfiguration(Element body,</a>
+<span class="sourceLineNo">046</span><a id="line.46">                            List&lt;ModuleConfigurationCallback&gt; moduleConfigurationCallbacks);</a>
+<span class="sourceLineNo">047</span><a id="line.47"></a>
+<span class="sourceLineNo">048</span><a id="line.48">    /**</a>
+<span class="sourceLineNo">049</span><a id="line.49">     * Invoked by the internal {@link org.apache.tapestry5.internal.services.DocumentLinker} service to write the initializations</a>
+<span class="sourceLineNo">050</span><a id="line.50">     * (as per {@link JavaScriptSupport#require(String)} into the page; this occurs after the module infrastructure</a>
+<span class="sourceLineNo">051</span><a id="line.51">     * has been written into the page, along with the core libraries.</a>
+<span class="sourceLineNo">052</span><a id="line.52">     *</a>
+<span class="sourceLineNo">053</span><a id="line.53">     * @param body</a>
+<span class="sourceLineNo">054</span><a id="line.54">     *         {@code &lt;body&gt;} element of the page, to which new {@code &lt;script&gt;} element(s) will be added.</a>
+<span class="sourceLineNo">055</span><a id="line.55">     * @param libraryURLs</a>
+<span class="sourceLineNo">056</span><a id="line.56">     *         additional libraries that should be dynamically loaded before evaluating the inits</a>
+<span class="sourceLineNo">057</span><a id="line.57">     * @param inits</a>
+<span class="sourceLineNo">058</span><a id="line.58">     *         specify initialization on the page, based on loading modules, extacting functions from modules, and invoking those functions</a>
+<span class="sourceLineNo">059</span><a id="line.59">     */</a>
+<span class="sourceLineNo">060</span><a id="line.60">    void writeInitialization(Element body, List&lt;String&gt; libraryURLs, List&lt;?&gt; inits);</a>
+<span class="sourceLineNo">061</span><a id="line.61"></a>
+<span class="sourceLineNo">062</span><a id="line.62">    /**</a>
+<span class="sourceLineNo">063</span><a id="line.63">     * Given a module name (which may be a path of names separated by slashes), locates the corresponding {@link Resource}.</a>
+<span class="sourceLineNo">064</span><a id="line.64">     * First checks for {@linkplain JavaScriptModuleConfiguration contributed shim modules}, then searches for possible matches among the</a>
+<span class="sourceLineNo">065</span><a id="line.65">     * {@linkplain org.apache.tapestry5.services.ComponentClassResolver#getLibraryNames() defined library names}.  As a special</a>
+<span class="sourceLineNo">066</span><a id="line.66">     * case, the folder name "app" is mapped to the application's package.</a>
+<span class="sourceLineNo">067</span><a id="line.67">     *</a>
+<span class="sourceLineNo">068</span><a id="line.68">     * @param moduleName</a>
+<span class="sourceLineNo">069</span><a id="line.69">     *         name of module to locate</a>
+<span class="sourceLineNo">070</span><a id="line.70">     * @return corresponding resource, or null if not found</a>
+<span class="sourceLineNo">071</span><a id="line.71">     */</a>
+<span class="sourceLineNo">072</span><a id="line.72">    Resource findResourceForModule(String moduleName);</a>
+<span class="sourceLineNo">073</span><a id="line.73"></a>
+<span class="sourceLineNo">074</span><a id="line.74">}</a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</pre>
+</div>
+</main>
+</body>
+</html>

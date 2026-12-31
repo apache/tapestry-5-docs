@@ -1,0 +1,176 @@
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+<title>Source code</title>
+<link rel="stylesheet" type="text/css" href="../../../../stylesheet7.css" title="Style">
+</head>
+<body>
+<main role="main">
+<div class="sourceContainer">
+<pre><span class="sourceLineNo">001</span><a id="line.1">//  Copyright 2007, 2008, 2009 The Apache Software Foundation</a>
+<span class="sourceLineNo">002</span><a id="line.2">//</a>
+<span class="sourceLineNo">003</span><a id="line.3">// Licensed under the Apache License, Version 2.0 (the "License");</a>
+<span class="sourceLineNo">004</span><a id="line.4">// you may not use this file except in compliance with the License.</a>
+<span class="sourceLineNo">005</span><a id="line.5">// You may obtain a copy of the License at</a>
+<span class="sourceLineNo">006</span><a id="line.6">//</a>
+<span class="sourceLineNo">007</span><a id="line.7">//     http://www.apache.org/licenses/LICENSE-2.0</a>
+<span class="sourceLineNo">008</span><a id="line.8">//</a>
+<span class="sourceLineNo">009</span><a id="line.9">// Unless required by applicable law or agreed to in writing, software</a>
+<span class="sourceLineNo">010</span><a id="line.10">// distributed under the License is distributed on an "AS IS" BASIS,</a>
+<span class="sourceLineNo">011</span><a id="line.11">// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</a>
+<span class="sourceLineNo">012</span><a id="line.12">// See the License for the specific language governing permissions and</a>
+<span class="sourceLineNo">013</span><a id="line.13">// limitations under the License.</a>
+<span class="sourceLineNo">014</span><a id="line.14"></a>
+<span class="sourceLineNo">015</span><a id="line.15">package org.apache.tapestry5;</a>
+<span class="sourceLineNo">016</span><a id="line.16"></a>
+<span class="sourceLineNo">017</span><a id="line.17">/**</a>
+<span class="sourceLineNo">018</span><a id="line.18"> * Constants for the built-in binding prefixes.  These are often used with the {@link</a>
+<span class="sourceLineNo">019</span><a id="line.19"> * org.apache.tapestry5.annotations.Parameter#defaultPrefix()} annotation attribute.</a>
+<span class="sourceLineNo">020</span><a id="line.20"> */</a>
+<span class="sourceLineNo">021</span><a id="line.21">public class BindingConstants</a>
+<span class="sourceLineNo">022</span><a id="line.22">{</a>
+<span class="sourceLineNo">023</span><a id="line.23">    /**</a>
+<span class="sourceLineNo">024</span><a id="line.24">     * Binding expression prefix used for literal strings.</a>
+<span class="sourceLineNo">025</span><a id="line.25">     */</a>
+<span class="sourceLineNo">026</span><a id="line.26">    public static final String LITERAL = "literal";</a>
+<span class="sourceLineNo">027</span><a id="line.27">    /**</a>
+<span class="sourceLineNo">028</span><a id="line.28">     * Binding expression prefix used to bind to a property of the component. When {@link</a>
+<span class="sourceLineNo">029</span><a id="line.29">     * org.apache.tapestry5.annotations.Parameter#defaultPrefix()} is not specified, the default is PROP.</a>
+<span class="sourceLineNo">030</span><a id="line.30">     */</a>
+<span class="sourceLineNo">031</span><a id="line.31">    public static final String PROP = "prop";</a>
+<span class="sourceLineNo">032</span><a id="line.32"></a>
+<span class="sourceLineNo">033</span><a id="line.33">    /**</a>
+<span class="sourceLineNo">034</span><a id="line.34">     * A way of selecting a named {@link org.apache.tapestry5.NullFieldStrategy} contributed to {@link</a>
+<span class="sourceLineNo">035</span><a id="line.35">     * org.apache.tapestry5.services.NullFieldStrategySource}.</a>
+<span class="sourceLineNo">036</span><a id="line.36">     */</a>
+<span class="sourceLineNo">037</span><a id="line.37">    public static final String NULLFIELDSTRATEGY = "nullfieldstrategy";</a>
+<span class="sourceLineNo">038</span><a id="line.38"></a>
+<span class="sourceLineNo">039</span><a id="line.39">    /**</a>
+<span class="sourceLineNo">040</span><a id="line.40">     * A reference to a component within the container's template, by local component id.</a>
+<span class="sourceLineNo">041</span><a id="line.41">     */</a>
+<span class="sourceLineNo">042</span><a id="line.42">    public static final String COMPONENT = "component";</a>
+<span class="sourceLineNo">043</span><a id="line.43"></a>
+<span class="sourceLineNo">044</span><a id="line.44">    /**</a>
+<span class="sourceLineNo">045</span><a id="line.45">     * A reference to a localized message from the component's message catalog (including message keys inherited from</a>
+<span class="sourceLineNo">046</span><a id="line.46">     * the application global message catalog).</a>
+<span class="sourceLineNo">047</span><a id="line.47">     */</a>
+<span class="sourceLineNo">048</span><a id="line.48">    public static final String MESSAGE = "message";</a>
+<span class="sourceLineNo">049</span><a id="line.49"></a>
+<span class="sourceLineNo">050</span><a id="line.50">    /**</a>
+<span class="sourceLineNo">051</span><a id="line.51">     * References (and configures) one ore more named {@link org.apache.tapestry5.Validator}s contributed to the {@link</a>
+<span class="sourceLineNo">052</span><a id="line.52">     * org.apache.tapestry5.services.FieldValidatorSource} service.</a>
+<span class="sourceLineNo">053</span><a id="line.53">     *</a>
+<span class="sourceLineNo">054</span><a id="line.54">     * @see org.apache.tapestry5.services.FieldValidatorSource</a>
+<span class="sourceLineNo">055</span><a id="line.55">     */</a>
+<span class="sourceLineNo">056</span><a id="line.56">    public static final String VALIDATE = "validate";</a>
+<span class="sourceLineNo">057</span><a id="line.57"></a>
+<span class="sourceLineNo">058</span><a id="line.58">    /**</a>
+<span class="sourceLineNo">059</span><a id="line.59">     * References a named {@link org.apache.tapestry5.Translator} contributed to the {@link</a>
+<span class="sourceLineNo">060</span><a id="line.60">     * org.apache.tapestry5.services.TranslatorSource} service. The binding is of type {@link</a>
+<span class="sourceLineNo">061</span><a id="line.61">     * org.apache.tapestry5.FieldTranslator}.</a>
+<span class="sourceLineNo">062</span><a id="line.62">     */</a>
+<span class="sourceLineNo">063</span><a id="line.63">    public static final String TRANSLATE = "translate";</a>
+<span class="sourceLineNo">064</span><a id="line.64"></a>
+<span class="sourceLineNo">065</span><a id="line.65">    /**</a>
+<span class="sourceLineNo">066</span><a id="line.66">     * References a named block within the template.</a>
+<span class="sourceLineNo">067</span><a id="line.67">     */</a>
+<span class="sourceLineNo">068</span><a id="line.68">    public static final String BLOCK = "block";</a>
+<span class="sourceLineNo">069</span><a id="line.69"></a>
+<span class="sourceLineNo">070</span><a id="line.70">    /**</a>
+<span class="sourceLineNo">071</span><a id="line.71">     * References a localized asset.  The asset will be relative to the component's class file, unless a prefix</a>
+<span class="sourceLineNo">072</span><a id="line.72">     * (typically, "context:") is used on the expression.    Typically, this is used for classpath assets relative to</a>
+<span class="sourceLineNo">073</span><a id="line.73">     * the component class, and {@link #CONTEXT} is used for context assets.</a>
+<span class="sourceLineNo">074</span><a id="line.74">     *</a>
+<span class="sourceLineNo">075</span><a id="line.75">     * @see org.apache.tapestry5.Asset</a>
+<span class="sourceLineNo">076</span><a id="line.76">     * @see org.apache.tapestry5.services.AssetSource</a>
+<span class="sourceLineNo">077</span><a id="line.77">     */</a>
+<span class="sourceLineNo">078</span><a id="line.78">    public static final String ASSET = "asset";</a>
+<span class="sourceLineNo">079</span><a id="line.79"></a>
+<span class="sourceLineNo">080</span><a id="line.80">    /**</a>
+<span class="sourceLineNo">081</span><a id="line.81">     * Allows for temporary storage of information during the render only (may not currently be used during form</a>
+<span class="sourceLineNo">082</span><a id="line.82">     * submission processing).  This is often used to store the current object iterated over by a {@link</a>
+<span class="sourceLineNo">083</span><a id="line.83">     * org.apache.tapestry5.corelib.components.Loop} component.</a>
+<span class="sourceLineNo">084</span><a id="line.84">     */</a>
+<span class="sourceLineNo">085</span><a id="line.85">    public static final String VAR = "var";</a>
+<span class="sourceLineNo">086</span><a id="line.86"></a>
+<span class="sourceLineNo">087</span><a id="line.87">    /**</a>
+<span class="sourceLineNo">088</span><a id="line.88">     * Binding factory for context assets specifically. The expression is the path from the root of the web</a>
+<span class="sourceLineNo">089</span><a id="line.89">     * application.</a>
+<span class="sourceLineNo">090</span><a id="line.90">     *</a>
+<span class="sourceLineNo">091</span><a id="line.91">     * @since 5.1.0.0</a>
+<span class="sourceLineNo">092</span><a id="line.92">     */</a>
+<span class="sourceLineNo">093</span><a id="line.93">    public static final String CONTEXT = "context";</a>
+<span class="sourceLineNo">094</span><a id="line.94">    </a>
+<span class="sourceLineNo">095</span><a id="line.95"></a>
+<span class="sourceLineNo">096</span><a id="line.96">    /**</a>
+<span class="sourceLineNo">097</span><a id="line.97">     * References a value of a symbol.</a>
+<span class="sourceLineNo">098</span><a id="line.98">     * </a>
+<span class="sourceLineNo">099</span><a id="line.99">     * @since 5.2.0</a>
+<span class="sourceLineNo">100</span><a id="line.100">     */</a>
+<span class="sourceLineNo">101</span><a id="line.101">    public static final String SYMBOL = "symbol";</a>
+<span class="sourceLineNo">102</span><a id="line.102">}</a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</pre>
+</div>
+</main>
+</body>
+</html>

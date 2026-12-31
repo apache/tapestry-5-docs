@@ -1,0 +1,1600 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+  <title>t5-core-dom-jquery.coffee</title>
+  <meta http-equiv="content-type" content="text/html; charset=UTF-8">
+  <meta name="viewport" content="width=device-width, target-densitydpi=160dpi, initial-scale=1.0; maximum-scale=1.0; user-scalable=0;">
+  <link rel="stylesheet" media="all" href="docco.css" />
+</head>
+<body>
+  <div id="container">
+    <div id="background"></div>
+    
+      <ul id="jump_to">
+        <li>
+          <a class="large" href="javascript:void(0);">Jump To &hellip;</a>
+          <a class="small" href="javascript:void(0);">+</a>
+          <div id="jump_wrapper">
+          <div id="jump_page_wrapper">
+            <div id="jump_page">
+              
+                
+                <a class="source" href="beanvalidator-validation.html">
+                  beanvalidator-validation.coffee
+                </a>
+              
+                
+                <a class="source" href="t5-core-dom-jquery.html">
+                  t5-core-dom-jquery.coffee
+                </a>
+              
+                
+                <a class="source" href="t5-core-dom-prototype.html">
+                  t5-core-dom-prototype.coffee
+                </a>
+              
+                
+                <a class="source" href="ajax.html">
+                  ajax.coffee
+                </a>
+              
+                
+                <a class="source" href="ajaxformloop.html">
+                  ajaxformloop.coffee
+                </a>
+              
+                
+                <a class="source" href="alert.html">
+                  alert.coffee
+                </a>
+              
+                
+                <a class="source" href="autocomplete.html">
+                  autocomplete.coffee
+                </a>
+              
+                
+                <a class="source" href="bootstrap.html">
+                  bootstrap.coffee
+                </a>
+              
+                
+                <a class="source" href="confirm-click.html">
+                  confirm-click.coffee
+                </a>
+              
+                
+                <a class="source" href="console.html">
+                  console.coffee
+                </a>
+              
+                
+                <a class="source" href="datefield.html">
+                  datefield.coffee
+                </a>
+              
+                
+                <a class="source" href="events.html">
+                  events.coffee
+                </a>
+              
+                
+                <a class="source" href="exception-display.html">
+                  exception-display.coffee
+                </a>
+              
+                
+                <a class="source" href="exception-frame.html">
+                  exception-frame.coffee
+                </a>
+              
+                
+                <a class="source" href="fields.html">
+                  fields.coffee
+                </a>
+              
+                
+                <a class="source" href="form-fragment.html">
+                  form-fragment.coffee
+                </a>
+              
+                
+                <a class="source" href="forms.html">
+                  forms.coffee
+                </a>
+              
+                
+                <a class="source" href="graphviz.html">
+                  graphviz.coffee
+                </a>
+              
+                
+                <a class="source" href="init.html">
+                  init.coffee
+                </a>
+              
+                
+                <a class="source" href="localdate.html">
+                  localdate.coffee
+                </a>
+              
+                
+                <a class="source" href="messages.html">
+                  messages.coffee
+                </a>
+              
+                
+                <a class="source" href="moment.html">
+                  moment.coffee
+                </a>
+              
+                
+                <a class="source" href="pageinit.html">
+                  pageinit.coffee
+                </a>
+              
+                
+                <a class="source" href="palette.html">
+                  palette.coffee
+                </a>
+              
+                
+                <a class="source" href="select.html">
+                  select.coffee
+                </a>
+              
+                
+                <a class="source" href="time-interval.html">
+                  time-interval.coffee
+                </a>
+              
+                
+                <a class="source" href="tree.html">
+                  tree.coffee
+                </a>
+              
+                
+                <a class="source" href="utils.html">
+                  utils.coffee
+                </a>
+              
+                
+                <a class="source" href="validation.html">
+                  validation.coffee
+                </a>
+              
+                
+                <a class="source" href="zone-refresh.html">
+                  zone-refresh.coffee
+                </a>
+              
+                
+                <a class="source" href="zone.html">
+                  zone.coffee
+                </a>
+              
+            </div>
+          </div>
+        </li>
+      </ul>
+    
+    <ul class="sections">
+        
+          <li id="title">
+              <div class="annotation">
+                  <h1>t5-core-dom-jquery.coffee</h1>
+              </div>
+          </li>
+        
+        
+        
+        <li id="section-1">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-1">&#182;</a>
+              </div>
+              <p>Licensed under the Apache License, Version 2.0 (the “License”);
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at</p>
+<pre><code><span class="hljs-attribute">http</span>:<span class="hljs-comment">#www.apache.org/licenses/LICENSE-2.0</span>
+</code></pre><p>Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an “AS IS” BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.</p>
+
+            </div>
+            
+        </li>
+        
+        
+        <li id="section-2">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-2">&#182;</a>
+              </div>
+              <h2 id="t5-core-dom">t5/core/dom</h2>
+<p>This is the abstraction layer that allows the majority of components to operate without caring whether the
+underlying infrastructure framework is Prototype, jQuery, or something else.</p>
+<p>The abstraction layer has a number of disadvantages:</p>
+<ul>
+<li>It adds a number of layers of wrapper around the infrastructure framework objects</li>
+<li>It is leaky; some behaviors will vary slightly based on the active infrastructure framework</li>
+<li>The abstraction is alien to both Prototype and jQuery developers; it mixes some ideas from both</li>
+<li>It is much less powerful or expressive than either infrastructure framework used directly</li>
+</ul>
+<p>It is quite concievable that some components will require direct access to the infrastructure framework, especially
+those that are wrappers around third party libraries or plugins; however many simple components may need no more than
+the abstract layer and gain the valuable benefit of not caring about the infrastructure framework.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>
+define [<span class="hljs-string">"underscore"</span>, <span class="hljs-string">"./utils"</span>, <span class="hljs-string">"./events"</span>, <span class="hljs-string">"jquery"</span>],
+<span class="hljs-function"><span class="hljs-params">(_, utils, events, $)</span> -&gt;</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-3">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-3">&#182;</a>
+              </div>
+              <p>Converts content (provided to <code>ElementWrapper.update()</code> or <code>append()</code>) into an appropriate type. This
+primarily exists to validate the value, and to “unpack” an ElementWrapper into a DOM element.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre><span class="hljs-function">  <span class="hljs-title">convertContent</span> = <span class="hljs-params">(content)</span> -&gt;</span>
+    <span class="hljs-keyword">if</span> _.isString content
+      <span class="hljs-keyword">return</span> content
+
+    <span class="hljs-keyword">if</span> _.isElement content
+      <span class="hljs-keyword">return</span> content
+
+    <span class="hljs-keyword">if</span> content <span class="hljs-keyword">instanceof</span> ElementWrapper
+      <span class="hljs-keyword">return</span> content.$
+
+    <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> Error <span class="hljs-string">"Provided value &lt;<span class="hljs-subst">#{content}</span>&gt; is not valid as DOM element content."</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-4">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-4">&#182;</a>
+              </div>
+              <p>Generic view of an DOM event that is passed to a handler function.</p>
+<p>Properties:</p>
+<ul>
+<li>nativeEvent - the native Event object, which may provide additional information.</li>
+<li>memo - the object passed to <code>ElementWrapper.trigger()</code>.</li>
+<li>type - the name of the event that was triggered.</li>
+<li>char - the character value of the pressed key, if a printable character, as a string.</li>
+<li>key -The key value of the pressed key. This is the same as the <code>char</code> property for printable keys,
+or a key name for others.</li>
+</ul>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>  <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">EventWrapper</span></span>
+
+    <span class="hljs-attribute">constructor</span>: <span class="hljs-function"><span class="hljs-params">(event, memo)</span> -&gt;</span>
+      <span class="hljs-property">@nativeEvent</span> = event
+      <span class="hljs-property">@memo</span> = memo</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-5">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-5">&#182;</a>
+              </div>
+              <p>This is to satisfy YUICompressor which doesn’t seem to like ‘char’, even
+though it doesn’t appear to be a reserved word.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>      <span class="hljs-keyword">this</span>[name] = event[name] <span class="hljs-keyword">for</span> name <span class="hljs-keyword">in</span> [<span class="hljs-string">"type"</span>, <span class="hljs-string">"char"</span>, <span class="hljs-string">"key"</span>]</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-6">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-6">&#182;</a>
+              </div>
+              <p>Stops the event which prevents further propagation of the DOM event,
+as well as DOM event bubbling.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attribute">stop</span>: <span class="hljs-function">-&gt;</span>
+      <span class="hljs-property">@nativeEvent</span>.preventDefault()
+      <span class="hljs-property">@nativeEvent</span>.stopImmediatePropagation()</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-7">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-7">&#182;</a>
+              </div>
+              <p>Interface between the dom’s event model, and jQuery’s.</p>
+<ul>
+<li>jqueryObject - jQuery wrapper around one or more DOM elements</li>
+<li>eventNames - space-separated list of event names</li>
+<li>match - selector to match bubbled elements, or null</li>
+<li>handler - event handler function to invoke; it will be passed an <code>EventWrapper</code> instance as the first parameter,
+and the memo as the second parameter. <code>this</code> will be the <code>ElementWrapper</code> for the matched element.</li>
+</ul>
+<p>Event handlers may return false to stop event propogation; this prevents an event from bubbling up, and
+prevents any browser default behavior from triggering.  This is often easier than accepting the <code>EventWrapper</code>
+object as the first parameter and invoking <code>stop()</code>.</p>
+<p>Returns a function of no parameters that removes any added handlers.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre><span class="hljs-function">
+  <span class="hljs-title">onevent</span> = <span class="hljs-params">(jqueryObject, eventNames, match, handler)</span> -&gt;</span>
+    <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> Error <span class="hljs-string">"No event handler was provided."</span> <span class="hljs-keyword">unless</span> handler?
+<span class="hljs-function">
+    <span class="hljs-title">wrapped</span> = <span class="hljs-params">(jqueryEvent, memo)</span> -&gt;</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-8">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-8">&#182;</a>
+              </div>
+              <p>Set <code>this</code> to be the matched ElementWrapper, rather than the element on which the event is observed
+(which is often further up the hierarchy).</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>      elementWrapper = <span class="hljs-keyword">new</span> ElementWrapper $(jqueryEvent.target)
+      eventWrapper = <span class="hljs-keyword">new</span> EventWrapper jqueryEvent, memo
+
+      result = handler.call elementWrapper, eventWrapper, memo</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-9">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-9">&#182;</a>
+              </div>
+              <p>If an event handler returns exactly false, then stop the event.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>      <span class="hljs-keyword">if</span> result <span class="hljs-keyword">is</span> <span class="hljs-literal">false</span>
+        eventWrapper.stop()
+
+      <span class="hljs-keyword">return</span>
+
+    jqueryObject.<span class="hljs-literal">on</span> eventNames, match, wrapped</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-10">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-10">&#182;</a>
+              </div>
+              <p>Return a function to stop listening</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    -&gt; jqueryObject.<span class="hljs-literal">off</span> eventNames, match, wrapped</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-11">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-11">&#182;</a>
+              </div>
+              <p>Wraps a DOM element, providing some common behaviors.
+Exposes the DOM element as property <code>element</code>.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>  <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ElementWrapper</span></span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-12">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-12">&#182;</a>
+              </div>
+              <p>Passed the jQuery object</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attribute">constructor</span>: <span class="hljs-function"><span class="hljs-params">(query)</span> -&gt;</span>
+      <span class="hljs-property">@$</span> = query
+      <span class="hljs-property">@element</span> = query[<span class="hljs-number">0</span>]</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-13">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-13">&#182;</a>
+              </div>
+              <p>Some coders would use some JavaScript cleverness to automate more of the mapping from the ElementWrapper API
+to the jQuery API, but that eliminates a chance to write some very necessary documentation.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>
+    <span class="hljs-attribute">toString</span>: <span class="hljs-function">-&gt;</span>
+      markup = <span class="hljs-property">@element</span>.outerHTML
+
+      <span class="hljs-string">"ElementWrapper[<span class="hljs-subst">#{markup.substring <span class="hljs-number">0</span>, (markup.indexOf <span class="hljs-string">"&gt;"</span>) + <span class="hljs-number">1</span>}</span>]"</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-14">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-14">&#182;</a>
+              </div>
+              <p>Hides the wrapped element, setting its display to ‘none’.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attribute">hide</span>: <span class="hljs-function">-&gt;</span>
+      <span class="hljs-property">@$</span>.hide()
+
+      <span class="hljs-keyword">return</span> <span class="hljs-keyword">this</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-15">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-15">&#182;</a>
+              </div>
+              <p>Displays the wrapped element if hidden.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attribute">show</span>: <span class="hljs-function">-&gt;</span>
+      <span class="hljs-property">@$</span>.show()
+
+      <span class="hljs-keyword">return</span> <span class="hljs-keyword">this</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-16">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-16">&#182;</a>
+              </div>
+              <p>Gets or sets a CSS property. jQuery provides a lot of mapping of names to canonical names.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attribute">css</span>: <span class="hljs-function"><span class="hljs-params">(name, value)</span> -&gt;</span>
+
+      <span class="hljs-keyword">if</span> arguments.length <span class="hljs-keyword">is</span> <span class="hljs-number">1</span>
+        <span class="hljs-keyword">return</span> <span class="hljs-property">@$</span>.css name
+
+      <span class="hljs-property">@$</span>.css name, value
+
+      <span class="hljs-keyword">return</span> <span class="hljs-keyword">this</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-17">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-17">&#182;</a>
+              </div>
+              <p>Returns the offset of the object relative to the document. The returned object has
+keys <code>top</code>‘ and <code>left</code>‘.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attribute">offset</span>: <span class="hljs-function">-&gt;</span>
+      <span class="hljs-property">@$</span>.offset()</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-18">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-18">&#182;</a>
+              </div>
+              <p>Removes the wrapped element from the DOM.  It can later be re-attached.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attribute">remove</span>: <span class="hljs-function">-&gt;</span>
+      <span class="hljs-property">@$</span>.detach()
+
+      <span class="hljs-keyword">return</span> <span class="hljs-keyword">this</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-19">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-19">&#182;</a>
+              </div>
+              <p>Reads or updates an attribute. With one argument, returns the current value
+of the attribute. With two arguments, updates the attribute’s value, and returns
+the previous value. Setting an attribute to null is the same as removing it.</p>
+<p>Alternately, the first attribute can be an object in which case all the keys
+and values of the object are applied as attributes, and this <code>ElementWrapper</code> is returned.</p>
+<ul>
+<li>name - the attribute to read or update, or an object of keys and values</li>
+<li>value - (optional) the new value for the attribute</li>
+</ul>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attribute">attr</span>: <span class="hljs-function"><span class="hljs-params">(name, value)</span> -&gt;</span>
+
+      <span class="hljs-keyword">if</span> _.isObject name
+        <span class="hljs-keyword">for</span> attributeName, value <span class="hljs-keyword">of</span> name
+          <span class="hljs-property">@attr</span> attributeName, value
+
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">this</span>
+
+      current = <span class="hljs-property">@$</span>.attr name
+      <span class="hljs-keyword">if</span> arguments.length &gt; <span class="hljs-number">1</span>
+        <span class="hljs-keyword">if</span> value <span class="hljs-keyword">is</span> <span class="hljs-literal">null</span>
+          <span class="hljs-property">@$</span>.removeAttr name
+        <span class="hljs-keyword">else</span>
+          <span class="hljs-property">@$</span>.attr name, value
+      <span class="hljs-keyword">if</span> _.isUndefined current
+        current = <span class="hljs-literal">null</span>
+
+      <span class="hljs-keyword">return</span> current</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-20">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-20">&#182;</a>
+              </div>
+              <p>Moves the cursor to the field.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attribute">focus</span>: <span class="hljs-function">-&gt;</span>
+      <span class="hljs-property">@$</span>.focus()
+
+      <span class="hljs-keyword">return</span> <span class="hljs-keyword">this</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-21">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-21">&#182;</a>
+              </div>
+              <p>Returns true if the element has the indicated class name, false otherwise.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attribute">hasClass</span>: <span class="hljs-function"><span class="hljs-params">(name)</span> -&gt;</span>
+      <span class="hljs-property">@$</span>.hasClass name</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-22">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-22">&#182;</a>
+              </div>
+              <p>Removes the class name from the element.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attribute">removeClass</span>: <span class="hljs-function"><span class="hljs-params">(name)</span> -&gt;</span>
+      <span class="hljs-property">@$</span>.removeClass name
+
+      <span class="hljs-keyword">return</span> <span class="hljs-keyword">this</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-23">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-23">&#182;</a>
+              </div>
+              <p>Adds the class name to the element.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attribute">addClass</span>: <span class="hljs-function"><span class="hljs-params">(name)</span> -&gt;</span>
+      <span class="hljs-property">@$</span>.addClass name
+
+      <span class="hljs-keyword">return</span> <span class="hljs-keyword">this</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-24">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-24">&#182;</a>
+              </div>
+              <p>Updates this element with new content, replacing any old content. The new content may be HTML text, or a DOM
+element, or an ElementWrapper, or null (to remove the body of the element).</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attribute">update</span>: <span class="hljs-function"><span class="hljs-params">(content)</span> -&gt;</span>
+      <span class="hljs-property">@$</span>.empty()
+
+      <span class="hljs-keyword">if</span> content
+        <span class="hljs-property">@$</span>.append (convertContent content)
+
+      <span class="hljs-keyword">return</span> <span class="hljs-keyword">this</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-25">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-25">&#182;</a>
+              </div>
+              <p>Appends new content (Element, ElementWrapper, or HTML markup string) to the body of the element.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attribute">append</span>: <span class="hljs-function"><span class="hljs-params">(content)</span> -&gt;</span>
+      <span class="hljs-property">@$</span>.append (convertContent content)
+
+      <span class="hljs-keyword">return</span> <span class="hljs-keyword">this</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-26">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-26">&#182;</a>
+              </div>
+              <p>Prepends new content (Element, ElementWrapper, or HTML markup string) to the body of the element.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attribute">prepend</span>: <span class="hljs-function"><span class="hljs-params">(content)</span> -&gt;</span>
+      <span class="hljs-property">@$</span>.prepend (convertContent content)
+
+      <span class="hljs-keyword">return</span> <span class="hljs-keyword">this</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-27">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-27">&#182;</a>
+              </div>
+              <p>Inserts new content (Element, ElementWrapper, or HTML markup string) into the DOM immediately before
+this ElementWrapper’s element.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attribute">insertBefore</span>: <span class="hljs-function"><span class="hljs-params">(content)</span> -&gt;</span>
+      <span class="hljs-property">@$</span>.before (convertContent content)
+
+      <span class="hljs-keyword">return</span> <span class="hljs-keyword">this</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-28">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-28">&#182;</a>
+              </div>
+              <p>Inserts new content (Element, ElementWrapper, or HTML markup string) into the DOM immediately after
+this ElementWrapper’s element.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attribute">insertAfter</span>: <span class="hljs-function"><span class="hljs-params">(content)</span> -&gt;</span>
+      <span class="hljs-property">@$</span>.after (convertContent content)
+
+      <span class="hljs-keyword">return</span> <span class="hljs-keyword">this</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-29">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-29">&#182;</a>
+              </div>
+              <p>Finds the first child element that matches the CSS selector, wrapped as an ElementWrapper.
+Returns null if not found.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attribute">findFirst</span>: <span class="hljs-function"><span class="hljs-params">(selector)</span> -&gt;</span>
+      match = <span class="hljs-property">@$</span>.find selector
+
+      <span class="hljs-keyword">if</span> match.length</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-30">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-30">&#182;</a>
+              </div>
+              <p>At least one element was matched, just keep the first</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>        <span class="hljs-keyword">new</span> ElementWrapper match.first()
+      <span class="hljs-keyword">else</span>
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">null</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-31">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-31">&#182;</a>
+              </div>
+              <p>Finds <em>all</em> child elements matching the CSS selector, returning them
+as an array of ElementWrappers.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attribute">find</span>: <span class="hljs-function"><span class="hljs-params">(selector)</span> -&gt;</span>
+      matches = <span class="hljs-property">@$</span>.find selector
+
+      <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> [<span class="hljs-number">0.</span>..matches.length]
+        <span class="hljs-keyword">new</span> ElementWrapper matches.eq i</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-32">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-32">&#182;</a>
+              </div>
+              <p>Find the first container element that matches the selector (wrapped as an ElementWrapper),
+or returns null.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attribute">findParent</span>: <span class="hljs-function"><span class="hljs-params">(selector)</span> -&gt;</span>
+      parents = <span class="hljs-property">@$</span>.parents selector
+
+      <span class="hljs-keyword">return</span> <span class="hljs-literal">null</span> <span class="hljs-keyword">unless</span> parents.length
+
+      <span class="hljs-keyword">new</span> ElementWrapper parents.eq(<span class="hljs-number">0</span>)</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-33">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-33">&#182;</a>
+              </div>
+              <p>Returns this ElementWrapper if it matches the selector; otherwise, returns the first container element (as an ElementWrapper)
+that matches the selector. Returns null if no container element matches.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attribute">closest</span>: <span class="hljs-function"><span class="hljs-params">(selector)</span> -&gt;</span>
+      match = <span class="hljs-property">@$</span>.closest selector
+
+      <span class="hljs-keyword">switch</span>
+        <span class="hljs-keyword">when</span> match.length <span class="hljs-keyword">is</span> <span class="hljs-number">0</span> <span class="hljs-keyword">then</span> <span class="hljs-keyword">return</span> <span class="hljs-literal">null</span>
+        <span class="hljs-keyword">when</span> match[<span class="hljs-number">0</span>] <span class="hljs-keyword">is</span> <span class="hljs-property">@element</span> <span class="hljs-keyword">then</span> <span class="hljs-keyword">return</span> <span class="hljs-keyword">this</span>
+        <span class="hljs-keyword">else</span> <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> ElementWrapper match</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-34">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-34">&#182;</a>
+              </div>
+              <p>Returns an ElementWrapper for this element’s containing element.
+Returns null if this element has no parent (either because this element is the document object, or
+because this element is not yet attached to the DOM).</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attribute">parent</span>: <span class="hljs-function">-&gt;</span>
+      parent = <span class="hljs-property">@$</span>.parent()
+
+      <span class="hljs-keyword">return</span> <span class="hljs-literal">null</span> <span class="hljs-keyword">unless</span> parent.length
+      <span class="hljs-keyword">new</span> ElementWrapper parent</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-35">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-35">&#182;</a>
+              </div>
+              <p>Returns an array of all the immediate child elements of this element, as ElementWrappers.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attribute">children</span>: <span class="hljs-function">-&gt;</span>
+      children = <span class="hljs-property">@$</span>.children()
+
+      <span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> [<span class="hljs-number">0.</span>..children.length]
+        <span class="hljs-keyword">new</span> ElementWrapper children.eq i</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-36">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-36">&#182;</a>
+              </div>
+              <p>Returns true if this element is visible, false otherwise. This does not check to see if all containers of the
+element are visible.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attribute">visible</span>: <span class="hljs-function">-&gt;</span>
+      <span class="hljs-property">@$</span>.css(<span class="hljs-string">"display"</span>) <span class="hljs-keyword">isnt</span> <span class="hljs-string">"none"</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-37">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-37">&#182;</a>
+              </div>
+              <p>Returns true if this element is visible, and all parent elements are also visible, up to the document body.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attribute">deepVisible</span>: <span class="hljs-function">-&gt;</span>
+      element = <span class="hljs-keyword">this</span>.element
+      element.offsetWidth &gt; <span class="hljs-number">0</span> &amp;&amp; element.offsetHeight &gt; <span class="hljs-number">0</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-38">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-38">&#182;</a>
+              </div>
+              <p>Fires a named event, passing an optional <em>memo</em> object to event handler functions. This must support
+common native events (exact list TBD), as well as custom events (in Prototype, custom events must have
+a prefix that ends with a colon).</p>
+<ul>
+<li>eventName - name of event to trigger on the wrapped Element</li>
+<li>memo - optional value assocated with the event; available as WrappedeEvent.memo in event handler functions (must
+be null for native events). The memo, when provided, should be an object; it is an error if it is a string or other
+non-object type..</li>
+</ul>
+<p>Returns true if the event fully executed, or false if the event was canceled.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attribute">trigger</span>: <span class="hljs-function"><span class="hljs-params">(eventName, memo)</span> -&gt;</span>
+      <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> Error <span class="hljs-string">"Attempt to trigger event with null event name"</span> <span class="hljs-keyword">unless</span> eventName?
+
+      <span class="hljs-keyword">unless</span> (_.isNull memo) <span class="hljs-keyword">or</span> (_.isObject memo) <span class="hljs-keyword">or</span> (_.isUndefined memo)
+        <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> Error <span class="hljs-string">"Event memo may be null or an object, but not a simple type."</span>
+
+      jqEvent = $.Event eventName
+
+      <span class="hljs-property">@$</span>.trigger jqEvent, memo
+
+      <span class="hljs-keyword">return</span> <span class="hljs-keyword">not</span> jqEvent.isImmediatePropagationStopped()</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-39">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-39">&#182;</a>
+              </div>
+              <p>With no parameters, returns the current value of the element (which must be a form control element, such as <code>&lt;input&gt;</code> or
+<code>&lt;textarea&gt;</code>). With one parameter, updates the field’s value, and returns the previous value. The underlying
+foundation is responsible for mapping this correctly based on the type of control element.
+TODO: Define behavior for multi-named elements, such as <code>&lt;select&gt;</code>.</p>
+<ul>
+<li>newValue - (optional) new value for field</li>
+</ul>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attribute">value</span>: <span class="hljs-function"><span class="hljs-params">(newValue)</span> -&gt;</span>
+      current = <span class="hljs-property">@$</span>.val()
+
+      <span class="hljs-keyword">if</span> arguments.length &gt; <span class="hljs-number">0</span>
+        <span class="hljs-property">@$</span>.val newValue
+      <span class="hljs-keyword">return</span> current</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-40">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-40">&#182;</a>
+              </div>
+              <p>Returns true if element is a checkbox and is checked</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attribute">checked</span>: <span class="hljs-function">-&gt;</span>
+      <span class="hljs-property">@element</span>.checked</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-41">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-41">&#182;</a>
+              </div>
+              <p>Stores or retrieves meta-data on the element. With one parameter, the current value for the name
+is returned (or undefined). With two parameters, the meta-data is updated and the previous value returned.
+For Prototype, the meta data is essentially empty (except, perhaps, for some internal keys used to store
+event handling information).  For jQuery, the meta data may be initialized from data- attributes.</p>
+<ul>
+<li>name - name of meta-data value to store or retrieve</li>
+<li>value - (optional) new value for meta-data</li>
+</ul>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attribute">meta</span>: <span class="hljs-function"><span class="hljs-params">(name, value)</span> -&gt;</span>
+      current = <span class="hljs-property">@$</span>.data name
+
+      <span class="hljs-keyword">if</span> arguments.length &gt; <span class="hljs-number">1</span>
+        <span class="hljs-property">@$</span>.data name, value
+      <span class="hljs-keyword">return</span> current</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-42">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-42">&#182;</a>
+              </div>
+              <p>Adds an event handler for one or more events.</p>
+<ul>
+<li>events - one or more event names, separated by spaces</li>
+<li>match - optional: CSS expression used as a filter; only events that bubble
+up to the wrapped element from an originating element that matches the CSS expression
+will invoke the handler.</li>
+<li>handler - function invoked; the function is passed an <code>EventWrapper</code> object, and the
+context (<code>this</code>) is the <code>ElementWrapper</code> for the matched element.</li>
+</ul>
+<p>Returns a function of no parameters that removes any added handlers.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attribute">on</span>: <span class="hljs-function"><span class="hljs-params">(events, match, handler)</span> -&gt;</span>
+      exports.<span class="hljs-literal">on</span> <span class="hljs-property">@element</span>, events, match, handler
+      <span class="hljs-keyword">return</span> <span class="hljs-keyword">this</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-43">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-43">&#182;</a>
+              </div>
+              <p>Returns the text of the element (and its children).</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attribute">text</span>: <span class="hljs-function">-&gt;</span>
+      <span class="hljs-property">@$</span>.text()</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-44">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-44">&#182;</a>
+              </div>
+              <p>Wrapper around the <code>jqXHR</code> object</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>  <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">RequestWrapper</span></span>
+
+    <span class="hljs-attribute">constructor</span>: <span class="hljs-function"><span class="hljs-params">(<span class="hljs-property">@jqxhr</span>)</span> -&gt;</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-45">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-45">&#182;</a>
+              </div>
+              <p>Abort a running ajax request</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attribute">abort</span>: <span class="hljs-function">-&gt;</span> <span class="hljs-property">@jqxhr</span>.abort()</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-46">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-46">&#182;</a>
+              </div>
+              <p>Wrapper around the <code>jqXHR</code> object</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>  <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ResponseWrapper</span></span>
+
+    <span class="hljs-attribute">constructor</span>: <span class="hljs-function"><span class="hljs-params">(<span class="hljs-property">@jqxhr</span>, data)</span> -&gt;</span>
+
+      <span class="hljs-property">@status</span> = <span class="hljs-property">@jqxhr</span>.status
+      <span class="hljs-property">@statusText</span> = <span class="hljs-property">@jqxhr</span>.statusText
+      <span class="hljs-property">@json</span> = data <span class="hljs-comment"># Mostly right?  Need a content type check?</span>
+      <span class="hljs-property">@text</span> = <span class="hljs-property">@jqxhr</span>.responseText</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-47">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-47">&#182;</a>
+              </div>
+              <p>Retrieves a response header by name</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attribute">header</span>: <span class="hljs-function"><span class="hljs-params">(name)</span> -&gt;</span>
+      <span class="hljs-property">@jqxhr</span>.getResponseHeader name</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-48">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-48">&#182;</a>
+              </div>
+              <p>Used to track how many active Ajax requests are currently in-process. This is incremented
+when an Ajax request is started, and decremented when an Ajax request completes or fails.
+The body attribute <code>data-ajax-active</code> is set to the number of active Ajax requests, whenever the
+count changes. This only applies to Ajax requests that are filtered through the t5/core/dom API;
+other libraries (including RequireJS) which bypass this API are not counted.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>
+  activeAjaxCount = <span class="hljs-number">0</span>
+<span class="hljs-function">
+  <span class="hljs-title">adjustAjaxCount</span> = <span class="hljs-params">(delta)</span> -&gt;</span>
+    activeAjaxCount += delta
+
+    exports.body.attr <span class="hljs-string">"data-ajax-active"</span>, activeAjaxCount</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-49">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-49">&#182;</a>
+              </div>
+              <p>Performs an asynchronous Ajax request, invoking callbacks when it completes.</p>
+<p>This is very low level; most code will want to go through the <code>t5/core/ajax</code> module instead,
+which adds better handling of exceptions and failures, and handles Tapestry’s partial page
+render reponse keys.</p>
+<ul>
+<li>options.method - “post”, “get”, etc., default: “post”.</li>
+<li>options.contentType - request content, defaults to “application/x-www-form-urlencoded”</li>
+<li>options.data - optional, additional key/value pairs (for the default content type)</li>
+<li>options.headers - optional, additional key/value pairs to be added to the request headers.</li>
+<li>options.success - handler to invoke on success. Passed the ResponseWrapper object.
+Default does nothing.</li>
+<li>options.failure - handler to invoke on failure (server responds with a non-2xx code).
+Passed the response. Default will throw the exception</li>
+<li>options.exception - handler to invoke when an exception occurs (often means the server is unavailable).
+Passed the exception. Default will generate an exception message and throw an <code>Error</code>.
+Note: not really supported under jQuery, a hold-over from Prototype.
+Returns the module’s exports</li>
+</ul>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre><span class="hljs-function">  <span class="hljs-title">ajaxRequest</span> = <span class="hljs-params">(url, options = {})</span> -&gt;</span>
+    jqxhr = $.ajax
+      <span class="hljs-attribute">url</span>: url
+      <span class="hljs-attribute">type</span>: options.method?.toUpperCase() <span class="hljs-keyword">or</span> <span class="hljs-string">"POST"</span>
+      <span class="hljs-attribute">contentType</span>: options.contentType
+      <span class="hljs-attribute">traditional</span>: <span class="hljs-literal">true</span>
+      <span class="hljs-attribute">data</span>: options.data
+      <span class="hljs-attribute">headers</span>: options.headers <span class="hljs-keyword">or</span> {}</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-50">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-50">&#182;</a>
+              </div>
+              <p>jQuery doesn’t have the equivalent of Protoype’s onException</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>      <span class="hljs-attribute">error</span>: <span class="hljs-function"><span class="hljs-params">(jqXHR, textStatus, errorThrown)</span> -&gt;</span>
+        adjustAjaxCount -<span class="hljs-number">1</span>
+
+        <span class="hljs-keyword">return</span> <span class="hljs-keyword">if</span> textStatus <span class="hljs-keyword">is</span> <span class="hljs-string">"abort"</span>
+        message = <span class="hljs-string">"Request to <span class="hljs-subst">#{url}</span> failed with status <span class="hljs-subst">#{textStatus}</span>"</span>
+        text = jqXHR.statusText
+        <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> _.isEmpty text
+          message += <span class="hljs-string">" -- <span class="hljs-subst">#{text}</span>"</span>
+        message += <span class="hljs-string">"."</span>
+
+        <span class="hljs-keyword">if</span> options.failure
+          options.failure (<span class="hljs-keyword">new</span> ResponseWrapper jqXHR), message
+        <span class="hljs-keyword">else</span>
+          <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> Error message
+
+        <span class="hljs-keyword">return</span>
+
+      <span class="hljs-attribute">success</span>: <span class="hljs-function"><span class="hljs-params">(data, textStatus, jqXHR)</span> -&gt;</span>
+
+        adjustAjaxCount -<span class="hljs-number">1</span>
+
+        options.success <span class="hljs-keyword">and</span> options.success(<span class="hljs-keyword">new</span> ResponseWrapper jqXHR, data)
+        <span class="hljs-keyword">return</span>
+
+    adjustAjaxCount +<span class="hljs-number">1</span>
+
+    <span class="hljs-keyword">new</span> RequestWrapper jqxhr
+
+  scanners = <span class="hljs-literal">null</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-51">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-51">&#182;</a>
+              </div>
+              <p>Sets up a scanner callback; this is used to perfom one-time setup of elements
+that match a particular CSS selector. The callback is passed each element that
+matches the selector. The callback is expected to modify the element so that it does not
+match future selections caused by zone updates, typically by removing the CSS class or data- attribute
+referenced by the selector.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre><span class="hljs-function">  <span class="hljs-title">scanner</span> = <span class="hljs-params">(selector, callback)</span> -&gt;</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-52">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-52">&#182;</a>
+              </div>
+              <p>Define a function that scans some root element (the body initially; later an updated Zone)</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre><span class="hljs-function">    <span class="hljs-title">scan</span> = <span class="hljs-params">(root)</span> -&gt;</span>
+      callback el <span class="hljs-keyword">for</span> el <span class="hljs-keyword">in</span> root.find selector
+      <span class="hljs-keyword">return</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-53">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-53">&#182;</a>
+              </div>
+              <p>Do it once immediately:</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>
+    scan exports.body</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-54">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-54">&#182;</a>
+              </div>
+              <p>Lazily set up a single event handler for running any added scanners.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>
+    <span class="hljs-keyword">if</span> scanners <span class="hljs-keyword">is</span> <span class="hljs-literal">null</span>
+      scanners = []
+      exports.body.<span class="hljs-literal">on</span> events.initializeComponents, <span class="hljs-function">-&gt;</span>
+        f <span class="hljs-keyword">this</span> <span class="hljs-keyword">for</span> f <span class="hljs-keyword">in</span> scanners
+        <span class="hljs-keyword">return</span>
+
+    scanners.push scan
+
+    <span class="hljs-keyword">return</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-55">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-55">&#182;</a>
+              </div>
+              <p>The main export is a function that wraps a DOM element as an ElementWrapper; additional functions are attached as
+properties.</p>
+<ul>
+<li>element - a DOM element, or a string id of a DOM element</li>
+</ul>
+<p>Returns the ElementWrapper, or null if no element with the id exists</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>  exports = wrapElement = <span class="hljs-function"><span class="hljs-params">(element)</span> -&gt;</span>
+    <span class="hljs-keyword">if</span> _.isString element
+      element = <span class="hljs-built_in">document</span>.getElementById element
+      <span class="hljs-keyword">return</span> <span class="hljs-literal">null</span> <span class="hljs-keyword">unless</span> element
+    <span class="hljs-keyword">else</span>
+      <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> Error <span class="hljs-string">"Attempt to wrap a null DOM element"</span> <span class="hljs-keyword">unless</span> element</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-56">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-56">&#182;</a>
+              </div>
+              <p>Assume the object is a DOM element, document or window; something that is compatible with the
+jQuery API (especially with respect to events).</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-keyword">new</span> ElementWrapper ($ element)</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-57">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-57">&#182;</a>
+              </div>
+              <p>Creates a new element, detached from the DOM.</p>
+<ul>
+<li>elementName - (string) name of element to create, if ommitted, then “div”</li>
+<li>attributes - (object) attributes to apply to the created element (may be omitted)</li>
+<li>body - (string) content for the new element, may be omitted for no body</li>
+</ul>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre><span class="hljs-function">  <span class="hljs-title">createElement</span> = <span class="hljs-params">(elementName, attributes, body)</span> -&gt;</span>
+
+    <span class="hljs-keyword">if</span> _.isObject elementName
+      body = attributes
+      attributes = elementName
+      elementName = <span class="hljs-literal">null</span>
+
+    <span class="hljs-keyword">if</span> _.isString attributes
+      body = attributes
+      attributes = <span class="hljs-literal">null</span>
+
+    element = wrapElement <span class="hljs-built_in">document</span>.createElement (elementName <span class="hljs-keyword">or</span> <span class="hljs-string">"div"</span>)
+
+    <span class="hljs-keyword">if</span> attributes
+      element.attr attributes
+
+    <span class="hljs-keyword">if</span> body
+      element.update body
+
+    <span class="hljs-keyword">return</span> element</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-58">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-58">&#182;</a>
+              </div>
+              <p>Returns the value of a given data attribute as an object.
+The “data-“ prefix is added automatically.
+element - (object) HTML dom element
+attribute - (string) name of the data attribute without the “data-“ prefix.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre><span class="hljs-function">  <span class="hljs-title">getDataAttributeAsObject</span> = <span class="hljs-params">(element, attribute)</span> -&gt;</span>
+
+    value = $(element).data(attribute)</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-59">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-59">&#182;</a>
+              </div>
+              <p>Returns the URL of a component event based on its name and an optional element
+or null if the event information is not found. When the element isn’t passed
+or it’s null, the event data is taken from the <body> element.</p>
+<ul>
+<li>eventName - (string) name of the component event</li>
+<li>element - (object) HTML DOM element to be used as the beginning of the event data search. Optional.</li>
+</ul>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre><span class="hljs-function">  <span class="hljs-title">getEventUrl</span> = <span class="hljs-params">(eventName, element)</span> -&gt;</span>
+
+    <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> (eventName?)
+      <span class="hljs-keyword">throw</span> <span class="hljs-string">'dom.getEventUrl: the eventName parameter cannot be null'</span>
+
+    <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> _.isString eventName
+      <span class="hljs-keyword">throw</span> <span class="hljs-string">'dom.getEventUrl: the eventName parameter should be a string'</span>
+
+    eventName = eventName.toLowerCase()
+
+    <span class="hljs-keyword">if</span> element <span class="hljs-keyword">is</span> <span class="hljs-literal">null</span>
+      element = <span class="hljs-built_in">document</span>.body
+    <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> element <span class="hljs-keyword">instanceof</span> ElementWrapper
+      element = element.element;
+    <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> element.jquery?
+      element = element[<span class="hljs-number">0</span>];</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-60">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-60">&#182;</a>
+              </div>
+              <p>Look for event data in itself first, then in the preceding siblings
+if not found</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    url = <span class="hljs-literal">null</span>
+
+    <span class="hljs-keyword">while</span> <span class="hljs-keyword">not</span> url? <span class="hljs-keyword">and</span> element.previousElementSibling?
+      data = getDataAttributeAsObject(element, <span class="hljs-string">'component-events'</span>)
+      url = data?[eventName]?.url
+      element = element.previousElementSibling
+
+    <span class="hljs-keyword">if</span> <span class="hljs-keyword">not</span> url?</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-61">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-61">&#182;</a>
+              </div>
+              <p>Look at parent elements recursively</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>      <span class="hljs-keyword">while</span> <span class="hljs-keyword">not</span> url? <span class="hljs-keyword">and</span> element.parentElement?
+        data = getDataAttributeAsObject(element, <span class="hljs-string">'component-events'</span>)
+        url = data?[eventName]?.url
+        element = element.parentElement;
+    
+    <span class="hljs-keyword">return</span> url;
+
+  _.extend exports,
+  
+    <span class="hljs-attribute">getEventUrl</span>: getEventUrl
+    
+    <span class="hljs-attribute">wrap</span>: wrapElement
+
+    <span class="hljs-attribute">create</span>: createElement
+
+    <span class="hljs-attribute">ajaxRequest</span>: ajaxRequest</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-62">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-62">&#182;</a>
+              </div>
+              <p>Used to add an event handler to an element (possibly from elements below it in the hierarchy).</p>
+<ul>
+<li>selector - CSS selector used to select elements to attach handler to; alternately,
+a single DOM element, or an array of DOM elements. The document is considered an element
+for these purposes.</li>
+<li>events - one or more event names, separated by spaces</li>
+<li>match - optional: CSS expression used as a filter; only events that bubble</li>
+<li>up to a selected element from an originating element that matches the CSS expression
+will invoke the handler.</li>
+<li>handler - function invoked; the function is passed an <code>EventWrapper</code> object, and the context (<code>this</code>)
+is the <code>ElementWrapper</code> for the matched element</li>
+</ul>
+<p>Returns a function of no parameters that removes any added handlers.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attribute">on</span>: <span class="hljs-function"><span class="hljs-params">(selector, events, match, handler)</span> -&gt;</span>
+      <span class="hljs-keyword">unless</span> handler?
+        handler = match
+        match = <span class="hljs-literal">null</span>
+
+      elements = $ selector
+      onevent elements, events, match, handler</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-63">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-63">&#182;</a>
+              </div>
+              <p>onDocument() is used to add an event handler to the document object; this is used
+for global (or default) handlers.
+Returns a function of no parameters that removes any added handlers.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attribute">onDocument</span>: <span class="hljs-function"><span class="hljs-params">(events, match, handler)</span> -&gt;</span>
+      exports.<span class="hljs-literal">on</span> <span class="hljs-built_in">document</span>, events, match, handler</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-64">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-64">&#182;</a>
+              </div>
+              <p>Returns a wrapped version of the document.body element. Because all Tapestry JavaScript occurs
+inside a block at the end of the document, inside the <code>&lt;body</code>&gt; element, it is assumed that
+it is always safe to get the body.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-attribute">body</span>: wrapElement <span class="hljs-built_in">document</span>.body
+
+    <span class="hljs-attribute">scanner</span>: scanner
+
+  <span class="hljs-keyword">return</span> exports</pre></div></div>
+            
+        </li>
+        
+    </ul>
+  </div>
+</body>
+</html>

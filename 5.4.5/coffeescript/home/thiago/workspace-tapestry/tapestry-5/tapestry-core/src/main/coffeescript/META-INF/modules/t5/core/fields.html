@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+  <title>fields.coffee</title>
+  <meta http-equiv="content-type" content="text/html; charset=UTF-8">
+  <meta name="viewport" content="width=device-width, target-densitydpi=160dpi, initial-scale=1.0; maximum-scale=1.0; user-scalable=0;">
+  <link rel="stylesheet" media="all" href="../../../../../../../../../../../../docco.css" />
+</head>
+<body>
+  <div id="container">
+    <div id="background"></div>
+    
+      <ul id="jump_to">
+        <li>
+          <a class="large" href="javascript:void(0);">Jump To &hellip;</a>
+          <a class="small" href="javascript:void(0);">+</a>
+          <div id="jump_wrapper">
+          <div id="jump_page_wrapper">
+            <div id="jump_page">
+              
+                
+                <a class="source" href="beanvalidator-validation.html">beanvalidator-validation.coffee</a>
+              
+                
+                <a class="source" href="t5-core-dom-jquery.html">
+                  t5-core-dom-jquery.coffee
+                </a>
+              
+                
+                <a class="source" href="t5-core-dom-prototype.html">
+                  t5-core-dom-prototype.coffee
+                </a>
+              
+                
+                <a class="source" href="ajax.html">
+                  ajax.coffee
+                </a>
+              
+                
+                <a class="source" href="ajaxformloop.html">
+                  ajaxformloop.coffee
+                </a>
+              
+                
+                <a class="source" href="alert.html">
+                  alert.coffee
+                </a>
+              
+                
+                <a class="source" href="autocomplete.html">
+                  autocomplete.coffee
+                </a>
+              
+                
+                <a class="source" href="bootstrap.html">
+                  bootstrap.coffee
+                </a>
+              
+                
+                <a class="source" href="confirm-click.html">
+                  confirm-click.coffee
+                </a>
+              
+                
+                <a class="source" href="console.html">
+                  console.coffee
+                </a>
+              
+                
+                <a class="source" href="datefield.html">
+                  datefield.coffee
+                </a>
+              
+                
+                <a class="source" href="events.html">
+                  events.coffee
+                </a>
+              
+                
+                <a class="source" href="exception-display.html">
+                  exception-display.coffee
+                </a>
+              
+                
+                <a class="source" href="exception-frame.html">
+                  exception-frame.coffee
+                </a>
+              
+                
+                <a class="source" href="fields.html">
+                  fields.coffee
+                </a>
+              
+                
+                <a class="source" href="form-fragment.html">
+                  form-fragment.coffee
+                </a>
+              
+                
+                <a class="source" href="forms.html">
+                  forms.coffee
+                </a>
+              
+                
+                <a class="source" href="init.html">
+                  init.coffee
+                </a>
+              
+                
+                <a class="source" href="localdate.html">
+                  localdate.coffee
+                </a>
+              
+                
+                <a class="source" href="messages.html">
+                  messages.coffee
+                </a>
+              
+                
+                <a class="source" href="moment.html">
+                  moment.coffee
+                </a>
+              
+                
+                <a class="source" href="pageinit.html">
+                  pageinit.coffee
+                </a>
+              
+                
+                <a class="source" href="palette.html">
+                  palette.coffee
+                </a>
+              
+                
+                <a class="source" href="select.html">
+                  select.coffee
+                </a>
+              
+                
+                <a class="source" href="time-interval.html">
+                  time-interval.coffee
+                </a>
+              
+                
+                <a class="source" href="tree.html">
+                  tree.coffee
+                </a>
+              
+                
+                <a class="source" href="utils.html">
+                  utils.coffee
+                </a>
+              
+                
+                <a class="source" href="validation.html">
+                  validation.coffee
+                </a>
+              
+                
+                <a class="source" href="zone-refresh.html">
+                  zone-refresh.coffee
+                </a>
+              
+                
+                <a class="source" href="zone.html">
+                  zone.coffee
+                </a>
+              
+            </div>
+          </div>
+        </li>
+      </ul>
+    
+    <ul class="sections">
+        
+          <li id="title">
+              <div class="annotation">
+                  <h1>fields.coffee</h1>
+              </div>
+          </li>
+        
+        
+        
+        <li id="section-1">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-1">&#182;</a>
+              </div>
+              <p>Copyright 2012-2013 The Apache Software Foundation</p>
+<p>Licensed under the Apache License, Version 2.0 (the “License”);
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at</p>
+<pre><code>http:<span class="hljs-comment">#www.apache.org/licenses/LICENSE-2.0</span></code></pre><p>Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an “AS IS” BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.</p>
+
+            </div>
+            
+        </li>
+        
+        
+        <li id="section-2">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-2">&#182;</a>
+              </div>
+              <h2 id="t5-core-fields">t5/core/fields</h2>
+<p>Module for logic relating to form input fields (input, select, textarea); specifically
+presenting validation errors and perfoming input validation when necessary.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>define [<span class="hljs-string">"underscore"</span>, <span class="hljs-string">"./events"</span>, <span class="hljs-string">"./dom"</span>, <span class="hljs-string">"./utils"</span>, <span class="hljs-string">"./forms"</span>],
+  <span class="hljs-function"><span class="hljs-params">(_, events, dom, utils)</span> -&gt;</span>
+<span class="hljs-function">
+    <span class="hljs-title">ensureFieldId</span> = <span class="hljs-params">(field)</span> -&gt;</span>
+      fieldId = field.attr <span class="hljs-string">"id"</span>
+
+      <span class="hljs-keyword">unless</span> fieldId
+        fieldId = _.uniqueId <span class="hljs-string">"field"</span>
+        field.attr <span class="hljs-string">"id"</span>, fieldId
+
+      <span class="hljs-keyword">return</span> fieldId</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-3">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-3">&#182;</a>
+              </div>
+              <p>Finds any <code>.help-block</code> used for presenting errors for the provided field.
+Returns the found block(s) as an array of ElementWrapper. Returns null
+if no blocks can be found.</p>
+<p>Normally, you would expect just a single help block for a field, but in some cases,
+such as to support responsive layout, there will be multiple help blocks for a single field.</p>
+<ul>
+<li>field - element wrapper for the field</li>
+</ul>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre><span class="hljs-function">    <span class="hljs-title">findHelpBlocks</span> = <span class="hljs-params">(field)</span> -&gt;</span>
+      fieldId = field.attr <span class="hljs-string">"id"</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-4">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-4">&#182;</a>
+              </div>
+              <p>When the field has an id (the normal case!), search the body for
+the matching help blocks.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>      <span class="hljs-keyword">if</span> fieldId
+        blocks = dom.body.find <span class="hljs-string">"[data-error-block-for='<span class="hljs-subst">#{fieldId}</span>']"</span>
+
+        <span class="hljs-keyword">return</span> blocks <span class="hljs-keyword">if</span> blocks.length &gt; <span class="hljs-number">0</span>
+      <span class="hljs-keyword">else</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-5">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-5">&#182;</a>
+              </div>
+              <p>Assign a unique (hopefully!) client id for the field, which will be
+used to link the field and the new help-block together.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>        fieldId = ensureFieldId field</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-6">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-6">&#182;</a>
+              </div>
+              <p>Not found by id, but see if an empty placeholder was provided within
+the same .form-group.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>
+      group = field.findParent <span class="hljs-string">".form-group"</span>
+
+      <span class="hljs-keyword">return</span> <span class="hljs-literal">null</span> <span class="hljs-keyword">unless</span> group</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-7">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-7">&#182;</a>
+              </div>
+              <p>This happens less often, now that the Errors component ensures (at render time)
+a fieldId and a data-error-block-for element. Even so, sometimes a template
+will just contain a div.help-block[data-presentation=error]</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>      block = group.findFirst <span class="hljs-string">"[data-presentation=error]"</span>
+
+      <span class="hljs-keyword">if</span> block
+        block.attr <span class="hljs-string">"data-error-block-for"</span>, fieldId
+        <span class="hljs-keyword">return</span> [block]</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-8">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-8">&#182;</a>
+              </div>
+              <p>Not found, so perhaps it will be created dynamically.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>      <span class="hljs-keyword">return</span> <span class="hljs-literal">null</span>
+<span class="hljs-function">
+    <span class="hljs-title">createHelpBlock</span> = <span class="hljs-params">(field)</span> -&gt;</span>
+      fieldId = ensureFieldId field</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-9">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-9">&#182;</a>
+              </div>
+              <p>No containing group … this is a problem, probably an old 5.3 application upgraded to 5.4
+or beyond.  Place the block just after the field.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>
+      container = field.parent()
+
+      block = dom.create "p",
+        class: "help-block"
+        "data-error-block-for": fieldId</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-10">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-10">&#182;</a>
+              </div>
+              <p>The .input-group selectors are used to attach buttons or markers to the field.
+In which case, the help block can go after the group instead.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>      <span class="hljs-keyword">if</span> container.hasClass(<span class="hljs-string">"input-group"</span>)
+        container.insertAfter block
+      <span class="hljs-keyword">else</span>
+        field.insertAfter block
+
+      <span class="hljs-keyword">return</span> block
+<span class="hljs-function">
+    <span class="hljs-title">showValidationError</span> = <span class="hljs-params">(id, message)</span> -&gt;</span>
+      dom.wrap(id).trigger events.field.showValidationError, { message }
+<span class="hljs-function">
+    <span class="hljs-title">collectOptionValues</span> = <span class="hljs-params">(wrapper)</span> -&gt;</span>
+      _.pluck wrapper.element.options, <span class="hljs-string">"value"</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-11">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-11">&#182;</a>
+              </div>
+              <p>Default registrations:</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>
+    dom.onDocument events.field.inputValidation, <span class="hljs-function"><span class="hljs-params">(event, formMemo)</span> -&gt;</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-12">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-12">&#182;</a>
+              </div>
+              <p>Fields that are disbled, or not visible to the user are not subject to
+validation. Typically, a field will only be invisible due to the
+core/FormFragment component.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>      <span class="hljs-keyword">return</span> <span class="hljs-keyword">if</span> @element.disabled <span class="hljs-keyword">or</span> (<span class="hljs-keyword">not</span> @deepVisible())
+
+      failure = <span class="hljs-literal">false</span>
+
+      fieldValue =
+        <span class="hljs-keyword">if</span> (@attr <span class="hljs-string">"data-value-mode"</span>) <span class="hljs-keyword">is</span> <span class="hljs-string">"options"</span>
+          collectOptionValues <span class="hljs-keyword">this</span>
+        <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> @element.type <span class="hljs-keyword">is</span> <span class="hljs-string">"checkbox"</span>
+          @checked()
+        <span class="hljs-keyword">else</span>
+          @value()
+
+      memo = value: fieldValue
+<span class="hljs-function">
+      <span class="hljs-title">postEventTrigger</span> = =&gt;</span>
+        <span class="hljs-keyword">if</span> memo.error</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-13">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-13">&#182;</a>
+              </div>
+              <p>Assume the event handler displayed the message.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>          failure = <span class="hljs-literal">true</span>
+
+          <span class="hljs-keyword">if</span> _.isString memo.error
+
+            @trigger events.field.showValidationError, { message: memo.error }
+
+      @trigger events.field.optional, memo
+
+      postEventTrigger()
+
+      <span class="hljs-keyword">unless</span> failure <span class="hljs-keyword">or</span> (utils.isBlank memo.value)
+
+        @trigger events.field.translate, memo
+
+        postEventTrigger()
+
+        <span class="hljs-keyword">unless</span> failure
+            <span class="hljs-keyword">if</span> _.isUndefined memo.translated
+              memo.translated = memo.value
+
+            @trigger events.field.validate, memo
+
+            postEventTrigger()
+
+      <span class="hljs-keyword">if</span> failure
+        formMemo.error = <span class="hljs-literal">true</span>
+      <span class="hljs-keyword">else</span>
+        @trigger events.field.clearValidationError
+
+      <span class="hljs-keyword">return</span>
+
+    dom.onDocument events.field.clearValidationError, <span class="hljs-function">-&gt;</span>
+      blocks = exports.findHelpBlocks <span class="hljs-keyword">this</span>
+
+      <span class="hljs-keyword">for</span> block <span class="hljs-keyword">in</span> blocks <span class="hljs-keyword">or</span> []
+        block.hide().update(<span class="hljs-string">""</span>)
+        block.parent().removeClass <span class="hljs-string">"has-error"</span>
+
+      group = @findParent <span class="hljs-string">".form-group"</span>
+
+      group <span class="hljs-keyword">and</span> group.removeClass <span class="hljs-string">"has-error"</span>
+
+      <span class="hljs-keyword">return</span>
+
+    dom.onDocument events.field.showValidationError, <span class="hljs-function"><span class="hljs-params">(event, memo)</span> -&gt;</span>
+      blocks = exports.findHelpBlocks <span class="hljs-keyword">this</span>
+
+      <span class="hljs-keyword">unless</span> blocks
+        blocks = [exports.createHelpBlock <span class="hljs-keyword">this</span>]
+
+      <span class="hljs-keyword">for</span> block <span class="hljs-keyword">in</span> blocks
+        block.removeClass(<span class="hljs-string">"invisible"</span>).show().update(memo.message)</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-14">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-14">&#182;</a>
+              </div>
+              <p>Add “has-error” to the help-block’s immediate container; this assist with some layout issues
+where the help block can’t be under the same .form-group element as the field (more common
+with a horizontal form layout).</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>        block.parent().addClass(<span class="hljs-string">"has-error"</span>)
+
+      group = @findParent <span class="hljs-string">".form-group"</span>
+
+      container = group <span class="hljs-keyword">or</span> @parent().closest(<span class="hljs-string">":not(.input-group)"</span>)
+
+      container.addClass <span class="hljs-string">"has-error"</span>
+
+      <span class="hljs-keyword">return</span>
+
+    exports = {findHelpBlocks, createHelpBlock, showValidationError}</pre></div></div>
+            
+        </li>
+        
+    </ul>
+  </div>
+</body>
+</html>

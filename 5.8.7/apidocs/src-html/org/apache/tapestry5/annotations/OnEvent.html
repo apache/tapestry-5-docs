@@ -1,0 +1,145 @@
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+<title>Source code</title>
+<link rel="stylesheet" type="text/css" href="../../../../../stylesheet7.css" title="Style">
+</head>
+<body>
+<main role="main">
+<div class="sourceContainer">
+<pre><span class="sourceLineNo">001</span><a id="line.1">// Licensed under the Apache License, Version 2.0 (the "License");</a>
+<span class="sourceLineNo">002</span><a id="line.2">// you may not use this file except in compliance with the License.</a>
+<span class="sourceLineNo">003</span><a id="line.3">// You may obtain a copy of the License at</a>
+<span class="sourceLineNo">004</span><a id="line.4">//</a>
+<span class="sourceLineNo">005</span><a id="line.5">//     http://www.apache.org/licenses/LICENSE-2.0</a>
+<span class="sourceLineNo">006</span><a id="line.6">//</a>
+<span class="sourceLineNo">007</span><a id="line.7">// Unless required by applicable law or agreed to in writing, software</a>
+<span class="sourceLineNo">008</span><a id="line.8">// distributed under the License is distributed on an "AS IS" BASIS,</a>
+<span class="sourceLineNo">009</span><a id="line.9">// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</a>
+<span class="sourceLineNo">010</span><a id="line.10">// See the License for the specific language governing permissions and</a>
+<span class="sourceLineNo">011</span><a id="line.11">// limitations under the License.</a>
+<span class="sourceLineNo">012</span><a id="line.12"></a>
+<span class="sourceLineNo">013</span><a id="line.13">package org.apache.tapestry5.annotations;</a>
+<span class="sourceLineNo">014</span><a id="line.14"></a>
+<span class="sourceLineNo">015</span><a id="line.15">import org.apache.tapestry5.EventConstants;</a>
+<span class="sourceLineNo">016</span><a id="line.16">import org.apache.tapestry5.ioc.annotations.UseWith;</a>
+<span class="sourceLineNo">017</span><a id="line.17"></a>
+<span class="sourceLineNo">018</span><a id="line.18">import java.lang.annotation.Documented;</a>
+<span class="sourceLineNo">019</span><a id="line.19">import java.lang.annotation.ElementType;</a>
+<span class="sourceLineNo">020</span><a id="line.20">import java.lang.annotation.Retention;</a>
+<span class="sourceLineNo">021</span><a id="line.21">import java.lang.annotation.Target;</a>
+<span class="sourceLineNo">022</span><a id="line.22"></a>
+<span class="sourceLineNo">023</span><a id="line.23">import static java.lang.annotation.RetentionPolicy.RUNTIME;</a>
+<span class="sourceLineNo">024</span><a id="line.24">import static org.apache.tapestry5.ioc.annotations.AnnotationUseContext.*;</a>
+<span class="sourceLineNo">025</span><a id="line.25"></a>
+<span class="sourceLineNo">026</span><a id="line.26">/**</a>
+<span class="sourceLineNo">027</span><a id="line.27"> * Marks a method as a handler for a client side event. The handler method will be invoked when a component triggers an</a>
+<span class="sourceLineNo">028</span><a id="line.28"> * event. Filters on the type of event and on the originating component ensure that only the appropriate methods are</a>
+<span class="sourceLineNo">029</span><a id="line.29"> * invoked.</a>
+<span class="sourceLineNo">030</span><a id="line.30"> *</a>
+<span class="sourceLineNo">031</span><a id="line.31"> * Client events include a &lt;em&gt;context&lt;/em&gt; of one or more values. These context values are included in the action URI.</a>
+<span class="sourceLineNo">032</span><a id="line.32"> * The values are optionally supplied to the handler method as parameters. Automatic {@linkplain</a>
+<span class="sourceLineNo">033</span><a id="line.33"> * org.apache.tapestry5.ValueEncoder conversion} from string to the type of the actual parameter occur.</a>
+<span class="sourceLineNo">034</span><a id="line.34"> *</a>
+<span class="sourceLineNo">035</span><a id="line.35"> * Handlers may return a value. Returning a non-null value will abort the handling of the event, and will usually</a>
+<span class="sourceLineNo">036</span><a id="line.36"> * control the response sent to the client web browser. The details are somewhat specific to the type of event and the</a>
+<span class="sourceLineNo">037</span><a id="line.37"> * component involved.</a>
+<span class="sourceLineNo">038</span><a id="line.38"> *</a>
+<span class="sourceLineNo">039</span><a id="line.39"> * If a handler is not found within the originating component (or no handler aborts the event handling), then handlers</a>
+<span class="sourceLineNo">040</span><a id="line.40"> * within the containing component will be searched. This continues up the page hierarchy. In some cases, having no</a>
+<span class="sourceLineNo">041</span><a id="line.41"> * handlers (or no aborting handlers) is considered acceptible; in others, it is an error. Again, this is defined by the</a>
+<span class="sourceLineNo">042</span><a id="line.42"> * type of originating component, and the type of event.</a>
+<span class="sourceLineNo">043</span><a id="line.43"> *</a>
+<span class="sourceLineNo">044</span><a id="line.44"> * &lt;strong&gt;If you fail to provide filters on either component or event type, then your method will be invoked for all</a>
+<span class="sourceLineNo">045</span><a id="line.45"> * component events, possibly including events that bubble up from embedded sub-components. &lt;/strong&gt;</a>
+<span class="sourceLineNo">046</span><a id="line.46"> */</a>
+<span class="sourceLineNo">047</span><a id="line.47">@Target(ElementType.METHOD)</a>
+<span class="sourceLineNo">048</span><a id="line.48">@Retention(RUNTIME)</a>
+<span class="sourceLineNo">049</span><a id="line.49">@Documented</a>
+<span class="sourceLineNo">050</span><a id="line.50">@UseWith({COMPONENT,MIXIN,PAGE})</a>
+<span class="sourceLineNo">051</span><a id="line.51">public @interface OnEvent</a>
+<span class="sourceLineNo">052</span><a id="line.52">{</a>
+<span class="sourceLineNo">053</span><a id="line.53"></a>
+<span class="sourceLineNo">054</span><a id="line.54">    /**</a>
+<span class="sourceLineNo">055</span><a id="line.55">     * The event type to match. The handler will only be invoked if the client event type matches the value. The default</a>
+<span class="sourceLineNo">056</span><a id="line.56">     * value is "action".  Matching is case-insensitive.</a>
+<span class="sourceLineNo">057</span><a id="line.57">     *</a>
+<span class="sourceLineNo">058</span><a id="line.58">     * @see org.apache.tapestry5.EventConstants</a>
+<span class="sourceLineNo">059</span><a id="line.59">     */</a>
+<span class="sourceLineNo">060</span><a id="line.60">    String value() default EventConstants.ACTION;</a>
+<span class="sourceLineNo">061</span><a id="line.61"></a>
+<span class="sourceLineNo">062</span><a id="line.62">    /**</a>
+<span class="sourceLineNo">063</span><a id="line.63">     * The local id of the component from which the event originates. If not specified, then the default is to match any</a>
+<span class="sourceLineNo">064</span><a id="line.64">     * component. If an event from a component is not handled in the component's container, it is re-triggered inside</a>
+<span class="sourceLineNo">065</span><a id="line.65">     * the component's grand-container and will appear to originate from the container. Thus events that escape a</a>
+<span class="sourceLineNo">066</span><a id="line.66">     * component will appear to originate in the component's container, and so forth.</a>
+<span class="sourceLineNo">067</span><a id="line.67">     *</a>
+<span class="sourceLineNo">068</span><a id="line.68">     * Matching by component id is case insensitive.</a>
+<span class="sourceLineNo">069</span><a id="line.69">     */</a>
+<span class="sourceLineNo">070</span><a id="line.70">    String component() default "";</a>
+<span class="sourceLineNo">071</span><a id="line.71">}</a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</pre>
+</div>
+</main>
+</body>
+</html>

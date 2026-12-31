@@ -1,0 +1,142 @@
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+<title>Source code</title>
+<link rel="stylesheet" type="text/css" href="../../../../../stylesheet7.css" title="Style">
+</head>
+<body>
+<main role="main">
+<div class="sourceContainer">
+<pre><span class="sourceLineNo">001</span><a id="line.1">// Licensed under the Apache License, Version 2.0 (the "License");</a>
+<span class="sourceLineNo">002</span><a id="line.2">// you may not use this file except in compliance with the License.</a>
+<span class="sourceLineNo">003</span><a id="line.3">// You may obtain a copy of the License at</a>
+<span class="sourceLineNo">004</span><a id="line.4">//</a>
+<span class="sourceLineNo">005</span><a id="line.5">// http://www.apache.org/licenses/LICENSE-2.0</a>
+<span class="sourceLineNo">006</span><a id="line.6">//</a>
+<span class="sourceLineNo">007</span><a id="line.7">// Unless required by applicable law or agreed to in writing, software</a>
+<span class="sourceLineNo">008</span><a id="line.8">// distributed under the License is distributed on an "AS IS" BASIS,</a>
+<span class="sourceLineNo">009</span><a id="line.9">// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</a>
+<span class="sourceLineNo">010</span><a id="line.10">// See the License for the specific language governing permissions and</a>
+<span class="sourceLineNo">011</span><a id="line.11">// limitations under the License.</a>
+<span class="sourceLineNo">012</span><a id="line.12"></a>
+<span class="sourceLineNo">013</span><a id="line.13">package org.apache.tapestry5.services;</a>
+<span class="sourceLineNo">014</span><a id="line.14"></a>
+<span class="sourceLineNo">015</span><a id="line.15">import org.apache.tapestry5.commons.Resource;</a>
+<span class="sourceLineNo">016</span><a id="line.16">import org.apache.tapestry5.internal.services.assets.ClasspathAssetRequestHandler;</a>
+<span class="sourceLineNo">017</span><a id="line.17">import org.apache.tapestry5.ioc.annotations.IncompatibleChange;</a>
+<span class="sourceLineNo">018</span><a id="line.18">import org.apache.tapestry5.ioc.annotations.UsesMappedConfiguration;</a>
+<span class="sourceLineNo">019</span><a id="line.19"></a>
+<span class="sourceLineNo">020</span><a id="line.20">import java.util.Map;</a>
+<span class="sourceLineNo">021</span><a id="line.21"></a>
+<span class="sourceLineNo">022</span><a id="line.22">/**</a>
+<span class="sourceLineNo">023</span><a id="line.23"> * Used as part of the support for classpath {@link org.apache.tapestry5.Asset}s, to convert the Asset's</a>
+<span class="sourceLineNo">024</span><a id="line.24"> * {@link org.apache.tapestry5.commons.Resource} to a URL that can be accessed by the client. The asset path, within the</a>
+<span class="sourceLineNo">025</span><a id="line.25"> * classpath, is converted into a shorter virtual path. The term "alias" here is generally referred to as</a>
+<span class="sourceLineNo">026</span><a id="line.26"> * "virtual folder" elsewhere.</a>
+<span class="sourceLineNo">027</span><a id="line.27"> *</a>
+<span class="sourceLineNo">028</span><a id="line.28"> * Service configuration is a map from folder aliases (short names) to complete paths. Names should not start or end end</a>
+<span class="sourceLineNo">029</span><a id="line.29"> * with a slash. Generally, an alias should be a single name (not contain a slash). Paths should also not start or end</a>
+<span class="sourceLineNo">030</span><a id="line.30"> * with a slash. An example mapping would be &lt;code&gt;mylib&lt;/code&gt; to &lt;code&gt;com/example/mylib&lt;/code&gt;.</a>
+<span class="sourceLineNo">031</span><a id="line.31"> *</a>
+<span class="sourceLineNo">032</span><a id="line.32"> * As originally envisioned, this service would simply &lt;em&gt;optimize&lt;/em&gt; classpath assets, allowing the URL path for</a>
+<span class="sourceLineNo">033</span><a id="line.33"> * such assets to be shortened (and have a version number added, important for caching); thus the word "alias" makes</a>
+<span class="sourceLineNo">034</span><a id="line.34"> * sense ... it was responsible for creating an "alias" URL shorter than the default "classpath" URL.</a>
+<span class="sourceLineNo">035</span><a id="line.35"> *</a>
+<span class="sourceLineNo">036</span><a id="line.36"> * Starting in Tapestry 5.2, this changed; all classpath assets &lt;strong&gt;must&lt;/strong&gt; be "aliased" to a shorter URL</a>
+<span class="sourceLineNo">037</span><a id="line.37"> * path. Any URL that can not be shortened is now rejected. This simplifies creating new libraries, but also helps with</a>
+<span class="sourceLineNo">038</span><a id="line.38"> * security concerns, as it limits which portions of the classpath can &lt;em&gt;ever&lt;/em&gt; be exposed to the user agent.</a>
+<span class="sourceLineNo">039</span><a id="line.39"> *</a>
+<span class="sourceLineNo">040</span><a id="line.40"> * Tapestry automatically contributes a number of mappings: for the application root package itself (as alias "app") and</a>
+<span class="sourceLineNo">041</span><a id="line.41"> * for each library (via {@link ComponentClassResolver#getFolderToPackageMapping()});</a>
+<span class="sourceLineNo">042</span><a id="line.42"> *</a>
+<span class="sourceLineNo">043</span><a id="line.43"> * @deprecated Deprecated in 5.4, with no replacement. This will no longer be used in Tapestry 5.5, as all classpath assets</a>
+<span class="sourceLineNo">044</span><a id="line.44"> *             will need to be under the {@code META-INF/assets} folder (but may be maintained for compatibility reasons until 5.6).</a>
+<span class="sourceLineNo">045</span><a id="line.45"> */</a>
+<span class="sourceLineNo">046</span><a id="line.46">@UsesMappedConfiguration(String.class)</a>
+<span class="sourceLineNo">047</span><a id="line.47">public interface ClasspathAssetAliasManager</a>
+<span class="sourceLineNo">048</span><a id="line.48">{</a>
+<span class="sourceLineNo">049</span><a id="line.49">    /**</a>
+<span class="sourceLineNo">050</span><a id="line.50">     * Takes a classpath resource and determines the proper alias for it based on the mappings contributed to the service.</a>
+<span class="sourceLineNo">051</span><a id="line.51">     *</a>
+<span class="sourceLineNo">052</span><a id="line.52">     * @param resource</a>
+<span class="sourceLineNo">053</span><a id="line.53">     *         classpath resource</a>
+<span class="sourceLineNo">054</span><a id="line.54">     * @return URL ready to send to the client</a>
+<span class="sourceLineNo">055</span><a id="line.55">     */</a>
+<span class="sourceLineNo">056</span><a id="line.56">    @IncompatibleChange(release = "5.4", details = "parameter changed from String to Resource, renamed from toClientURL() to better identify purpose")</a>
+<span class="sourceLineNo">057</span><a id="line.57">    AssetAlias extractAssetAlias(Resource resource);</a>
+<span class="sourceLineNo">058</span><a id="line.58"></a>
+<span class="sourceLineNo">059</span><a id="line.59">    /**</a>
+<span class="sourceLineNo">060</span><a id="line.60">     * Returns the mappings used by the service: the keys are the folder aliases (i.e, "corelib")</a>
+<span class="sourceLineNo">061</span><a id="line.61">     * and the values are the corresponding paths (i.e., "org/apache/tapestry5/corelib"). This</a>
+<span class="sourceLineNo">062</span><a id="line.62">     * exists primarily so that {@link ClasspathAssetRequestHandler}s can be created automatically</a>
+<span class="sourceLineNo">063</span><a id="line.63">     * for each mapping.</a>
+<span class="sourceLineNo">064</span><a id="line.64">     *</a>
+<span class="sourceLineNo">065</span><a id="line.65">     * @since 5.2.0</a>
+<span class="sourceLineNo">066</span><a id="line.66">     */</a>
+<span class="sourceLineNo">067</span><a id="line.67">    Map&lt;String, String&gt; getMappings();</a>
+<span class="sourceLineNo">068</span><a id="line.68">}</a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</pre>
+</div>
+</main>
+</body>
+</html>

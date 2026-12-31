@@ -1,0 +1,117 @@
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+<title>Source code</title>
+<link rel="stylesheet" type="text/css" href="../../../../../../stylesheet7.css" title="Style">
+</head>
+<body>
+<main role="main">
+<div class="sourceContainer">
+<pre><span class="sourceLineNo">001</span><a id="line.1">// Licensed under the Apache License, Version 2.0 (the "License");</a>
+<span class="sourceLineNo">002</span><a id="line.2">// you may not use this file except in compliance with the License.</a>
+<span class="sourceLineNo">003</span><a id="line.3">// You may obtain a copy of the License at</a>
+<span class="sourceLineNo">004</span><a id="line.4">//</a>
+<span class="sourceLineNo">005</span><a id="line.5">// http://www.apache.org/licenses/LICENSE-2.0</a>
+<span class="sourceLineNo">006</span><a id="line.6">//</a>
+<span class="sourceLineNo">007</span><a id="line.7">// Unless required by applicable law or agreed to in writing, software</a>
+<span class="sourceLineNo">008</span><a id="line.8">// distributed under the License is distributed on an "AS IS" BASIS,</a>
+<span class="sourceLineNo">009</span><a id="line.9">// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</a>
+<span class="sourceLineNo">010</span><a id="line.10">// See the License for the specific language governing permissions and</a>
+<span class="sourceLineNo">011</span><a id="line.11">// limitations under the License.</a>
+<span class="sourceLineNo">012</span><a id="line.12"></a>
+<span class="sourceLineNo">013</span><a id="line.13">package org.apache.tapestry5.internal.services;</a>
+<span class="sourceLineNo">014</span><a id="line.14"></a>
+<span class="sourceLineNo">015</span><a id="line.15">import org.apache.tapestry5.internal.structure.Page;</a>
+<span class="sourceLineNo">016</span><a id="line.16">import org.apache.tapestry5.runtime.PageLifecycleListener;</a>
+<span class="sourceLineNo">017</span><a id="line.17"></a>
+<span class="sourceLineNo">018</span><a id="line.18">/**</a>
+<span class="sourceLineNo">019</span><a id="line.19"> * Per-thread service that caches page instances for the duration of the request, and is also responsible for tracking</a>
+<span class="sourceLineNo">020</span><a id="line.20"> * the active page (the page which will ultimately render the response).</a>
+<span class="sourceLineNo">021</span><a id="line.21"> *</a>
+<span class="sourceLineNo">022</span><a id="line.22"> * Since {@link org.apache.tapestry5.internal.structure.Page} is internal, most user-code should use the</a>
+<span class="sourceLineNo">023</span><a id="line.23"> * {@link org.apache.tapestry5.services.ComponentSource} service instead.</a>
+<span class="sourceLineNo">024</span><a id="line.24"> *</a>
+<span class="sourceLineNo">025</span><a id="line.25"> * Starting in 5.2, page instances are shared (with externalized mutable state), not pooled, but the cache is still</a>
+<span class="sourceLineNo">026</span><a id="line.26"> * useful for managing the page's {@linkplain PageLifecycleListener lifecycle}.</a>
+<span class="sourceLineNo">027</span><a id="line.27"> */</a>
+<span class="sourceLineNo">028</span><a id="line.28">public interface RequestPageCache</a>
+<span class="sourceLineNo">029</span><a id="line.29">{</a>
+<span class="sourceLineNo">030</span><a id="line.30">    /**</a>
+<span class="sourceLineNo">031</span><a id="line.31">     * Gets the page via its page name, in the current locale. The logical page name is resolved to a class name, which</a>
+<span class="sourceLineNo">032</span><a id="line.32">     * is used to obtain the page (from the page pool). Note that under certain circumstances, a page may have multiple</a>
+<span class="sourceLineNo">033</span><a id="line.33">     * names (even beyond simple case-insensitivity), and RequestPageCache caches correctly.</a>
+<span class="sourceLineNo">034</span><a id="line.34">     * </a>
+<span class="sourceLineNo">035</span><a id="line.35">     * @param pageName</a>
+<span class="sourceLineNo">036</span><a id="line.36">     *            the name of the page to retrieve (this is the logical page name, not the fully qualified class</a>
+<span class="sourceLineNo">037</span><a id="line.37">     *            name)</a>
+<span class="sourceLineNo">038</span><a id="line.38">     * @return a page instance reserved for this request</a>
+<span class="sourceLineNo">039</span><a id="line.39">     * @throws IllegalArgumentException</a>
+<span class="sourceLineNo">040</span><a id="line.40">     *             if the name can not be resolved to a page instance</a>
+<span class="sourceLineNo">041</span><a id="line.41">     */</a>
+<span class="sourceLineNo">042</span><a id="line.42">    Page get(String pageName);</a>
+<span class="sourceLineNo">043</span><a id="line.43">}</a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</pre>
+</div>
+</main>
+</body>
+</html>

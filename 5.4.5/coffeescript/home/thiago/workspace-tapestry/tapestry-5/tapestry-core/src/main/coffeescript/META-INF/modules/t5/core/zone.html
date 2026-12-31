@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+  <title>zone.coffee</title>
+  <meta http-equiv="content-type" content="text/html; charset=UTF-8">
+  <meta name="viewport" content="width=device-width, target-densitydpi=160dpi, initial-scale=1.0; maximum-scale=1.0; user-scalable=0;">
+  <link rel="stylesheet" media="all" href="../../../../../../../../../../../../docco.css" />
+</head>
+<body>
+  <div id="container">
+    <div id="background"></div>
+    
+      <ul id="jump_to">
+        <li>
+          <a class="large" href="javascript:void(0);">Jump To &hellip;</a>
+          <a class="small" href="javascript:void(0);">+</a>
+          <div id="jump_wrapper">
+          <div id="jump_page_wrapper">
+            <div id="jump_page">
+              
+                
+                <a class="source" href="beanvalidator-validation.html">beanvalidator-validation.coffee</a>
+              
+                
+                <a class="source" href="t5-core-dom-jquery.html">
+                  t5-core-dom-jquery.coffee
+                </a>
+              
+                
+                <a class="source" href="t5-core-dom-prototype.html">
+                  t5-core-dom-prototype.coffee
+                </a>
+              
+                
+                <a class="source" href="ajax.html">
+                  ajax.coffee
+                </a>
+              
+                
+                <a class="source" href="ajaxformloop.html">
+                  ajaxformloop.coffee
+                </a>
+              
+                
+                <a class="source" href="alert.html">
+                  alert.coffee
+                </a>
+              
+                
+                <a class="source" href="autocomplete.html">
+                  autocomplete.coffee
+                </a>
+              
+                
+                <a class="source" href="bootstrap.html">
+                  bootstrap.coffee
+                </a>
+              
+                
+                <a class="source" href="confirm-click.html">
+                  confirm-click.coffee
+                </a>
+              
+                
+                <a class="source" href="console.html">
+                  console.coffee
+                </a>
+              
+                
+                <a class="source" href="datefield.html">
+                  datefield.coffee
+                </a>
+              
+                
+                <a class="source" href="events.html">
+                  events.coffee
+                </a>
+              
+                
+                <a class="source" href="exception-display.html">
+                  exception-display.coffee
+                </a>
+              
+                
+                <a class="source" href="exception-frame.html">
+                  exception-frame.coffee
+                </a>
+              
+                
+                <a class="source" href="fields.html">
+                  fields.coffee
+                </a>
+              
+                
+                <a class="source" href="form-fragment.html">
+                  form-fragment.coffee
+                </a>
+              
+                
+                <a class="source" href="forms.html">
+                  forms.coffee
+                </a>
+              
+                
+                <a class="source" href="init.html">
+                  init.coffee
+                </a>
+              
+                
+                <a class="source" href="localdate.html">
+                  localdate.coffee
+                </a>
+              
+                
+                <a class="source" href="messages.html">
+                  messages.coffee
+                </a>
+              
+                
+                <a class="source" href="moment.html">
+                  moment.coffee
+                </a>
+              
+                
+                <a class="source" href="pageinit.html">
+                  pageinit.coffee
+                </a>
+              
+                
+                <a class="source" href="palette.html">
+                  palette.coffee
+                </a>
+              
+                
+                <a class="source" href="select.html">
+                  select.coffee
+                </a>
+              
+                
+                <a class="source" href="time-interval.html">
+                  time-interval.coffee
+                </a>
+              
+                
+                <a class="source" href="tree.html">
+                  tree.coffee
+                </a>
+              
+                
+                <a class="source" href="utils.html">
+                  utils.coffee
+                </a>
+              
+                
+                <a class="source" href="validation.html">
+                  validation.coffee
+                </a>
+              
+                
+                <a class="source" href="zone-refresh.html">
+                  zone-refresh.coffee
+                </a>
+              
+                
+                <a class="source" href="zone.html">
+                  zone.coffee
+                </a>
+              
+            </div>
+          </div>
+        </li>
+      </ul>
+    
+    <ul class="sections">
+        
+          <li id="title">
+              <div class="annotation">
+                  <h1>zone.coffee</h1>
+              </div>
+          </li>
+        
+        
+        
+        <li id="section-1">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-1">&#182;</a>
+              </div>
+              <p>Licensed under the Apache License, Version 2.0 (the “License”);
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at</p>
+<pre><code>http:<span class="hljs-comment">#www.apache.org/licenses/LICENSE-2.0</span></code></pre><p>Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an “AS IS” BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.</p>
+
+            </div>
+            
+        </li>
+        
+        
+        <li id="section-2">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-2">&#182;</a>
+              </div>
+              <h2 id="t5-core-zone">t5/core/zone</h2>
+<p>Provides a default handler for events related to zones. A zone is any kind of
+client-side element that can be updated; a zone will normally have a unique id.
+Typically, a client-side zone element is rendered by, and corresponds to, a server-side
+core/Zone component; however, certain other components (such as core/ProgressiveDisplay) may
+also be treated as zones.</p>
+<p>Most often, a zone is any element with attribute <code>data-container-type=zone</code> and corresponds
+to a core/Zone server-side component.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>define [<span class="hljs-string">"./dom"</span>, <span class="hljs-string">"./events"</span>, <span class="hljs-string">"./ajax"</span>, <span class="hljs-string">"./console"</span>, <span class="hljs-string">"./forms"</span>,  <span class="hljs-string">"underscore"</span>],
+
+  <span class="hljs-function"><span class="hljs-params">(dom, events, ajax, <span class="hljs-built_in">console</span>, forms, _)</span> -&gt;</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-3">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-3">&#182;</a>
+              </div>
+              <p>For a given element that may have the <code>data-update-zone</code> attribute, locates the
+zone element. May return null if the zone can not be found (after logging an error
+to the console).</p>
+<ul>
+<li>element - starting point for determining zone</li>
+</ul>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre><span class="hljs-function">    <span class="hljs-title">findZone</span> = <span class="hljs-params">(element)</span> -&gt;</span>
+      zoneId = element.attr <span class="hljs-string">"data-update-zone"</span>
+
+      <span class="hljs-keyword">if</span> zoneId <span class="hljs-keyword">is</span> <span class="hljs-string">"^"</span>
+        zone = element.findParent <span class="hljs-string">"[data-container-type=zone]"</span>
+
+        <span class="hljs-keyword">if</span> zone <span class="hljs-keyword">is</span> <span class="hljs-literal">null</span>
+          <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> Error <span class="hljs-string">"Unable to locate containing zone for <span class="hljs-subst">#{element}</span>."</span>
+
+        <span class="hljs-keyword">return</span> zone
+
+      zone = dom zoneId
+
+      <span class="hljs-keyword">if</span> zone <span class="hljs-keyword">is</span> <span class="hljs-literal">null</span>
+        <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> Error <span class="hljs-string">"Unable to locate zone '<span class="hljs-subst">#{zoneId}</span>'."</span>
+
+      <span class="hljs-keyword">return</span> zone
+
+    dom.onDocument <span class="hljs-string">"click"</span>, <span class="hljs-string">"a[data-update-zone]"</span>, <span class="hljs-function"><span class="hljs-params">(event)</span> -&gt;</span>
+
+      element = @closest <span class="hljs-string">"[data-update-zone]"</span>
+
+      <span class="hljs-keyword">unless</span> element
+        <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> Error <span class="hljs-string">"Could not locate containing element with data-update-zone attribute."</span>
+
+      zone = findZone element
+
+      <span class="hljs-keyword">if</span> zone
+        zone.trigger events.zone.refresh,  url: element.attr <span class="hljs-string">"href"</span>
+
+      event.nativeEvent.preventDefault()
+      <span class="hljs-keyword">return</span>
+
+    dom.onDocument <span class="hljs-string">"submit"</span>, <span class="hljs-string">"form[data-update-zone]"</span>, <span class="hljs-function">-&gt;</span>
+
+      zone = findZone <span class="hljs-keyword">this</span>
+
+      <span class="hljs-keyword">if</span> zone
+        formParameters = forms.gatherParameters <span class="hljs-keyword">this</span>
+
+        zone.trigger events.zone.refresh,
+          url: (@attr <span class="hljs-string">"action"</span>)
+          parameters: formParameters
+
+      <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>
+
+    dom.onDocument <span class="hljs-string">"submit"</span>, <span class="hljs-string">"form[data-async-trigger]"</span>, <span class="hljs-function">-&gt;</span>
+
+      formParameters = forms.gatherParameters <span class="hljs-keyword">this</span>
+
+      @addClass <span class="hljs-string">"ajax-update"</span>
+
+      ajax (@attr <span class="hljs-string">"action"</span>),
+        data: formParameters
+        complete: <span class="hljs-function">=&gt;</span> @removeClass <span class="hljs-string">"ajax-update"</span>
+
+      <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>
+
+    dom.onDocument events.zone.update, <span class="hljs-function"><span class="hljs-params">(event)</span> -&gt;</span>
+
+      @trigger events.zone.willUpdate
+
+      content = event.memo.content</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-4">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-4">&#182;</a>
+              </div>
+              <p>The server may have passed down the empty string for the content; that removes the existing content.
+On the other hand, the server may have not provided a content key; in that case, content is undefined
+which means to leave the existing content alone.</p>
+<p>Note that currently, the willUpdate and didUpdate events are triggered even when the zone is not actually
+updated. That may be a bug.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>      <span class="hljs-keyword">unless</span> content <span class="hljs-keyword">is</span> <span class="hljs-literal">undefined</span>
+        @update content
+
+      @trigger events.initializeComponents
+      @trigger events.zone.didUpdate
+
+    dom.onDocument events.zone.refresh, <span class="hljs-function"><span class="hljs-params">(event)</span> -&gt;</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-5">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-5">&#182;</a>
+              </div>
+              <p>This event may be triggered on an element inside the zone, rather than on the zone itself. Scan upwards
+to find the actual zone.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>      zone = @closest <span class="hljs-string">"[data-container-type=zone]"</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-6">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-6">&#182;</a>
+              </div>
+              <p>A Zone inside a form will render some additional parameters to coordinate updates with the Form on the server.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>      attr = zone.attr <span class="hljs-string">"data-zone-parameters"</span>
+
+      parameters = attr <span class="hljs-keyword">and</span> JSON.parse attr
+
+      simpleIdParams = <span class="hljs-keyword">if</span> zone.attr <span class="hljs-string">"data-simple-ids"</span> <span class="hljs-keyword">then</span> {<span class="hljs-string">"t:suppress-namespaced-ids"</span>: <span class="hljs-literal">true</span>}
+
+      ajax event.memo.url,
+        data: _.extend { <span class="hljs-string">"t:zoneid"</span>: zone.element.id }, simpleIdParams, parameters, event.memo.parameters
+        success: <span class="hljs-function"><span class="hljs-params">(response)</span> -&gt;</span>
+          zone.trigger events.zone.update, content: response.json?.content
+
+    dom.onDocument <span class="hljs-string">"click"</span>, <span class="hljs-string">"a[data-async-trigger]"</span>, <span class="hljs-function"><span class="hljs-params">(event)</span>-&gt;</span>
+      link = @closest <span class="hljs-string">'a[data-async-trigger]'</span>
+
+      link.addClass <span class="hljs-string">"ajax-update"</span>
+
+      ajax (link.attr <span class="hljs-string">"href"</span>),
+        complete: <span class="hljs-function">-&gt;</span> link.removeClass <span class="hljs-string">"ajax-update"</span>
+
+      event.nativeEvent.preventDefault()
+
+      <span class="hljs-keyword">return</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-7">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-7">&#182;</a>
+              </div>
+              <p>Locates a zone element by its unique id attribute, and (deferred, to a later event loop cycle),
+performs a standard refresh of the zone. This is primarily used by the core/ProgressiveDisplay component.</p>
+<ul>
+<li>id - client id of the element</li>
+<li>url - URL to use to refresh the element.</li>
+</ul>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre><span class="hljs-function">    <span class="hljs-title">deferredZoneUpdate</span> = <span class="hljs-params">(id, url)</span> -&gt;</span>
+
+      _.defer -&gt;
+        zone = dom id
+
+        <span class="hljs-keyword">if</span> zone <span class="hljs-keyword">is</span> <span class="hljs-literal">null</span>
+          <span class="hljs-built_in">console</span>.error <span class="hljs-string">"Could not locate element '<span class="hljs-subst">#{id}</span>' to update."</span>
+          <span class="hljs-keyword">return</span>
+
+        zone.trigger events.zone.refresh, { url }</pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-8">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-8">&#182;</a>
+              </div>
+              <p>Most of this module is document-level event handlers, but there’s also some exports:</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>    <span class="hljs-keyword">return</span> { deferredZoneUpdate, findZone }</pre></div></div>
+            
+        </li>
+        
+    </ul>
+  </div>
+</body>
+</html>

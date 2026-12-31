@@ -1,0 +1,1915 @@
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+<title>Source code</title>
+<link rel="stylesheet" type="text/css" href="../../../../../stylesheet7.css" title="Style">
+</head>
+<body>
+<main role="main">
+<div class="sourceContainer">
+<pre><span class="sourceLineNo">001</span><a id="line.1">// Licensed under the Apache License, Version 2.0 (the "License");</a>
+<span class="sourceLineNo">002</span><a id="line.2">// you may not use this file except in compliance with the License.</a>
+<span class="sourceLineNo">003</span><a id="line.3">// You may obtain a copy of the License at</a>
+<span class="sourceLineNo">004</span><a id="line.4">//</a>
+<span class="sourceLineNo">005</span><a id="line.5">// http://www.apache.org/licenses/LICENSE-2.0</a>
+<span class="sourceLineNo">006</span><a id="line.6">//</a>
+<span class="sourceLineNo">007</span><a id="line.7">// Unless required by applicable law or agreed to in writing, software</a>
+<span class="sourceLineNo">008</span><a id="line.8">// distributed under the License is distributed on an "AS IS" BASIS,</a>
+<span class="sourceLineNo">009</span><a id="line.9">// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</a>
+<span class="sourceLineNo">010</span><a id="line.10">// See the License for the specific language governing permissions and</a>
+<span class="sourceLineNo">011</span><a id="line.11">// limitations under the License.</a>
+<span class="sourceLineNo">012</span><a id="line.12"></a>
+<span class="sourceLineNo">013</span><a id="line.13">package org.apache.tapestry5.test;</a>
+<span class="sourceLineNo">014</span><a id="line.14"></a>
+<span class="sourceLineNo">015</span><a id="line.15">import com.thoughtworks.selenium.CommandProcessor;</a>
+<span class="sourceLineNo">016</span><a id="line.16">import com.thoughtworks.selenium.Selenium;</a>
+<span class="sourceLineNo">017</span><a id="line.17">import com.thoughtworks.selenium.webdriven.WebDriverBackedSelenium;</a>
+<span class="sourceLineNo">018</span><a id="line.18">import com.thoughtworks.selenium.webdriven.WebDriverCommandProcessor;</a>
+<span class="sourceLineNo">019</span><a id="line.19"></a>
+<span class="sourceLineNo">020</span><a id="line.20">import org.openqa.selenium.By;</a>
+<span class="sourceLineNo">021</span><a id="line.21">import org.openqa.selenium.JavascriptExecutor;</a>
+<span class="sourceLineNo">022</span><a id="line.22">import org.openqa.selenium.NoSuchElementException;</a>
+<span class="sourceLineNo">023</span><a id="line.23">import org.openqa.selenium.StaleElementReferenceException;</a>
+<span class="sourceLineNo">024</span><a id="line.24">import org.openqa.selenium.WebDriver;</a>
+<span class="sourceLineNo">025</span><a id="line.25">import org.openqa.selenium.WebElement;</a>
+<span class="sourceLineNo">026</span><a id="line.26">import org.openqa.selenium.firefox.FirefoxDriver;</a>
+<span class="sourceLineNo">027</span><a id="line.27">import org.openqa.selenium.firefox.FirefoxOptions;</a>
+<span class="sourceLineNo">028</span><a id="line.28">import org.openqa.selenium.firefox.FirefoxProfile;</a>
+<span class="sourceLineNo">029</span><a id="line.29">import org.openqa.selenium.internal.WrapsDriver;</a>
+<span class="sourceLineNo">030</span><a id="line.30">import org.openqa.selenium.remote.DesiredCapabilities;</a>
+<span class="sourceLineNo">031</span><a id="line.31">import org.openqa.selenium.support.ui.ExpectedCondition;</a>
+<span class="sourceLineNo">032</span><a id="line.32">import org.openqa.selenium.support.ui.ExpectedConditions;</a>
+<span class="sourceLineNo">033</span><a id="line.33">import org.openqa.selenium.support.ui.WebDriverWait;</a>
+<span class="sourceLineNo">034</span><a id="line.34">import org.slf4j.Logger;</a>
+<span class="sourceLineNo">035</span><a id="line.35">import org.slf4j.LoggerFactory;</a>
+<span class="sourceLineNo">036</span><a id="line.36">import org.testng.Assert;</a>
+<span class="sourceLineNo">037</span><a id="line.37">import org.testng.ITestContext;</a>
+<span class="sourceLineNo">038</span><a id="line.38">import org.testng.annotations.*;</a>
+<span class="sourceLineNo">039</span><a id="line.39">import org.testng.xml.XmlTest;</a>
+<span class="sourceLineNo">040</span><a id="line.40"></a>
+<span class="sourceLineNo">041</span><a id="line.41">import io.github.bonigarcia.wdm.FirefoxDriverManager;</a>
+<span class="sourceLineNo">042</span><a id="line.42"></a>
+<span class="sourceLineNo">043</span><a id="line.43">import java.io.File;</a>
+<span class="sourceLineNo">044</span><a id="line.44">import java.lang.reflect.Method;</a>
+<span class="sourceLineNo">045</span><a id="line.45">import java.util.concurrent.TimeUnit;</a>
+<span class="sourceLineNo">046</span><a id="line.46"></a>
+<span class="sourceLineNo">047</span><a id="line.47">/**</a>
+<span class="sourceLineNo">048</span><a id="line.48"> * Base class for creating Selenium-based integration test cases. This class implements all the</a>
+<span class="sourceLineNo">049</span><a id="line.49"> * methods of {@link Selenium} and delegates to an instance (setup once per test by</a>
+<span class="sourceLineNo">050</span><a id="line.50"> * {@link #testStartup(org.testng.ITestContext, org.testng.xml.XmlTest)}.</a>
+<span class="sourceLineNo">051</span><a id="line.51"> *</a>
+<span class="sourceLineNo">052</span><a id="line.52"> * @since 5.2.0</a>
+<span class="sourceLineNo">053</span><a id="line.53"> */</a>
+<span class="sourceLineNo">054</span><a id="line.54">public abstract class SeleniumTestCase extends Assert implements Selenium</a>
+<span class="sourceLineNo">055</span><a id="line.55">{</a>
+<span class="sourceLineNo">056</span><a id="line.56">    public final static Logger LOGGER = LoggerFactory.getLogger(SeleniumTestCase.class);</a>
+<span class="sourceLineNo">057</span><a id="line.57"></a>
+<span class="sourceLineNo">058</span><a id="line.58">    /**</a>
+<span class="sourceLineNo">059</span><a id="line.59">     * 15 seconds</a>
+<span class="sourceLineNo">060</span><a id="line.60">     */</a>
+<span class="sourceLineNo">061</span><a id="line.61">    public static final String PAGE_LOAD_TIMEOUT = "15000";</a>
+<span class="sourceLineNo">062</span><a id="line.62"></a>
+<span class="sourceLineNo">063</span><a id="line.63">    public static final String TOMCAT_6 = "tomcat6";</a>
+<span class="sourceLineNo">064</span><a id="line.64"></a>
+<span class="sourceLineNo">065</span><a id="line.65">    public static final String JETTY_7 = "jetty7";</a>
+<span class="sourceLineNo">066</span><a id="line.66"></a>
+<span class="sourceLineNo">067</span><a id="line.67">    /**</a>
+<span class="sourceLineNo">068</span><a id="line.68">     * An XPath expression for locating a submit element (very commonly used</a>
+<span class="sourceLineNo">069</span><a id="line.69">     * with {@link #clickAndWait(String)}.</a>
+<span class="sourceLineNo">070</span><a id="line.70">     *</a>
+<span class="sourceLineNo">071</span><a id="line.71">     * @since 5.3</a>
+<span class="sourceLineNo">072</span><a id="line.72">     */</a>
+<span class="sourceLineNo">073</span><a id="line.73">    public static final String SUBMIT = "//input[@type='submit']";</a>
+<span class="sourceLineNo">074</span><a id="line.74"></a>
+<span class="sourceLineNo">075</span><a id="line.75">    /**</a>
+<span class="sourceLineNo">076</span><a id="line.76">     * The underlying {@link Selenium} instance that all the methods of this class delegate to;</a>
+<span class="sourceLineNo">077</span><a id="line.77">     * this can be useful when attempting to use SeleniumTestCase with a newer version of Selenium which</a>
+<span class="sourceLineNo">078</span><a id="line.78">     * has added some methods to the interface. This field will not be set until the test case instance</a>
+<span class="sourceLineNo">079</span><a id="line.79">     * has gone through its full initialization.</a>
+<span class="sourceLineNo">080</span><a id="line.80">     *</a>
+<span class="sourceLineNo">081</span><a id="line.81">     * @since 5.3</a>
+<span class="sourceLineNo">082</span><a id="line.82">     */</a>
+<span class="sourceLineNo">083</span><a id="line.83">    @Deprecated</a>
+<span class="sourceLineNo">084</span><a id="line.84">    protected Selenium selenium;</a>
+<span class="sourceLineNo">085</span><a id="line.85"></a>
+<span class="sourceLineNo">086</span><a id="line.86">    protected WebDriver webDriver;</a>
+<span class="sourceLineNo">087</span><a id="line.87"></a>
+<span class="sourceLineNo">088</span><a id="line.88">    private String baseURL;</a>
+<span class="sourceLineNo">089</span><a id="line.89"></a>
+<span class="sourceLineNo">090</span><a id="line.90">    private ErrorReporter errorReporter;</a>
+<span class="sourceLineNo">091</span><a id="line.91"></a>
+<span class="sourceLineNo">092</span><a id="line.92">    private ITestContext testContext;</a>
+<span class="sourceLineNo">093</span><a id="line.93"></a>
+<span class="sourceLineNo">094</span><a id="line.94">    /**</a>
+<span class="sourceLineNo">095</span><a id="line.95">     * Starts up the servers for the entire test (i.e., for multiple TestCases). By placing &amp;lt;parameter&amp;gt; elements</a>
+<span class="sourceLineNo">096</span><a id="line.96">     * inside the appropriate &amp;lt;test&amp;gt; (of your testng.xml configuration</a>
+<span class="sourceLineNo">097</span><a id="line.97">     * file), you can change the configuration or behavior of the servers. It is common to have two</a>
+<span class="sourceLineNo">098</span><a id="line.98">     * or more identical tests that differ only in terms of the &lt;code&gt;tapestry.browser-start-command&lt;/code&gt; parameter,</a>
+<span class="sourceLineNo">099</span><a id="line.99">     * to run tests against multiple browsers.</a>
+<span class="sourceLineNo">100</span><a id="line.100">     * &lt;table&gt;</a>
+<span class="sourceLineNo">101</span><a id="line.101">     * &lt;tr&gt;</a>
+<span class="sourceLineNo">102</span><a id="line.102">     * &lt;th&gt;Parameter&lt;/th&gt;</a>
+<span class="sourceLineNo">103</span><a id="line.103">     * &lt;th&gt;Name&lt;/th&gt;</a>
+<span class="sourceLineNo">104</span><a id="line.104">     * &lt;th&gt;Default&lt;/th&gt;</a>
+<span class="sourceLineNo">105</span><a id="line.105">     * &lt;th&gt;Description&lt;/th&gt;</a>
+<span class="sourceLineNo">106</span><a id="line.106">     * &lt;/tr&gt;</a>
+<span class="sourceLineNo">107</span><a id="line.107">     * &lt;tr&gt;</a>
+<span class="sourceLineNo">108</span><a id="line.108">     * &lt;td&gt;container&lt;/td&gt;</a>
+<span class="sourceLineNo">109</span><a id="line.109">     * &lt;td&gt;tapestry.servlet-container&lt;/td&gt;</a>
+<span class="sourceLineNo">110</span><a id="line.110">     * &lt;td&gt;JETTY_7&lt;/td&gt;</a>
+<span class="sourceLineNo">111</span><a id="line.111">     * &lt;td&gt;The Servlet container to use for the tests. Currently {@link #JETTY_7} or {@link #TOMCAT_6}&lt;/td&gt;</a>
+<span class="sourceLineNo">112</span><a id="line.112">     * &lt;/tr&gt;</a>
+<span class="sourceLineNo">113</span><a id="line.113">     * &lt;tr&gt;</a>
+<span class="sourceLineNo">114</span><a id="line.114">     * &lt;td&gt;webAppFolder&lt;/td&gt;</a>
+<span class="sourceLineNo">115</span><a id="line.115">     * &lt;td&gt;tapestry.web-app-folder&lt;/td&gt;</a>
+<span class="sourceLineNo">116</span><a id="line.116">     * &lt;td&gt;src/main/webapp&lt;/td&gt;</a>
+<span class="sourceLineNo">117</span><a id="line.117">     * &lt;td&gt;Location of web application context&lt;/td&gt;</a>
+<span class="sourceLineNo">118</span><a id="line.118">     * &lt;/tr&gt;</a>
+<span class="sourceLineNo">119</span><a id="line.119">     * &lt;tr&gt;</a>
+<span class="sourceLineNo">120</span><a id="line.120">     * &lt;td&gt;contextPath&lt;/td&gt;</a>
+<span class="sourceLineNo">121</span><a id="line.121">     * &lt;td&gt;tapestry.context-path&lt;/td&gt;</a>
+<span class="sourceLineNo">122</span><a id="line.122">     * &lt;td&gt;&lt;em&gt;empty string&lt;/em&gt;&lt;/td&gt;</a>
+<span class="sourceLineNo">123</span><a id="line.123">     * &lt;td&gt;Context path (defaults to root). As elsewhere, the context path should be blank, or start with a slash (but</a>
+<span class="sourceLineNo">124</span><a id="line.124">     * not end with one).&lt;/td&gt;</a>
+<span class="sourceLineNo">125</span><a id="line.125">     * &lt;/tr&gt;</a>
+<span class="sourceLineNo">126</span><a id="line.126">     * &lt;tr&gt;</a>
+<span class="sourceLineNo">127</span><a id="line.127">     * &lt;td&gt;port&lt;/td&gt;</a>
+<span class="sourceLineNo">128</span><a id="line.128">     * &lt;td&gt;tapestry.port&lt;/td&gt;</a>
+<span class="sourceLineNo">129</span><a id="line.129">     * &lt;td&gt;9090&lt;/td&gt;</a>
+<span class="sourceLineNo">130</span><a id="line.130">     * &lt;td&gt;Port number for web server to listen to&lt;/td&gt;</a>
+<span class="sourceLineNo">131</span><a id="line.131">     * &lt;/tr&gt;</a>
+<span class="sourceLineNo">132</span><a id="line.132">     * &lt;tr&gt;</a>
+<span class="sourceLineNo">133</span><a id="line.133">     * &lt;td&gt;sslPort&lt;/td&gt;</a>
+<span class="sourceLineNo">134</span><a id="line.134">     * &lt;td&gt;tapestry.ssl-port&lt;/td&gt;</a>
+<span class="sourceLineNo">135</span><a id="line.135">     * &lt;td&gt;8443&lt;/td&gt;</a>
+<span class="sourceLineNo">136</span><a id="line.136">     * &lt;td&gt;Port number for web server to listen to for secure requests&lt;/td&gt;</a>
+<span class="sourceLineNo">137</span><a id="line.137">     * &lt;/tr&gt;</a>
+<span class="sourceLineNo">138</span><a id="line.138">     * &lt;tr&gt;</a>
+<span class="sourceLineNo">139</span><a id="line.139">     * &lt;td&gt;browserStartCommand&lt;/td&gt;</a>
+<span class="sourceLineNo">140</span><a id="line.140">     * &lt;td&gt;tapestry.browser-start-command&lt;/td&gt;</a>
+<span class="sourceLineNo">141</span><a id="line.141">     * &lt;td&gt;*firefox&lt;/td&gt;</a>
+<span class="sourceLineNo">142</span><a id="line.142">     * &lt;td&gt;Command string used to launch the browser, as defined by Selenium&lt;/td&gt;</a>
+<span class="sourceLineNo">143</span><a id="line.143">     * &lt;/tr&gt;</a>
+<span class="sourceLineNo">144</span><a id="line.144">     * &lt;caption&gt;Options and defaults&lt;/caption&gt;</a>
+<span class="sourceLineNo">145</span><a id="line.145">     * &lt;/table&gt;</a>
+<span class="sourceLineNo">146</span><a id="line.146">     *</a>
+<span class="sourceLineNo">147</span><a id="line.147">     * Tests in the &lt;em&gt;beforeStartup&lt;/em&gt; group will be run before the start of Selenium. This can be used to</a>
+<span class="sourceLineNo">148</span><a id="line.148">     * programmatically override the above parameter values.</a>
+<span class="sourceLineNo">149</span><a id="line.149">     *</a>
+<span class="sourceLineNo">150</span><a id="line.150">     * This method will be invoked in &lt;em&gt;each&lt;/em&gt; subclass, but is set up to only startup the servers once (it checks</a>
+<span class="sourceLineNo">151</span><a id="line.151">     * the {@link ITestContext} to see if the necessary keys are already present).</a>
+<span class="sourceLineNo">152</span><a id="line.152">     *</a>
+<span class="sourceLineNo">153</span><a id="line.153">     * @param testContext</a>
+<span class="sourceLineNo">154</span><a id="line.154">     *         Used to share objects between the launcher and the test suites</a>
+<span class="sourceLineNo">155</span><a id="line.155">     * @throws Exception</a>
+<span class="sourceLineNo">156</span><a id="line.156">     */</a>
+<span class="sourceLineNo">157</span><a id="line.157">    @BeforeTest(dependsOnGroups =</a>
+<span class="sourceLineNo">158</span><a id="line.158">            {"beforeStartup"})</a>
+<span class="sourceLineNo">159</span><a id="line.159">    public void testStartup(final ITestContext testContext, XmlTest xmlTest) throws Exception</a>
+<span class="sourceLineNo">160</span><a id="line.160">    {</a>
+<span class="sourceLineNo">161</span><a id="line.161">        // This is not actually necessary, because TestNG will only invoke this method once</a>
+<span class="sourceLineNo">162</span><a id="line.162">        // even when multiple test cases within the test extend from SeleniumTestCase. TestNG</a>
+<span class="sourceLineNo">163</span><a id="line.163">        // just invokes it on the "first" TestCase instance it has test methods for.</a>
+<span class="sourceLineNo">164</span><a id="line.164"></a>
+<span class="sourceLineNo">165</span><a id="line.165">        if (testContext.getAttribute(TapestryTestConstants.SHUTDOWN_ATTRIBUTE) != null)</a>
+<span class="sourceLineNo">166</span><a id="line.166">        {</a>
+<span class="sourceLineNo">167</span><a id="line.167">            return;</a>
+<span class="sourceLineNo">168</span><a id="line.168">        }</a>
+<span class="sourceLineNo">169</span><a id="line.169"></a>
+<span class="sourceLineNo">170</span><a id="line.170">        // If a parameter is overridden in another test method, TestNG won't pass the</a>
+<span class="sourceLineNo">171</span><a id="line.171">        // updated value via a parameter, but still passes the original (coming from testng.xml or the default).</a>
+<span class="sourceLineNo">172</span><a id="line.172">        // Seems like a TestNG bug.</a>
+<span class="sourceLineNo">173</span><a id="line.173"></a>
+<span class="sourceLineNo">174</span><a id="line.174">        // Map&lt;String, String&gt; testParameters = xmlTest.getParameters();</a>
+<span class="sourceLineNo">175</span><a id="line.175"></a>
+<span class="sourceLineNo">176</span><a id="line.176">        TapestryTestConfiguration annotation = this.getClass().getAnnotation(TapestryTestConfiguration.class);</a>
+<span class="sourceLineNo">177</span><a id="line.177">        if (annotation == null)</a>
+<span class="sourceLineNo">178</span><a id="line.178">        {</a>
+<span class="sourceLineNo">179</span><a id="line.179">            @TapestryTestConfiguration</a>
+<span class="sourceLineNo">180</span><a id="line.180">            final class EmptyInnerClass</a>
+<span class="sourceLineNo">181</span><a id="line.181">            {</a>
+<span class="sourceLineNo">182</span><a id="line.182">            }</a>
+<span class="sourceLineNo">183</span><a id="line.183"></a>
+<span class="sourceLineNo">184</span><a id="line.184">            annotation = EmptyInnerClass.class.getAnnotation(TapestryTestConfiguration.class);</a>
+<span class="sourceLineNo">185</span><a id="line.185">        }</a>
+<span class="sourceLineNo">186</span><a id="line.186"></a>
+<span class="sourceLineNo">187</span><a id="line.187">        String webAppFolder = getParameter(xmlTest, TapestryTestConstants.WEB_APP_FOLDER_PARAMETER,</a>
+<span class="sourceLineNo">188</span><a id="line.188">                annotation.webAppFolder());</a>
+<span class="sourceLineNo">189</span><a id="line.189">        String container = getParameter(xmlTest, TapestryTestConstants.SERVLET_CONTAINER_PARAMETER,</a>
+<span class="sourceLineNo">190</span><a id="line.190">                annotation.container());</a>
+<span class="sourceLineNo">191</span><a id="line.191">        String contextPath = getParameter(xmlTest, TapestryTestConstants.CONTEXT_PATH_PARAMETER,</a>
+<span class="sourceLineNo">192</span><a id="line.192">                annotation.contextPath());</a>
+<span class="sourceLineNo">193</span><a id="line.193">        int port = getIntParameter(xmlTest, TapestryTestConstants.PORT_PARAMETER, annotation.port());</a>
+<span class="sourceLineNo">194</span><a id="line.194">        int sslPort = getIntParameter(xmlTest, TapestryTestConstants.SSL_PORT_PARAMETER, annotation.sslPort());</a>
+<span class="sourceLineNo">195</span><a id="line.195">        String browserStartCommand = getParameter(xmlTest, TapestryTestConstants.BROWSER_START_COMMAND_PARAMETER,</a>
+<span class="sourceLineNo">196</span><a id="line.196">                annotation.browserStartCommand());</a>
+<span class="sourceLineNo">197</span><a id="line.197"></a>
+<span class="sourceLineNo">198</span><a id="line.198">        String baseURL = String.format("http://localhost:%d%s/", port, contextPath);</a>
+<span class="sourceLineNo">199</span><a id="line.199"></a>
+<span class="sourceLineNo">200</span><a id="line.200">        String sep = System.getProperty("line.separator");</a>
+<span class="sourceLineNo">201</span><a id="line.201"></a>
+<span class="sourceLineNo">202</span><a id="line.202">        LOGGER.info("Starting SeleniumTestCase:" + sep +</a>
+<span class="sourceLineNo">203</span><a id="line.203">                "    currentDir: " + System.getProperty("user.dir") + sep +</a>
+<span class="sourceLineNo">204</span><a id="line.204">                "  webAppFolder: " + webAppFolder + sep +</a>
+<span class="sourceLineNo">205</span><a id="line.205">                "     container: " + container + sep +</a>
+<span class="sourceLineNo">206</span><a id="line.206">                "   contextPath: " + contextPath + sep +</a>
+<span class="sourceLineNo">207</span><a id="line.207">                String.format("         ports: %d / %d", port, sslPort) + sep +</a>
+<span class="sourceLineNo">208</span><a id="line.208">                "  browserStart: " + browserStartCommand + sep +</a>
+<span class="sourceLineNo">209</span><a id="line.209">                "       baseURL: " + baseURL);</a>
+<span class="sourceLineNo">210</span><a id="line.210"></a>
+<span class="sourceLineNo">211</span><a id="line.211">        final Runnable stopWebServer = launchWebServer(container, webAppFolder, contextPath, port, sslPort);</a>
+<span class="sourceLineNo">212</span><a id="line.212"></a>
+<span class="sourceLineNo">213</span><a id="line.213">        FirefoxDriverManager.getInstance().setup();</a>
+<span class="sourceLineNo">214</span><a id="line.214"></a>
+<span class="sourceLineNo">215</span><a id="line.215">        File ffProfileTemplate = new File(TapestryRunnerConstants.MODULE_BASE_DIR, "src/test/conf/ff_profile_template");</a>
+<span class="sourceLineNo">216</span><a id="line.216">        DesiredCapabilities desiredCapabilities = DesiredCapabilities.firefox();</a>
+<span class="sourceLineNo">217</span><a id="line.217">        desiredCapabilities.setCapability(FirefoxDriver.MARIONETTE, true);</a>
+<span class="sourceLineNo">218</span><a id="line.218"></a>
+<span class="sourceLineNo">219</span><a id="line.219">        FirefoxOptions options = new FirefoxOptions(desiredCapabilities);</a>
+<span class="sourceLineNo">220</span><a id="line.220"></a>
+<span class="sourceLineNo">221</span><a id="line.221">        if (ffProfileTemplate.isDirectory())</a>
+<span class="sourceLineNo">222</span><a id="line.222">        {</a>
+<span class="sourceLineNo">223</span><a id="line.223">            FirefoxProfile profile = new FirefoxProfile(ffProfileTemplate);</a>
+<span class="sourceLineNo">224</span><a id="line.224">            options.setProfile(profile);</a>
+<span class="sourceLineNo">225</span><a id="line.225">        }</a>
+<span class="sourceLineNo">226</span><a id="line.226"></a>
+<span class="sourceLineNo">227</span><a id="line.227">        FirefoxDriver driver = new FirefoxDriver(options);</a>
+<span class="sourceLineNo">228</span><a id="line.228">        driver.manage().timeouts().implicitlyWait(10, TimeUnit.SECONDS);</a>
+<span class="sourceLineNo">229</span><a id="line.229"></a>
+<span class="sourceLineNo">230</span><a id="line.230">        CommandProcessor webDriverCommandProcessor = new WebDriverCommandProcessor(baseURL, driver);</a>
+<span class="sourceLineNo">231</span><a id="line.231"></a>
+<span class="sourceLineNo">232</span><a id="line.232"></a>
+<span class="sourceLineNo">233</span><a id="line.233">        final ErrorReporterImpl errorReporter = new ErrorReporterImpl(driver, testContext);</a>
+<span class="sourceLineNo">234</span><a id="line.234"></a>
+<span class="sourceLineNo">235</span><a id="line.235">        ErrorReportingCommandProcessor commandProcessor = new ErrorReportingCommandProcessor(webDriverCommandProcessor,</a>
+<span class="sourceLineNo">236</span><a id="line.236">                errorReporter);</a>
+<span class="sourceLineNo">237</span><a id="line.237"></a>
+<span class="sourceLineNo">238</span><a id="line.238">        Selenium selenium = new WebDriverBackedSelenium(driver, baseURL);</a>
+<span class="sourceLineNo">239</span><a id="line.239"></a>
+<span class="sourceLineNo">240</span><a id="line.240">        testContext.setAttribute(TapestryTestConstants.BASE_URL_ATTRIBUTE, baseURL);</a>
+<span class="sourceLineNo">241</span><a id="line.241">        testContext.setAttribute(TapestryTestConstants.SELENIUM_ATTRIBUTE, selenium);</a>
+<span class="sourceLineNo">242</span><a id="line.242">        testContext.setAttribute(TapestryTestConstants.ERROR_REPORTER_ATTRIBUTE, errorReporter);</a>
+<span class="sourceLineNo">243</span><a id="line.243">        testContext.setAttribute(TapestryTestConstants.COMMAND_PROCESSOR_ATTRIBUTE, commandProcessor);</a>
+<span class="sourceLineNo">244</span><a id="line.244"></a>
+<span class="sourceLineNo">245</span><a id="line.245">        testContext.setAttribute(TapestryTestConstants.SHUTDOWN_ATTRIBUTE, new Runnable()</a>
+<span class="sourceLineNo">246</span><a id="line.246">        {</a>
+<span class="sourceLineNo">247</span><a id="line.247">            @Override</a>
+<span class="sourceLineNo">248</span><a id="line.248">            public void run()</a>
+<span class="sourceLineNo">249</span><a id="line.249">            {</a>
+<span class="sourceLineNo">250</span><a id="line.250">                try</a>
+<span class="sourceLineNo">251</span><a id="line.251">                {</a>
+<span class="sourceLineNo">252</span><a id="line.252">                    LOGGER.info("Shutting down selenium client ...");</a>
+<span class="sourceLineNo">253</span><a id="line.253"></a>
+<span class="sourceLineNo">254</span><a id="line.254">                    try</a>
+<span class="sourceLineNo">255</span><a id="line.255">                    {</a>
+<span class="sourceLineNo">256</span><a id="line.256">                        selenium.stop();</a>
+<span class="sourceLineNo">257</span><a id="line.257">                    } catch (RuntimeException e)</a>
+<span class="sourceLineNo">258</span><a id="line.258">                    {</a>
+<span class="sourceLineNo">259</span><a id="line.259">                        LOGGER.error("Selenium client shutdown failure.", e);</a>
+<span class="sourceLineNo">260</span><a id="line.260">                    }</a>
+<span class="sourceLineNo">261</span><a id="line.261"></a>
+<span class="sourceLineNo">262</span><a id="line.262">                    LOGGER.info("Shutting down webdriver ...");</a>
+<span class="sourceLineNo">263</span><a id="line.263"></a>
+<span class="sourceLineNo">264</span><a id="line.264">                    try</a>
+<span class="sourceLineNo">265</span><a id="line.265">                    {</a>
+<span class="sourceLineNo">266</span><a id="line.266">                        if (webDriver != null) { // is sometimes null... but why?</a>
+<span class="sourceLineNo">267</span><a id="line.267">                            webDriver.quit();</a>
+<span class="sourceLineNo">268</span><a id="line.268">                        }</a>
+<span class="sourceLineNo">269</span><a id="line.269">                    } catch (RuntimeException e)</a>
+<span class="sourceLineNo">270</span><a id="line.270">                    {</a>
+<span class="sourceLineNo">271</span><a id="line.271">                        LOGGER.error("Webdriver shutdown failure.", e);</a>
+<span class="sourceLineNo">272</span><a id="line.272">                    }</a>
+<span class="sourceLineNo">273</span><a id="line.273"></a>
+<span class="sourceLineNo">274</span><a id="line.274">                    LOGGER.info("Shutting down selenium server ...");</a>
+<span class="sourceLineNo">275</span><a id="line.275"></a>
+<span class="sourceLineNo">276</span><a id="line.276">                    LOGGER.info("Shutting web server ...");</a>
+<span class="sourceLineNo">277</span><a id="line.277"></a>
+<span class="sourceLineNo">278</span><a id="line.278">                    try</a>
+<span class="sourceLineNo">279</span><a id="line.279">                    {</a>
+<span class="sourceLineNo">280</span><a id="line.280">                        stopWebServer.run();</a>
+<span class="sourceLineNo">281</span><a id="line.281">                    } catch (RuntimeException e)</a>
+<span class="sourceLineNo">282</span><a id="line.282">                    {</a>
+<span class="sourceLineNo">283</span><a id="line.283">                        LOGGER.error("Web server shutdown failure.", e);</a>
+<span class="sourceLineNo">284</span><a id="line.284">                    }</a>
+<span class="sourceLineNo">285</span><a id="line.285"></a>
+<span class="sourceLineNo">286</span><a id="line.286">                    // Output, at the end of the Test, any html capture or screen shots (this makes it much easier</a>
+<span class="sourceLineNo">287</span><a id="line.287">                    // to locate them at the end of the run; there's such a variance on where they end up based</a>
+<span class="sourceLineNo">288</span><a id="line.288">                    // on whether the tests are running from inside an IDE or via one of the command line</a>
+<span class="sourceLineNo">289</span><a id="line.289">                    // builds.</a>
+<span class="sourceLineNo">290</span><a id="line.290"></a>
+<span class="sourceLineNo">291</span><a id="line.291">                    errorReporter.writeOutputPaths();</a>
+<span class="sourceLineNo">292</span><a id="line.292">                } finally</a>
+<span class="sourceLineNo">293</span><a id="line.293">                {</a>
+<span class="sourceLineNo">294</span><a id="line.294">                    testContext.removeAttribute(TapestryTestConstants.BASE_URL_ATTRIBUTE);</a>
+<span class="sourceLineNo">295</span><a id="line.295">                    testContext.removeAttribute(TapestryTestConstants.SELENIUM_ATTRIBUTE);</a>
+<span class="sourceLineNo">296</span><a id="line.296">                    testContext.removeAttribute(TapestryTestConstants.ERROR_REPORTER_ATTRIBUTE);</a>
+<span class="sourceLineNo">297</span><a id="line.297">                    testContext.removeAttribute(TapestryTestConstants.COMMAND_PROCESSOR_ATTRIBUTE);</a>
+<span class="sourceLineNo">298</span><a id="line.298">                    testContext.removeAttribute(TapestryTestConstants.SHUTDOWN_ATTRIBUTE);</a>
+<span class="sourceLineNo">299</span><a id="line.299">                }</a>
+<span class="sourceLineNo">300</span><a id="line.300">            }</a>
+<span class="sourceLineNo">301</span><a id="line.301">        });</a>
+<span class="sourceLineNo">302</span><a id="line.302">    }</a>
+<span class="sourceLineNo">303</span><a id="line.303"></a>
+<span class="sourceLineNo">304</span><a id="line.304">    private final String getParameter(XmlTest xmlTest, String key, String defaultValue)</a>
+<span class="sourceLineNo">305</span><a id="line.305">    {</a>
+<span class="sourceLineNo">306</span><a id="line.306">        String value = xmlTest.getParameter(key);</a>
+<span class="sourceLineNo">307</span><a id="line.307"></a>
+<span class="sourceLineNo">308</span><a id="line.308">        return value != null ? value : defaultValue;</a>
+<span class="sourceLineNo">309</span><a id="line.309">    }</a>
+<span class="sourceLineNo">310</span><a id="line.310"></a>
+<span class="sourceLineNo">311</span><a id="line.311">    private final int getIntParameter(XmlTest xmlTest, String key, int defaultValue)</a>
+<span class="sourceLineNo">312</span><a id="line.312">    {</a>
+<span class="sourceLineNo">313</span><a id="line.313">        String value = xmlTest.getParameter(key);</a>
+<span class="sourceLineNo">314</span><a id="line.314"></a>
+<span class="sourceLineNo">315</span><a id="line.315">        return value != null ? Integer.parseInt(value) : defaultValue;</a>
+<span class="sourceLineNo">316</span><a id="line.316">    }</a>
+<span class="sourceLineNo">317</span><a id="line.317"></a>
+<span class="sourceLineNo">318</span><a id="line.318">    /**</a>
+<span class="sourceLineNo">319</span><a id="line.319">     * Like {@link #testStartup(org.testng.ITestContext, org.testng.xml.XmlTest)} , this may</a>
+<span class="sourceLineNo">320</span><a id="line.320">     * be called multiple times against multiple instances, but only does work the first time.</a>
+<span class="sourceLineNo">321</span><a id="line.321">     */</a>
+<span class="sourceLineNo">322</span><a id="line.322">    @AfterTest</a>
+<span class="sourceLineNo">323</span><a id="line.323">    public void testShutdown(ITestContext context)</a>
+<span class="sourceLineNo">324</span><a id="line.324">    {</a>
+<span class="sourceLineNo">325</span><a id="line.325">        // Likewise, this method should only be invoked once.</a>
+<span class="sourceLineNo">326</span><a id="line.326">        Runnable r = (Runnable) context.getAttribute(TapestryTestConstants.SHUTDOWN_ATTRIBUTE);</a>
+<span class="sourceLineNo">327</span><a id="line.327"></a>
+<span class="sourceLineNo">328</span><a id="line.328">        // This test is still useful, however, because testStartup() may not have completed properly,</a>
+<span class="sourceLineNo">329</span><a id="line.329">        // and the runnable is the last thing it puts into the test context.</a>
+<span class="sourceLineNo">330</span><a id="line.330"></a>
+<span class="sourceLineNo">331</span><a id="line.331">        if (r != null)</a>
+<span class="sourceLineNo">332</span><a id="line.332">        {</a>
+<span class="sourceLineNo">333</span><a id="line.333">            LOGGER.info("Shutting down integration test support ...");</a>
+<span class="sourceLineNo">334</span><a id="line.334">            r.run();</a>
+<span class="sourceLineNo">335</span><a id="line.335">        }</a>
+<span class="sourceLineNo">336</span><a id="line.336">    }</a>
+<span class="sourceLineNo">337</span><a id="line.337"></a>
+<span class="sourceLineNo">338</span><a id="line.338">    /**</a>
+<span class="sourceLineNo">339</span><a id="line.339">     * Invoked from {@link #testStartup(org.testng.ITestContext, org.testng.xml.XmlTest)} to launch the web</a>
+<span class="sourceLineNo">340</span><a id="line.340">     * server to be tested. The return value is a Runnable that can be invoked later to cleanly shut down the launched</a>
+<span class="sourceLineNo">341</span><a id="line.341">     * server at the end of the test.</a>
+<span class="sourceLineNo">342</span><a id="line.342">     *</a>
+<span class="sourceLineNo">343</span><a id="line.343">     * @param container</a>
+<span class="sourceLineNo">344</span><a id="line.344">     *         identifies which web server should be launched</a>
+<span class="sourceLineNo">345</span><a id="line.345">     * @param webAppFolder</a>
+<span class="sourceLineNo">346</span><a id="line.346">     *         path to the web application context</a>
+<span class="sourceLineNo">347</span><a id="line.347">     * @param contextPath</a>
+<span class="sourceLineNo">348</span><a id="line.348">     *         the path the context is mapped to, usually the empty string</a>
+<span class="sourceLineNo">349</span><a id="line.349">     * @param port</a>
+<span class="sourceLineNo">350</span><a id="line.350">     *         the port number the server should handle</a>
+<span class="sourceLineNo">351</span><a id="line.351">     * @param sslPort</a>
+<span class="sourceLineNo">352</span><a id="line.352">     *         the port number on which the server should handle secure requests</a>
+<span class="sourceLineNo">353</span><a id="line.353">     * @return Runnable used to shut down the server</a>
+<span class="sourceLineNo">354</span><a id="line.354">     * @throws Exception</a>
+<span class="sourceLineNo">355</span><a id="line.355">     */</a>
+<span class="sourceLineNo">356</span><a id="line.356">    protected Runnable launchWebServer(String container, String webAppFolder, String contextPath, int port, int sslPort)</a>
+<span class="sourceLineNo">357</span><a id="line.357">            throws Exception</a>
+<span class="sourceLineNo">358</span><a id="line.358">    {</a>
+<span class="sourceLineNo">359</span><a id="line.359">        final ServletContainerRunner runner = createWebServer(container, webAppFolder, contextPath, port, sslPort);</a>
+<span class="sourceLineNo">360</span><a id="line.360"></a>
+<span class="sourceLineNo">361</span><a id="line.361">        return new Runnable()</a>
+<span class="sourceLineNo">362</span><a id="line.362">        {</a>
+<span class="sourceLineNo">363</span><a id="line.363">            @Override</a>
+<span class="sourceLineNo">364</span><a id="line.364">            public void run()</a>
+<span class="sourceLineNo">365</span><a id="line.365">            {</a>
+<span class="sourceLineNo">366</span><a id="line.366">                runner.stop();</a>
+<span class="sourceLineNo">367</span><a id="line.367">            }</a>
+<span class="sourceLineNo">368</span><a id="line.368">        };</a>
+<span class="sourceLineNo">369</span><a id="line.369">    }</a>
+<span class="sourceLineNo">370</span><a id="line.370"></a>
+<span class="sourceLineNo">371</span><a id="line.371">    private ServletContainerRunner createWebServer(String container, String webAppFolder, String contextPath, int port, int sslPort) throws Exception</a>
+<span class="sourceLineNo">372</span><a id="line.372">    {</a>
+<span class="sourceLineNo">373</span><a id="line.373">        if (TOMCAT_6.equals(container))</a>
+<span class="sourceLineNo">374</span><a id="line.374">        {</a>
+<span class="sourceLineNo">375</span><a id="line.375">            return new TomcatRunner(webAppFolder, contextPath, port, sslPort);</a>
+<span class="sourceLineNo">376</span><a id="line.376">        }</a>
+<span class="sourceLineNo">377</span><a id="line.377"></a>
+<span class="sourceLineNo">378</span><a id="line.378">        if (JETTY_7.equals(container))</a>
+<span class="sourceLineNo">379</span><a id="line.379">        {</a>
+<span class="sourceLineNo">380</span><a id="line.380">            return new JettyRunner(webAppFolder, contextPath, port, sslPort);</a>
+<span class="sourceLineNo">381</span><a id="line.381">        }</a>
+<span class="sourceLineNo">382</span><a id="line.382"></a>
+<span class="sourceLineNo">383</span><a id="line.383">        throw new RuntimeException("Unknown servlet container: " + container);</a>
+<span class="sourceLineNo">384</span><a id="line.384">    }</a>
+<span class="sourceLineNo">385</span><a id="line.385"></a>
+<span class="sourceLineNo">386</span><a id="line.386">    @BeforeClass</a>
+<span class="sourceLineNo">387</span><a id="line.387">    public void setup(ITestContext context)</a>
+<span class="sourceLineNo">388</span><a id="line.388">    {</a>
+<span class="sourceLineNo">389</span><a id="line.389">        this.testContext = context;</a>
+<span class="sourceLineNo">390</span><a id="line.390"></a>
+<span class="sourceLineNo">391</span><a id="line.391">        selenium = (Selenium) context.getAttribute(TapestryTestConstants.SELENIUM_ATTRIBUTE);</a>
+<span class="sourceLineNo">392</span><a id="line.392">        webDriver = ((WebDriverBackedSelenium) selenium).getWrappedDriver();</a>
+<span class="sourceLineNo">393</span><a id="line.393">        baseURL = (String) context.getAttribute(TapestryTestConstants.BASE_URL_ATTRIBUTE);</a>
+<span class="sourceLineNo">394</span><a id="line.394">        errorReporter = (ErrorReporter) context.getAttribute(TapestryTestConstants.ERROR_REPORTER_ATTRIBUTE);</a>
+<span class="sourceLineNo">395</span><a id="line.395">    }</a>
+<span class="sourceLineNo">396</span><a id="line.396"></a>
+<span class="sourceLineNo">397</span><a id="line.397">    @AfterClass</a>
+<span class="sourceLineNo">398</span><a id="line.398">    public void cleanup()</a>
+<span class="sourceLineNo">399</span><a id="line.399">    {</a>
+<span class="sourceLineNo">400</span><a id="line.400">        selenium = null;</a>
+<span class="sourceLineNo">401</span><a id="line.401">        baseURL = null;</a>
+<span class="sourceLineNo">402</span><a id="line.402">        errorReporter = null;</a>
+<span class="sourceLineNo">403</span><a id="line.403">        testContext = null;</a>
+<span class="sourceLineNo">404</span><a id="line.404">    }</a>
+<span class="sourceLineNo">405</span><a id="line.405"></a>
+<span class="sourceLineNo">406</span><a id="line.406">    /**</a>
+<span class="sourceLineNo">407</span><a id="line.407">     * Delegates to {@link ErrorReporter#writeErrorReport(String)} to capture the current page markup in a</a>
+<span class="sourceLineNo">408</span><a id="line.408">     * file for later analysis.</a>
+<span class="sourceLineNo">409</span><a id="line.409">     */</a>
+<span class="sourceLineNo">410</span><a id="line.410">    protected void writeErrorReport(String reportText)</a>
+<span class="sourceLineNo">411</span><a id="line.411">    {</a>
+<span class="sourceLineNo">412</span><a id="line.412">        errorReporter.writeErrorReport(reportText);</a>
+<span class="sourceLineNo">413</span><a id="line.413">    }</a>
+<span class="sourceLineNo">414</span><a id="line.414"></a>
+<span class="sourceLineNo">415</span><a id="line.415">    /**</a>
+<span class="sourceLineNo">416</span><a id="line.416">     * Returns the base URL for the application. This is of the typically &lt;code&gt;http://localhost:9999/&lt;/code&gt; (i.e., it</a>
+<span class="sourceLineNo">417</span><a id="line.417">     * includes a trailing slash).</a>
+<span class="sourceLineNo">418</span><a id="line.418">     *</a>
+<span class="sourceLineNo">419</span><a id="line.419">     * Generally, you should use {@link #openLinks(String...)} to start from your application's home page.</a>
+<span class="sourceLineNo">420</span><a id="line.420">     */</a>
+<span class="sourceLineNo">421</span><a id="line.421">    public String getBaseURL()</a>
+<span class="sourceLineNo">422</span><a id="line.422">    {</a>
+<span class="sourceLineNo">423</span><a id="line.423">        return baseURL;</a>
+<span class="sourceLineNo">424</span><a id="line.424">    }</a>
+<span class="sourceLineNo">425</span><a id="line.425"></a>
+<span class="sourceLineNo">426</span><a id="line.426">    @BeforeMethod</a>
+<span class="sourceLineNo">427</span><a id="line.427">    public void indicateTestMethodName(Method testMethod)</a>
+<span class="sourceLineNo">428</span><a id="line.428">    {</a>
+<span class="sourceLineNo">429</span><a id="line.429">        LOGGER.info("Executing " + testMethod);</a>
+<span class="sourceLineNo">430</span><a id="line.430"></a>
+<span class="sourceLineNo">431</span><a id="line.431">        testContext.setAttribute(TapestryTestConstants.CURRENT_TEST_METHOD_ATTRIBUTE, testMethod);</a>
+<span class="sourceLineNo">432</span><a id="line.432"></a>
+<span class="sourceLineNo">433</span><a id="line.433">        String className = testMethod.getDeclaringClass().getSimpleName();</a>
+<span class="sourceLineNo">434</span><a id="line.434">        String testName = testMethod.getName().replace("_", " ");</a>
+<span class="sourceLineNo">435</span><a id="line.435"></a>
+<span class="sourceLineNo">436</span><a id="line.436">        selenium.setContext(className + ": " + testName);</a>
+<span class="sourceLineNo">437</span><a id="line.437">    }</a>
+<span class="sourceLineNo">438</span><a id="line.438"></a>
+<span class="sourceLineNo">439</span><a id="line.439">    @AfterMethod</a>
+<span class="sourceLineNo">440</span><a id="line.440">    public void cleanupTestMethod()</a>
+<span class="sourceLineNo">441</span><a id="line.441">    {</a>
+<span class="sourceLineNo">442</span><a id="line.442">        testContext.setAttribute(TapestryTestConstants.CURRENT_TEST_METHOD_ATTRIBUTE, null);</a>
+<span class="sourceLineNo">443</span><a id="line.443">    }</a>
+<span class="sourceLineNo">444</span><a id="line.444"></a>
+<span class="sourceLineNo">445</span><a id="line.445">    // ---------------------------------------------------------------------</a>
+<span class="sourceLineNo">446</span><a id="line.446">    // Start of delegate methods</a>
+<span class="sourceLineNo">447</span><a id="line.447">    //</a>
+<span class="sourceLineNo">448</span><a id="line.448">    // When upgrading to a new version of Selenium, it is probably easiest</a>
+<span class="sourceLineNo">449</span><a id="line.449">    // to delete all these methods and use the Generate Delegate Methods</a>
+<span class="sourceLineNo">450</span><a id="line.450">    // refactoring.</a>
+<span class="sourceLineNo">451</span><a id="line.451">    // ---------------------------------------------------------------------</a>
+<span class="sourceLineNo">452</span><a id="line.452"></a>
+<span class="sourceLineNo">453</span><a id="line.453">    @Override</a>
+<span class="sourceLineNo">454</span><a id="line.454">    public void addCustomRequestHeader(String key, String value)</a>
+<span class="sourceLineNo">455</span><a id="line.455">    {</a>
+<span class="sourceLineNo">456</span><a id="line.456">        selenium.addCustomRequestHeader(key, value);</a>
+<span class="sourceLineNo">457</span><a id="line.457">    }</a>
+<span class="sourceLineNo">458</span><a id="line.458"></a>
+<span class="sourceLineNo">459</span><a id="line.459">    @Override</a>
+<span class="sourceLineNo">460</span><a id="line.460">    public void addLocationStrategy(String strategyName, String functionDefinition)</a>
+<span class="sourceLineNo">461</span><a id="line.461">    {</a>
+<span class="sourceLineNo">462</span><a id="line.462">        selenium.addLocationStrategy(strategyName, functionDefinition);</a>
+<span class="sourceLineNo">463</span><a id="line.463">    }</a>
+<span class="sourceLineNo">464</span><a id="line.464"></a>
+<span class="sourceLineNo">465</span><a id="line.465">    @Override</a>
+<span class="sourceLineNo">466</span><a id="line.466">    public void addScript(String scriptContent, String scriptTagId)</a>
+<span class="sourceLineNo">467</span><a id="line.467">    {</a>
+<span class="sourceLineNo">468</span><a id="line.468">        selenium.addScript(scriptContent, scriptTagId);</a>
+<span class="sourceLineNo">469</span><a id="line.469">    }</a>
+<span class="sourceLineNo">470</span><a id="line.470"></a>
+<span class="sourceLineNo">471</span><a id="line.471">    @Override</a>
+<span class="sourceLineNo">472</span><a id="line.472">    public void addSelection(String locator, String optionLocator)</a>
+<span class="sourceLineNo">473</span><a id="line.473">    {</a>
+<span class="sourceLineNo">474</span><a id="line.474">        selenium.addSelection(locator, optionLocator);</a>
+<span class="sourceLineNo">475</span><a id="line.475">    }</a>
+<span class="sourceLineNo">476</span><a id="line.476"></a>
+<span class="sourceLineNo">477</span><a id="line.477">    @Override</a>
+<span class="sourceLineNo">478</span><a id="line.478">    public void allowNativeXpath(String allow)</a>
+<span class="sourceLineNo">479</span><a id="line.479">    {</a>
+<span class="sourceLineNo">480</span><a id="line.480">        selenium.allowNativeXpath(allow);</a>
+<span class="sourceLineNo">481</span><a id="line.481">    }</a>
+<span class="sourceLineNo">482</span><a id="line.482"></a>
+<span class="sourceLineNo">483</span><a id="line.483">    @Override</a>
+<span class="sourceLineNo">484</span><a id="line.484">    public void altKeyDown()</a>
+<span class="sourceLineNo">485</span><a id="line.485">    {</a>
+<span class="sourceLineNo">486</span><a id="line.486">        selenium.altKeyDown();</a>
+<span class="sourceLineNo">487</span><a id="line.487">    }</a>
+<span class="sourceLineNo">488</span><a id="line.488"></a>
+<span class="sourceLineNo">489</span><a id="line.489">    @Override</a>
+<span class="sourceLineNo">490</span><a id="line.490">    public void altKeyUp()</a>
+<span class="sourceLineNo">491</span><a id="line.491">    {</a>
+<span class="sourceLineNo">492</span><a id="line.492">        selenium.altKeyUp();</a>
+<span class="sourceLineNo">493</span><a id="line.493">    }</a>
+<span class="sourceLineNo">494</span><a id="line.494"></a>
+<span class="sourceLineNo">495</span><a id="line.495">    @Override</a>
+<span class="sourceLineNo">496</span><a id="line.496">    public void answerOnNextPrompt(String answer)</a>
+<span class="sourceLineNo">497</span><a id="line.497">    {</a>
+<span class="sourceLineNo">498</span><a id="line.498">        selenium.answerOnNextPrompt(answer);</a>
+<span class="sourceLineNo">499</span><a id="line.499">    }</a>
+<span class="sourceLineNo">500</span><a id="line.500"></a>
+<span class="sourceLineNo">501</span><a id="line.501">    @Override</a>
+<span class="sourceLineNo">502</span><a id="line.502">    public void assignId(String locator, String identifier)</a>
+<span class="sourceLineNo">503</span><a id="line.503">    {</a>
+<span class="sourceLineNo">504</span><a id="line.504">        selenium.assignId(locator, identifier);</a>
+<span class="sourceLineNo">505</span><a id="line.505">    }</a>
+<span class="sourceLineNo">506</span><a id="line.506"></a>
+<span class="sourceLineNo">507</span><a id="line.507">    @Override</a>
+<span class="sourceLineNo">508</span><a id="line.508">    public void attachFile(String fieldLocator, String fileLocator)</a>
+<span class="sourceLineNo">509</span><a id="line.509">    {</a>
+<span class="sourceLineNo">510</span><a id="line.510">        selenium.attachFile(fieldLocator, fileLocator);</a>
+<span class="sourceLineNo">511</span><a id="line.511">    }</a>
+<span class="sourceLineNo">512</span><a id="line.512"></a>
+<span class="sourceLineNo">513</span><a id="line.513">    @Override</a>
+<span class="sourceLineNo">514</span><a id="line.514">    public void captureEntirePageScreenshot(String filename, String kwargs)</a>
+<span class="sourceLineNo">515</span><a id="line.515">    {</a>
+<span class="sourceLineNo">516</span><a id="line.516">        selenium.captureEntirePageScreenshot(filename, kwargs);</a>
+<span class="sourceLineNo">517</span><a id="line.517">    }</a>
+<span class="sourceLineNo">518</span><a id="line.518"></a>
+<span class="sourceLineNo">519</span><a id="line.519">    @Override</a>
+<span class="sourceLineNo">520</span><a id="line.520">    public String captureEntirePageScreenshotToString(String kwargs)</a>
+<span class="sourceLineNo">521</span><a id="line.521">    {</a>
+<span class="sourceLineNo">522</span><a id="line.522">        return selenium.captureEntirePageScreenshotToString(kwargs);</a>
+<span class="sourceLineNo">523</span><a id="line.523">    }</a>
+<span class="sourceLineNo">524</span><a id="line.524"></a>
+<span class="sourceLineNo">525</span><a id="line.525">    @Override</a>
+<span class="sourceLineNo">526</span><a id="line.526">    public String captureNetworkTraffic(String type)</a>
+<span class="sourceLineNo">527</span><a id="line.527">    {</a>
+<span class="sourceLineNo">528</span><a id="line.528">        return selenium.captureNetworkTraffic(type);</a>
+<span class="sourceLineNo">529</span><a id="line.529">    }</a>
+<span class="sourceLineNo">530</span><a id="line.530"></a>
+<span class="sourceLineNo">531</span><a id="line.531">    @Override</a>
+<span class="sourceLineNo">532</span><a id="line.532">    public void captureScreenshot(String filename)</a>
+<span class="sourceLineNo">533</span><a id="line.533">    {</a>
+<span class="sourceLineNo">534</span><a id="line.534">        selenium.captureScreenshot(filename);</a>
+<span class="sourceLineNo">535</span><a id="line.535">    }</a>
+<span class="sourceLineNo">536</span><a id="line.536"></a>
+<span class="sourceLineNo">537</span><a id="line.537">    @Override</a>
+<span class="sourceLineNo">538</span><a id="line.538">    public String captureScreenshotToString()</a>
+<span class="sourceLineNo">539</span><a id="line.539">    {</a>
+<span class="sourceLineNo">540</span><a id="line.540">        return selenium.captureScreenshotToString();</a>
+<span class="sourceLineNo">541</span><a id="line.541">    }</a>
+<span class="sourceLineNo">542</span><a id="line.542"></a>
+<span class="sourceLineNo">543</span><a id="line.543">    @Override</a>
+<span class="sourceLineNo">544</span><a id="line.544">    public void check(String locator)</a>
+<span class="sourceLineNo">545</span><a id="line.545">    {</a>
+<span class="sourceLineNo">546</span><a id="line.546">        WebElement element = webDriver.findElement(convertLocator(locator));</a>
+<span class="sourceLineNo">547</span><a id="line.547">        if (!element.isSelected())</a>
+<span class="sourceLineNo">548</span><a id="line.548">        {</a>
+<span class="sourceLineNo">549</span><a id="line.549">            scrollIntoView(element);</a>
+<span class="sourceLineNo">550</span><a id="line.550">            element.click();</a>
+<span class="sourceLineNo">551</span><a id="line.551">        }</a>
+<span class="sourceLineNo">552</span><a id="line.552">    }</a>
+<span class="sourceLineNo">553</span><a id="line.553"></a>
+<span class="sourceLineNo">554</span><a id="line.554">    @Override</a>
+<span class="sourceLineNo">555</span><a id="line.555">    public void chooseCancelOnNextConfirmation()</a>
+<span class="sourceLineNo">556</span><a id="line.556">    {</a>
+<span class="sourceLineNo">557</span><a id="line.557">        selenium.chooseCancelOnNextConfirmation();</a>
+<span class="sourceLineNo">558</span><a id="line.558">    }</a>
+<span class="sourceLineNo">559</span><a id="line.559"></a>
+<span class="sourceLineNo">560</span><a id="line.560">    @Override</a>
+<span class="sourceLineNo">561</span><a id="line.561">    public void chooseOkOnNextConfirmation()</a>
+<span class="sourceLineNo">562</span><a id="line.562">    {</a>
+<span class="sourceLineNo">563</span><a id="line.563">        selenium.chooseOkOnNextConfirmation();</a>
+<span class="sourceLineNo">564</span><a id="line.564">    }</a>
+<span class="sourceLineNo">565</span><a id="line.565"></a>
+<span class="sourceLineNo">566</span><a id="line.566">    @Override</a>
+<span class="sourceLineNo">567</span><a id="line.567">    public void click(String locator)</a>
+<span class="sourceLineNo">568</span><a id="line.568">    {</a>
+<span class="sourceLineNo">569</span><a id="line.569">        WebElement element = webDriver.findElement(convertLocator(locator));</a>
+<span class="sourceLineNo">570</span><a id="line.570">        scrollIntoView(element);</a>
+<span class="sourceLineNo">571</span><a id="line.571">        JavascriptExecutor executor = (JavascriptExecutor)webDriver;</a>
+<span class="sourceLineNo">572</span><a id="line.572">        executor.executeScript("arguments[0].click();", element);</a>
+<span class="sourceLineNo">573</span><a id="line.573">//      element.click(); // failing as of Aug 2018</a>
+<span class="sourceLineNo">574</span><a id="line.574">    }</a>
+<span class="sourceLineNo">575</span><a id="line.575"></a>
+<span class="sourceLineNo">576</span><a id="line.576">    @Override</a>
+<span class="sourceLineNo">577</span><a id="line.577">    public void clickAt(String locator, String coordString)</a>
+<span class="sourceLineNo">578</span><a id="line.578">    {</a>
+<span class="sourceLineNo">579</span><a id="line.579">        selenium.clickAt(locator, coordString);</a>
+<span class="sourceLineNo">580</span><a id="line.580">    }</a>
+<span class="sourceLineNo">581</span><a id="line.581"></a>
+<span class="sourceLineNo">582</span><a id="line.582">    @Override</a>
+<span class="sourceLineNo">583</span><a id="line.583">    public void close()</a>
+<span class="sourceLineNo">584</span><a id="line.584">    {</a>
+<span class="sourceLineNo">585</span><a id="line.585">        selenium.close();</a>
+<span class="sourceLineNo">586</span><a id="line.586">    }</a>
+<span class="sourceLineNo">587</span><a id="line.587"></a>
+<span class="sourceLineNo">588</span><a id="line.588">    @Override</a>
+<span class="sourceLineNo">589</span><a id="line.589">    public void contextMenu(String locator)</a>
+<span class="sourceLineNo">590</span><a id="line.590">    {</a>
+<span class="sourceLineNo">591</span><a id="line.591">        selenium.contextMenu(locator);</a>
+<span class="sourceLineNo">592</span><a id="line.592">    }</a>
+<span class="sourceLineNo">593</span><a id="line.593"></a>
+<span class="sourceLineNo">594</span><a id="line.594">    @Override</a>
+<span class="sourceLineNo">595</span><a id="line.595">    public void contextMenuAt(String locator, String coordString)</a>
+<span class="sourceLineNo">596</span><a id="line.596">    {</a>
+<span class="sourceLineNo">597</span><a id="line.597">        selenium.contextMenuAt(locator, coordString);</a>
+<span class="sourceLineNo">598</span><a id="line.598">    }</a>
+<span class="sourceLineNo">599</span><a id="line.599"></a>
+<span class="sourceLineNo">600</span><a id="line.600">    @Override</a>
+<span class="sourceLineNo">601</span><a id="line.601">    public void controlKeyDown()</a>
+<span class="sourceLineNo">602</span><a id="line.602">    {</a>
+<span class="sourceLineNo">603</span><a id="line.603">        selenium.controlKeyDown();</a>
+<span class="sourceLineNo">604</span><a id="line.604">    }</a>
+<span class="sourceLineNo">605</span><a id="line.605"></a>
+<span class="sourceLineNo">606</span><a id="line.606">    @Override</a>
+<span class="sourceLineNo">607</span><a id="line.607">    public void controlKeyUp()</a>
+<span class="sourceLineNo">608</span><a id="line.608">    {</a>
+<span class="sourceLineNo">609</span><a id="line.609">        selenium.controlKeyUp();</a>
+<span class="sourceLineNo">610</span><a id="line.610">    }</a>
+<span class="sourceLineNo">611</span><a id="line.611"></a>
+<span class="sourceLineNo">612</span><a id="line.612">    @Override</a>
+<span class="sourceLineNo">613</span><a id="line.613">    public void createCookie(String nameValuePair, String optionsString)</a>
+<span class="sourceLineNo">614</span><a id="line.614">    {</a>
+<span class="sourceLineNo">615</span><a id="line.615">        selenium.createCookie(nameValuePair, optionsString);</a>
+<span class="sourceLineNo">616</span><a id="line.616">    }</a>
+<span class="sourceLineNo">617</span><a id="line.617"></a>
+<span class="sourceLineNo">618</span><a id="line.618">    @Override</a>
+<span class="sourceLineNo">619</span><a id="line.619">    public void deleteAllVisibleCookies()</a>
+<span class="sourceLineNo">620</span><a id="line.620">    {</a>
+<span class="sourceLineNo">621</span><a id="line.621">        selenium.deleteAllVisibleCookies();</a>
+<span class="sourceLineNo">622</span><a id="line.622">    }</a>
+<span class="sourceLineNo">623</span><a id="line.623"></a>
+<span class="sourceLineNo">624</span><a id="line.624">    @Override</a>
+<span class="sourceLineNo">625</span><a id="line.625">    public void deleteCookie(String name, String optionsString)</a>
+<span class="sourceLineNo">626</span><a id="line.626">    {</a>
+<span class="sourceLineNo">627</span><a id="line.627">        selenium.deleteCookie(name, optionsString);</a>
+<span class="sourceLineNo">628</span><a id="line.628">    }</a>
+<span class="sourceLineNo">629</span><a id="line.629"></a>
+<span class="sourceLineNo">630</span><a id="line.630">    @Override</a>
+<span class="sourceLineNo">631</span><a id="line.631">    public void deselectPopUp()</a>
+<span class="sourceLineNo">632</span><a id="line.632">    {</a>
+<span class="sourceLineNo">633</span><a id="line.633">        selenium.deselectPopUp();</a>
+<span class="sourceLineNo">634</span><a id="line.634">    }</a>
+<span class="sourceLineNo">635</span><a id="line.635"></a>
+<span class="sourceLineNo">636</span><a id="line.636">    @Override</a>
+<span class="sourceLineNo">637</span><a id="line.637">    public void doubleClick(String locator)</a>
+<span class="sourceLineNo">638</span><a id="line.638">    {</a>
+<span class="sourceLineNo">639</span><a id="line.639">        selenium.doubleClick(locator);</a>
+<span class="sourceLineNo">640</span><a id="line.640">    }</a>
+<span class="sourceLineNo">641</span><a id="line.641"></a>
+<span class="sourceLineNo">642</span><a id="line.642">    @Override</a>
+<span class="sourceLineNo">643</span><a id="line.643">    public void doubleClickAt(String locator, String coordString)</a>
+<span class="sourceLineNo">644</span><a id="line.644">    {</a>
+<span class="sourceLineNo">645</span><a id="line.645">        selenium.doubleClickAt(locator, coordString);</a>
+<span class="sourceLineNo">646</span><a id="line.646">    }</a>
+<span class="sourceLineNo">647</span><a id="line.647"></a>
+<span class="sourceLineNo">648</span><a id="line.648">    @Override</a>
+<span class="sourceLineNo">649</span><a id="line.649">    public void dragAndDrop(String locator, String movementsString)</a>
+<span class="sourceLineNo">650</span><a id="line.650">    {</a>
+<span class="sourceLineNo">651</span><a id="line.651">        selenium.dragAndDrop(locator, movementsString);</a>
+<span class="sourceLineNo">652</span><a id="line.652">    }</a>
+<span class="sourceLineNo">653</span><a id="line.653"></a>
+<span class="sourceLineNo">654</span><a id="line.654">    @Override</a>
+<span class="sourceLineNo">655</span><a id="line.655">    public void dragAndDropToObject(String locatorOfObjectToBeDragged, String locatorOfDragDestinationObject)</a>
+<span class="sourceLineNo">656</span><a id="line.656">    {</a>
+<span class="sourceLineNo">657</span><a id="line.657">        selenium.dragAndDropToObject(locatorOfObjectToBeDragged, locatorOfDragDestinationObject);</a>
+<span class="sourceLineNo">658</span><a id="line.658">    }</a>
+<span class="sourceLineNo">659</span><a id="line.659"></a>
+<span class="sourceLineNo">660</span><a id="line.660">    @Override</a>
+<span class="sourceLineNo">661</span><a id="line.661">    public void dragdrop(String locator, String movementsString)</a>
+<span class="sourceLineNo">662</span><a id="line.662">    {</a>
+<span class="sourceLineNo">663</span><a id="line.663">        selenium.dragdrop(locator, movementsString);</a>
+<span class="sourceLineNo">664</span><a id="line.664">    }</a>
+<span class="sourceLineNo">665</span><a id="line.665"></a>
+<span class="sourceLineNo">666</span><a id="line.666">    @Override</a>
+<span class="sourceLineNo">667</span><a id="line.667">    public void fireEvent(String locator, String eventName)</a>
+<span class="sourceLineNo">668</span><a id="line.668">    {</a>
+<span class="sourceLineNo">669</span><a id="line.669">        selenium.fireEvent(locator, eventName);</a>
+<span class="sourceLineNo">670</span><a id="line.670">    }</a>
+<span class="sourceLineNo">671</span><a id="line.671"></a>
+<span class="sourceLineNo">672</span><a id="line.672">    @Override</a>
+<span class="sourceLineNo">673</span><a id="line.673">    public void focus(String locator)</a>
+<span class="sourceLineNo">674</span><a id="line.674">    {</a>
+<span class="sourceLineNo">675</span><a id="line.675">        selenium.focus(locator);</a>
+<span class="sourceLineNo">676</span><a id="line.676">    }</a>
+<span class="sourceLineNo">677</span><a id="line.677"></a>
+<span class="sourceLineNo">678</span><a id="line.678">    @Override</a>
+<span class="sourceLineNo">679</span><a id="line.679">    public String getAlert()</a>
+<span class="sourceLineNo">680</span><a id="line.680">    {</a>
+<span class="sourceLineNo">681</span><a id="line.681">        return selenium.getAlert();</a>
+<span class="sourceLineNo">682</span><a id="line.682">    }</a>
+<span class="sourceLineNo">683</span><a id="line.683"></a>
+<span class="sourceLineNo">684</span><a id="line.684">    @Override</a>
+<span class="sourceLineNo">685</span><a id="line.685">    public String[] getAllButtons()</a>
+<span class="sourceLineNo">686</span><a id="line.686">    {</a>
+<span class="sourceLineNo">687</span><a id="line.687">        return selenium.getAllButtons();</a>
+<span class="sourceLineNo">688</span><a id="line.688">    }</a>
+<span class="sourceLineNo">689</span><a id="line.689"></a>
+<span class="sourceLineNo">690</span><a id="line.690">    @Override</a>
+<span class="sourceLineNo">691</span><a id="line.691">    public String[] getAllFields()</a>
+<span class="sourceLineNo">692</span><a id="line.692">    {</a>
+<span class="sourceLineNo">693</span><a id="line.693">        return selenium.getAllFields();</a>
+<span class="sourceLineNo">694</span><a id="line.694">    }</a>
+<span class="sourceLineNo">695</span><a id="line.695"></a>
+<span class="sourceLineNo">696</span><a id="line.696">    @Override</a>
+<span class="sourceLineNo">697</span><a id="line.697">    public String[] getAllLinks()</a>
+<span class="sourceLineNo">698</span><a id="line.698">    {</a>
+<span class="sourceLineNo">699</span><a id="line.699">        return selenium.getAllLinks();</a>
+<span class="sourceLineNo">700</span><a id="line.700">    }</a>
+<span class="sourceLineNo">701</span><a id="line.701"></a>
+<span class="sourceLineNo">702</span><a id="line.702">    @Override</a>
+<span class="sourceLineNo">703</span><a id="line.703">    public String[] getAllWindowIds()</a>
+<span class="sourceLineNo">704</span><a id="line.704">    {</a>
+<span class="sourceLineNo">705</span><a id="line.705">        return selenium.getAllWindowIds();</a>
+<span class="sourceLineNo">706</span><a id="line.706">    }</a>
+<span class="sourceLineNo">707</span><a id="line.707"></a>
+<span class="sourceLineNo">708</span><a id="line.708">    @Override</a>
+<span class="sourceLineNo">709</span><a id="line.709">    public String[] getAllWindowNames()</a>
+<span class="sourceLineNo">710</span><a id="line.710">    {</a>
+<span class="sourceLineNo">711</span><a id="line.711">        return selenium.getAllWindowNames();</a>
+<span class="sourceLineNo">712</span><a id="line.712">    }</a>
+<span class="sourceLineNo">713</span><a id="line.713"></a>
+<span class="sourceLineNo">714</span><a id="line.714">    @Override</a>
+<span class="sourceLineNo">715</span><a id="line.715">    public String[] getAllWindowTitles()</a>
+<span class="sourceLineNo">716</span><a id="line.716">    {</a>
+<span class="sourceLineNo">717</span><a id="line.717">        return selenium.getAllWindowTitles();</a>
+<span class="sourceLineNo">718</span><a id="line.718">    }</a>
+<span class="sourceLineNo">719</span><a id="line.719"></a>
+<span class="sourceLineNo">720</span><a id="line.720">    @Override</a>
+<span class="sourceLineNo">721</span><a id="line.721">    public String getAttribute(String attributeLocator)</a>
+<span class="sourceLineNo">722</span><a id="line.722">    {</a>
+<span class="sourceLineNo">723</span><a id="line.723">        return selenium.getAttribute(attributeLocator);</a>
+<span class="sourceLineNo">724</span><a id="line.724">    }</a>
+<span class="sourceLineNo">725</span><a id="line.725"></a>
+<span class="sourceLineNo">726</span><a id="line.726">    @Override</a>
+<span class="sourceLineNo">727</span><a id="line.727">    public String[] getAttributeFromAllWindows(String attributeName)</a>
+<span class="sourceLineNo">728</span><a id="line.728">    {</a>
+<span class="sourceLineNo">729</span><a id="line.729">        return selenium.getAttributeFromAllWindows(attributeName);</a>
+<span class="sourceLineNo">730</span><a id="line.730">    }</a>
+<span class="sourceLineNo">731</span><a id="line.731"></a>
+<span class="sourceLineNo">732</span><a id="line.732">    @Override</a>
+<span class="sourceLineNo">733</span><a id="line.733">    public String getBodyText()</a>
+<span class="sourceLineNo">734</span><a id="line.734">    {</a>
+<span class="sourceLineNo">735</span><a id="line.735">        return selenium.getBodyText();</a>
+<span class="sourceLineNo">736</span><a id="line.736">    }</a>
+<span class="sourceLineNo">737</span><a id="line.737"></a>
+<span class="sourceLineNo">738</span><a id="line.738">    @Override</a>
+<span class="sourceLineNo">739</span><a id="line.739">    public String getConfirmation()</a>
+<span class="sourceLineNo">740</span><a id="line.740">    {</a>
+<span class="sourceLineNo">741</span><a id="line.741">        return selenium.getConfirmation();</a>
+<span class="sourceLineNo">742</span><a id="line.742">    }</a>
+<span class="sourceLineNo">743</span><a id="line.743"></a>
+<span class="sourceLineNo">744</span><a id="line.744">    @Override</a>
+<span class="sourceLineNo">745</span><a id="line.745">    public String getCookie()</a>
+<span class="sourceLineNo">746</span><a id="line.746">    {</a>
+<span class="sourceLineNo">747</span><a id="line.747">        return selenium.getCookie();</a>
+<span class="sourceLineNo">748</span><a id="line.748">    }</a>
+<span class="sourceLineNo">749</span><a id="line.749"></a>
+<span class="sourceLineNo">750</span><a id="line.750">    @Override</a>
+<span class="sourceLineNo">751</span><a id="line.751">    public String getCookieByName(String name)</a>
+<span class="sourceLineNo">752</span><a id="line.752">    {</a>
+<span class="sourceLineNo">753</span><a id="line.753">        return selenium.getCookieByName(name);</a>
+<span class="sourceLineNo">754</span><a id="line.754">    }</a>
+<span class="sourceLineNo">755</span><a id="line.755"></a>
+<span class="sourceLineNo">756</span><a id="line.756">    @Override</a>
+<span class="sourceLineNo">757</span><a id="line.757">    public Number getCursorPosition(String locator)</a>
+<span class="sourceLineNo">758</span><a id="line.758">    {</a>
+<span class="sourceLineNo">759</span><a id="line.759">        return selenium.getCursorPosition(locator);</a>
+<span class="sourceLineNo">760</span><a id="line.760">    }</a>
+<span class="sourceLineNo">761</span><a id="line.761"></a>
+<span class="sourceLineNo">762</span><a id="line.762">    @Override</a>
+<span class="sourceLineNo">763</span><a id="line.763">    public Number getElementHeight(String locator)</a>
+<span class="sourceLineNo">764</span><a id="line.764">    {</a>
+<span class="sourceLineNo">765</span><a id="line.765">        return selenium.getElementHeight(locator);</a>
+<span class="sourceLineNo">766</span><a id="line.766">    }</a>
+<span class="sourceLineNo">767</span><a id="line.767"></a>
+<span class="sourceLineNo">768</span><a id="line.768">    @Override</a>
+<span class="sourceLineNo">769</span><a id="line.769">    public Number getElementIndex(String locator)</a>
+<span class="sourceLineNo">770</span><a id="line.770">    {</a>
+<span class="sourceLineNo">771</span><a id="line.771">        return selenium.getElementIndex(locator);</a>
+<span class="sourceLineNo">772</span><a id="line.772">    }</a>
+<span class="sourceLineNo">773</span><a id="line.773"></a>
+<span class="sourceLineNo">774</span><a id="line.774">    @Override</a>
+<span class="sourceLineNo">775</span><a id="line.775">    public Number getElementPositionLeft(String locator)</a>
+<span class="sourceLineNo">776</span><a id="line.776">    {</a>
+<span class="sourceLineNo">777</span><a id="line.777">        return selenium.getElementPositionLeft(locator);</a>
+<span class="sourceLineNo">778</span><a id="line.778">    }</a>
+<span class="sourceLineNo">779</span><a id="line.779"></a>
+<span class="sourceLineNo">780</span><a id="line.780">    @Override</a>
+<span class="sourceLineNo">781</span><a id="line.781">    public Number getElementPositionTop(String locator)</a>
+<span class="sourceLineNo">782</span><a id="line.782">    {</a>
+<span class="sourceLineNo">783</span><a id="line.783">        return selenium.getElementPositionTop(locator);</a>
+<span class="sourceLineNo">784</span><a id="line.784">    }</a>
+<span class="sourceLineNo">785</span><a id="line.785"></a>
+<span class="sourceLineNo">786</span><a id="line.786">    @Override</a>
+<span class="sourceLineNo">787</span><a id="line.787">    public Number getElementWidth(String locator)</a>
+<span class="sourceLineNo">788</span><a id="line.788">    {</a>
+<span class="sourceLineNo">789</span><a id="line.789">        return selenium.getElementWidth(locator);</a>
+<span class="sourceLineNo">790</span><a id="line.790">    }</a>
+<span class="sourceLineNo">791</span><a id="line.791"></a>
+<span class="sourceLineNo">792</span><a id="line.792">    @Override</a>
+<span class="sourceLineNo">793</span><a id="line.793">    public String getEval(String script)</a>
+<span class="sourceLineNo">794</span><a id="line.794">    {</a>
+<span class="sourceLineNo">795</span><a id="line.795">        return selenium.getEval(script);</a>
+<span class="sourceLineNo">796</span><a id="line.796">    }</a>
+<span class="sourceLineNo">797</span><a id="line.797"></a>
+<span class="sourceLineNo">798</span><a id="line.798">    @Override</a>
+<span class="sourceLineNo">799</span><a id="line.799">    public String getExpression(String expression)</a>
+<span class="sourceLineNo">800</span><a id="line.800">    {</a>
+<span class="sourceLineNo">801</span><a id="line.801">        return selenium.getExpression(expression);</a>
+<span class="sourceLineNo">802</span><a id="line.802">    }</a>
+<span class="sourceLineNo">803</span><a id="line.803"></a>
+<span class="sourceLineNo">804</span><a id="line.804">    @Override</a>
+<span class="sourceLineNo">805</span><a id="line.805">    public String getHtmlSource()</a>
+<span class="sourceLineNo">806</span><a id="line.806">    {</a>
+<span class="sourceLineNo">807</span><a id="line.807">        return selenium.getHtmlSource();</a>
+<span class="sourceLineNo">808</span><a id="line.808">    }</a>
+<span class="sourceLineNo">809</span><a id="line.809"></a>
+<span class="sourceLineNo">810</span><a id="line.810">    @Override</a>
+<span class="sourceLineNo">811</span><a id="line.811">    public String getLocation()</a>
+<span class="sourceLineNo">812</span><a id="line.812">    {</a>
+<span class="sourceLineNo">813</span><a id="line.813">        return selenium.getLocation();</a>
+<span class="sourceLineNo">814</span><a id="line.814">    }</a>
+<span class="sourceLineNo">815</span><a id="line.815"></a>
+<span class="sourceLineNo">816</span><a id="line.816">    @Override</a>
+<span class="sourceLineNo">817</span><a id="line.817">    public String getLog()</a>
+<span class="sourceLineNo">818</span><a id="line.818">    {</a>
+<span class="sourceLineNo">819</span><a id="line.819">        return selenium.getLog();</a>
+<span class="sourceLineNo">820</span><a id="line.820">    }</a>
+<span class="sourceLineNo">821</span><a id="line.821"></a>
+<span class="sourceLineNo">822</span><a id="line.822">    @Override</a>
+<span class="sourceLineNo">823</span><a id="line.823">    public Number getMouseSpeed()</a>
+<span class="sourceLineNo">824</span><a id="line.824">    {</a>
+<span class="sourceLineNo">825</span><a id="line.825">        return selenium.getMouseSpeed();</a>
+<span class="sourceLineNo">826</span><a id="line.826">    }</a>
+<span class="sourceLineNo">827</span><a id="line.827"></a>
+<span class="sourceLineNo">828</span><a id="line.828">    @Override</a>
+<span class="sourceLineNo">829</span><a id="line.829">    public String getPrompt()</a>
+<span class="sourceLineNo">830</span><a id="line.830">    {</a>
+<span class="sourceLineNo">831</span><a id="line.831">        return selenium.getPrompt();</a>
+<span class="sourceLineNo">832</span><a id="line.832">    }</a>
+<span class="sourceLineNo">833</span><a id="line.833"></a>
+<span class="sourceLineNo">834</span><a id="line.834">    @Override</a>
+<span class="sourceLineNo">835</span><a id="line.835">    public String getSelectedId(String selectLocator)</a>
+<span class="sourceLineNo">836</span><a id="line.836">    {</a>
+<span class="sourceLineNo">837</span><a id="line.837">        return selenium.getSelectedId(selectLocator);</a>
+<span class="sourceLineNo">838</span><a id="line.838">    }</a>
+<span class="sourceLineNo">839</span><a id="line.839"></a>
+<span class="sourceLineNo">840</span><a id="line.840">    @Override</a>
+<span class="sourceLineNo">841</span><a id="line.841">    public String[] getSelectedIds(String selectLocator)</a>
+<span class="sourceLineNo">842</span><a id="line.842">    {</a>
+<span class="sourceLineNo">843</span><a id="line.843">        return selenium.getSelectedIds(selectLocator);</a>
+<span class="sourceLineNo">844</span><a id="line.844">    }</a>
+<span class="sourceLineNo">845</span><a id="line.845"></a>
+<span class="sourceLineNo">846</span><a id="line.846">    @Override</a>
+<span class="sourceLineNo">847</span><a id="line.847">    public String getSelectedIndex(String selectLocator)</a>
+<span class="sourceLineNo">848</span><a id="line.848">    {</a>
+<span class="sourceLineNo">849</span><a id="line.849">        return selenium.getSelectedIndex(selectLocator);</a>
+<span class="sourceLineNo">850</span><a id="line.850">    }</a>
+<span class="sourceLineNo">851</span><a id="line.851"></a>
+<span class="sourceLineNo">852</span><a id="line.852">    @Override</a>
+<span class="sourceLineNo">853</span><a id="line.853">    public String[] getSelectedIndexes(String selectLocator)</a>
+<span class="sourceLineNo">854</span><a id="line.854">    {</a>
+<span class="sourceLineNo">855</span><a id="line.855">        return selenium.getSelectedIndexes(selectLocator);</a>
+<span class="sourceLineNo">856</span><a id="line.856">    }</a>
+<span class="sourceLineNo">857</span><a id="line.857"></a>
+<span class="sourceLineNo">858</span><a id="line.858">    @Override</a>
+<span class="sourceLineNo">859</span><a id="line.859">    public String getSelectedLabel(String selectLocator)</a>
+<span class="sourceLineNo">860</span><a id="line.860">    {</a>
+<span class="sourceLineNo">861</span><a id="line.861">        return selenium.getSelectedLabel(selectLocator);</a>
+<span class="sourceLineNo">862</span><a id="line.862">    }</a>
+<span class="sourceLineNo">863</span><a id="line.863"></a>
+<span class="sourceLineNo">864</span><a id="line.864">    @Override</a>
+<span class="sourceLineNo">865</span><a id="line.865">    public String[] getSelectedLabels(String selectLocator)</a>
+<span class="sourceLineNo">866</span><a id="line.866">    {</a>
+<span class="sourceLineNo">867</span><a id="line.867">        return selenium.getSelectedLabels(selectLocator);</a>
+<span class="sourceLineNo">868</span><a id="line.868">    }</a>
+<span class="sourceLineNo">869</span><a id="line.869"></a>
+<span class="sourceLineNo">870</span><a id="line.870">    @Override</a>
+<span class="sourceLineNo">871</span><a id="line.871">    public String getSelectedValue(String selectLocator)</a>
+<span class="sourceLineNo">872</span><a id="line.872">    {</a>
+<span class="sourceLineNo">873</span><a id="line.873">        return selenium.getSelectedValue(selectLocator);</a>
+<span class="sourceLineNo">874</span><a id="line.874">    }</a>
+<span class="sourceLineNo">875</span><a id="line.875"></a>
+<span class="sourceLineNo">876</span><a id="line.876">    @Override</a>
+<span class="sourceLineNo">877</span><a id="line.877">    public String[] getSelectedValues(String selectLocator)</a>
+<span class="sourceLineNo">878</span><a id="line.878">    {</a>
+<span class="sourceLineNo">879</span><a id="line.879">        return selenium.getSelectedValues(selectLocator);</a>
+<span class="sourceLineNo">880</span><a id="line.880">    }</a>
+<span class="sourceLineNo">881</span><a id="line.881"></a>
+<span class="sourceLineNo">882</span><a id="line.882">    @Override</a>
+<span class="sourceLineNo">883</span><a id="line.883">    public String[] getSelectOptions(String selectLocator)</a>
+<span class="sourceLineNo">884</span><a id="line.884">    {</a>
+<span class="sourceLineNo">885</span><a id="line.885">        return selenium.getSelectOptions(selectLocator);</a>
+<span class="sourceLineNo">886</span><a id="line.886">    }</a>
+<span class="sourceLineNo">887</span><a id="line.887"></a>
+<span class="sourceLineNo">888</span><a id="line.888">    @Override</a>
+<span class="sourceLineNo">889</span><a id="line.889">    public String getSpeed()</a>
+<span class="sourceLineNo">890</span><a id="line.890">    {</a>
+<span class="sourceLineNo">891</span><a id="line.891">        return selenium.getSpeed();</a>
+<span class="sourceLineNo">892</span><a id="line.892">    }</a>
+<span class="sourceLineNo">893</span><a id="line.893"></a>
+<span class="sourceLineNo">894</span><a id="line.894">    @Override</a>
+<span class="sourceLineNo">895</span><a id="line.895">    public String getTable(String tableCellAddress)</a>
+<span class="sourceLineNo">896</span><a id="line.896">    {</a>
+<span class="sourceLineNo">897</span><a id="line.897">        return selenium.getTable(tableCellAddress);</a>
+<span class="sourceLineNo">898</span><a id="line.898">    }</a>
+<span class="sourceLineNo">899</span><a id="line.899"></a>
+<span class="sourceLineNo">900</span><a id="line.900">    @Override</a>
+<span class="sourceLineNo">901</span><a id="line.901">    public String getText(String locator)</a>
+<span class="sourceLineNo">902</span><a id="line.902">    {</a>
+<span class="sourceLineNo">903</span><a id="line.903">        return selenium.getText(locator);</a>
+<span class="sourceLineNo">904</span><a id="line.904">    }</a>
+<span class="sourceLineNo">905</span><a id="line.905"></a>
+<span class="sourceLineNo">906</span><a id="line.906">    @Override</a>
+<span class="sourceLineNo">907</span><a id="line.907">    public String getTitle()</a>
+<span class="sourceLineNo">908</span><a id="line.908">    {</a>
+<span class="sourceLineNo">909</span><a id="line.909">        return selenium.getTitle();</a>
+<span class="sourceLineNo">910</span><a id="line.910">    }</a>
+<span class="sourceLineNo">911</span><a id="line.911"></a>
+<span class="sourceLineNo">912</span><a id="line.912">    @Override</a>
+<span class="sourceLineNo">913</span><a id="line.913">    public String getValue(String locator)</a>
+<span class="sourceLineNo">914</span><a id="line.914">    {</a>
+<span class="sourceLineNo">915</span><a id="line.915">        return selenium.getValue(locator);</a>
+<span class="sourceLineNo">916</span><a id="line.916">    }</a>
+<span class="sourceLineNo">917</span><a id="line.917"></a>
+<span class="sourceLineNo">918</span><a id="line.918">    @Override</a>
+<span class="sourceLineNo">919</span><a id="line.919">    public boolean getWhetherThisFrameMatchFrameExpression(String currentFrameString, String target)</a>
+<span class="sourceLineNo">920</span><a id="line.920">    {</a>
+<span class="sourceLineNo">921</span><a id="line.921">        return selenium.getWhetherThisFrameMatchFrameExpression(currentFrameString, target);</a>
+<span class="sourceLineNo">922</span><a id="line.922">    }</a>
+<span class="sourceLineNo">923</span><a id="line.923"></a>
+<span class="sourceLineNo">924</span><a id="line.924">    @Override</a>
+<span class="sourceLineNo">925</span><a id="line.925">    public boolean getWhetherThisWindowMatchWindowExpression(String currentWindowString, String target)</a>
+<span class="sourceLineNo">926</span><a id="line.926">    {</a>
+<span class="sourceLineNo">927</span><a id="line.927">        return selenium.getWhetherThisWindowMatchWindowExpression(currentWindowString, target);</a>
+<span class="sourceLineNo">928</span><a id="line.928">    }</a>
+<span class="sourceLineNo">929</span><a id="line.929"></a>
+<span class="sourceLineNo">930</span><a id="line.930">    @Override</a>
+<span class="sourceLineNo">931</span><a id="line.931">    public Number getXpathCount(String xpath)</a>
+<span class="sourceLineNo">932</span><a id="line.932">    {</a>
+<span class="sourceLineNo">933</span><a id="line.933">        return selenium.getXpathCount(xpath);</a>
+<span class="sourceLineNo">934</span><a id="line.934">    }</a>
+<span class="sourceLineNo">935</span><a id="line.935"></a>
+<span class="sourceLineNo">936</span><a id="line.936">    @Override</a>
+<span class="sourceLineNo">937</span><a id="line.937">    public void goBack()</a>
+<span class="sourceLineNo">938</span><a id="line.938">    {</a>
+<span class="sourceLineNo">939</span><a id="line.939">        selenium.goBack();</a>
+<span class="sourceLineNo">940</span><a id="line.940">    }</a>
+<span class="sourceLineNo">941</span><a id="line.941"></a>
+<span class="sourceLineNo">942</span><a id="line.942">    @Override</a>
+<span class="sourceLineNo">943</span><a id="line.943">    public void highlight(String locator)</a>
+<span class="sourceLineNo">944</span><a id="line.944">    {</a>
+<span class="sourceLineNo">945</span><a id="line.945">        selenium.highlight(locator);</a>
+<span class="sourceLineNo">946</span><a id="line.946">    }</a>
+<span class="sourceLineNo">947</span><a id="line.947"></a>
+<span class="sourceLineNo">948</span><a id="line.948">    @Override</a>
+<span class="sourceLineNo">949</span><a id="line.949">    public void ignoreAttributesWithoutValue(String ignore)</a>
+<span class="sourceLineNo">950</span><a id="line.950">    {</a>
+<span class="sourceLineNo">951</span><a id="line.951">        selenium.ignoreAttributesWithoutValue(ignore);</a>
+<span class="sourceLineNo">952</span><a id="line.952">    }</a>
+<span class="sourceLineNo">953</span><a id="line.953"></a>
+<span class="sourceLineNo">954</span><a id="line.954">    @Override</a>
+<span class="sourceLineNo">955</span><a id="line.955">    public boolean isAlertPresent()</a>
+<span class="sourceLineNo">956</span><a id="line.956">    {</a>
+<span class="sourceLineNo">957</span><a id="line.957">        return selenium.isAlertPresent();</a>
+<span class="sourceLineNo">958</span><a id="line.958">    }</a>
+<span class="sourceLineNo">959</span><a id="line.959"></a>
+<span class="sourceLineNo">960</span><a id="line.960">    @Override</a>
+<span class="sourceLineNo">961</span><a id="line.961">    public boolean isChecked(String locator)</a>
+<span class="sourceLineNo">962</span><a id="line.962">    {</a>
+<span class="sourceLineNo">963</span><a id="line.963">        return selenium.isChecked(locator);</a>
+<span class="sourceLineNo">964</span><a id="line.964">    }</a>
+<span class="sourceLineNo">965</span><a id="line.965"></a>
+<span class="sourceLineNo">966</span><a id="line.966">    @Override</a>
+<span class="sourceLineNo">967</span><a id="line.967">    public boolean isConfirmationPresent()</a>
+<span class="sourceLineNo">968</span><a id="line.968">    {</a>
+<span class="sourceLineNo">969</span><a id="line.969">        return selenium.isConfirmationPresent();</a>
+<span class="sourceLineNo">970</span><a id="line.970">    }</a>
+<span class="sourceLineNo">971</span><a id="line.971"></a>
+<span class="sourceLineNo">972</span><a id="line.972">    @Override</a>
+<span class="sourceLineNo">973</span><a id="line.973">    public boolean isCookiePresent(String name)</a>
+<span class="sourceLineNo">974</span><a id="line.974">    {</a>
+<span class="sourceLineNo">975</span><a id="line.975">        return selenium.isCookiePresent(name);</a>
+<span class="sourceLineNo">976</span><a id="line.976">    }</a>
+<span class="sourceLineNo">977</span><a id="line.977"></a>
+<span class="sourceLineNo">978</span><a id="line.978">    @Override</a>
+<span class="sourceLineNo">979</span><a id="line.979">    public boolean isEditable(String locator)</a>
+<span class="sourceLineNo">980</span><a id="line.980">    {</a>
+<span class="sourceLineNo">981</span><a id="line.981">        return selenium.isEditable(locator);</a>
+<span class="sourceLineNo">982</span><a id="line.982">    }</a>
+<span class="sourceLineNo">983</span><a id="line.983"></a>
+<span class="sourceLineNo">984</span><a id="line.984">    @Override</a>
+<span class="sourceLineNo">985</span><a id="line.985">    public boolean isElementPresent(String locator)</a>
+<span class="sourceLineNo">986</span><a id="line.986">    {</a>
+<span class="sourceLineNo">987</span><a id="line.987">        return !webDriver.findElements(convertLocator(locator)).isEmpty();</a>
+<span class="sourceLineNo">988</span><a id="line.988">    }</a>
+<span class="sourceLineNo">989</span><a id="line.989"></a>
+<span class="sourceLineNo">990</span><a id="line.990">    @Override</a>
+<span class="sourceLineNo">991</span><a id="line.991">    public boolean isOrdered(String locator1, String locator2)</a>
+<span class="sourceLineNo">992</span><a id="line.992">    {</a>
+<span class="sourceLineNo">993</span><a id="line.993">        return selenium.isOrdered(locator1, locator2);</a>
+<span class="sourceLineNo">994</span><a id="line.994">    }</a>
+<span class="sourceLineNo">995</span><a id="line.995"></a>
+<span class="sourceLineNo">996</span><a id="line.996">    @Override</a>
+<span class="sourceLineNo">997</span><a id="line.997">    public boolean isPromptPresent()</a>
+<span class="sourceLineNo">998</span><a id="line.998">    {</a>
+<span class="sourceLineNo">999</span><a id="line.999">        return selenium.isPromptPresent();</a>
+<span class="sourceLineNo">1000</span><a id="line.1000">    }</a>
+<span class="sourceLineNo">1001</span><a id="line.1001"></a>
+<span class="sourceLineNo">1002</span><a id="line.1002">    @Override</a>
+<span class="sourceLineNo">1003</span><a id="line.1003">    public boolean isSomethingSelected(String selectLocator)</a>
+<span class="sourceLineNo">1004</span><a id="line.1004">    {</a>
+<span class="sourceLineNo">1005</span><a id="line.1005">        return selenium.isSomethingSelected(selectLocator);</a>
+<span class="sourceLineNo">1006</span><a id="line.1006">    }</a>
+<span class="sourceLineNo">1007</span><a id="line.1007"></a>
+<span class="sourceLineNo">1008</span><a id="line.1008">    @Override</a>
+<span class="sourceLineNo">1009</span><a id="line.1009">    public boolean isTextPresent(String pattern)</a>
+<span class="sourceLineNo">1010</span><a id="line.1010">    {</a>
+<span class="sourceLineNo">1011</span><a id="line.1011">        return selenium.isTextPresent(pattern);</a>
+<span class="sourceLineNo">1012</span><a id="line.1012">    }</a>
+<span class="sourceLineNo">1013</span><a id="line.1013"></a>
+<span class="sourceLineNo">1014</span><a id="line.1014">    @Override</a>
+<span class="sourceLineNo">1015</span><a id="line.1015">    public boolean isVisible(String locator)</a>
+<span class="sourceLineNo">1016</span><a id="line.1016">    {</a>
+<span class="sourceLineNo">1017</span><a id="line.1017">        return selenium.isVisible(locator);</a>
+<span class="sourceLineNo">1018</span><a id="line.1018">    }</a>
+<span class="sourceLineNo">1019</span><a id="line.1019"></a>
+<span class="sourceLineNo">1020</span><a id="line.1020">    @Override</a>
+<span class="sourceLineNo">1021</span><a id="line.1021">    public void keyDown(String locator, String keySequence)</a>
+<span class="sourceLineNo">1022</span><a id="line.1022">    {</a>
+<span class="sourceLineNo">1023</span><a id="line.1023">        selenium.keyDown(locator, keySequence);</a>
+<span class="sourceLineNo">1024</span><a id="line.1024">    }</a>
+<span class="sourceLineNo">1025</span><a id="line.1025"></a>
+<span class="sourceLineNo">1026</span><a id="line.1026">    @Override</a>
+<span class="sourceLineNo">1027</span><a id="line.1027">    public void keyDownNative(String keycode)</a>
+<span class="sourceLineNo">1028</span><a id="line.1028">    {</a>
+<span class="sourceLineNo">1029</span><a id="line.1029">        selenium.keyDownNative(keycode);</a>
+<span class="sourceLineNo">1030</span><a id="line.1030">    }</a>
+<span class="sourceLineNo">1031</span><a id="line.1031"></a>
+<span class="sourceLineNo">1032</span><a id="line.1032">    @Override</a>
+<span class="sourceLineNo">1033</span><a id="line.1033">    public void keyPress(String locator, String keySequence)</a>
+<span class="sourceLineNo">1034</span><a id="line.1034">    {</a>
+<span class="sourceLineNo">1035</span><a id="line.1035">        selenium.keyPress(locator, keySequence);</a>
+<span class="sourceLineNo">1036</span><a id="line.1036">    }</a>
+<span class="sourceLineNo">1037</span><a id="line.1037"></a>
+<span class="sourceLineNo">1038</span><a id="line.1038">    @Override</a>
+<span class="sourceLineNo">1039</span><a id="line.1039">    public void keyPressNative(String keycode)</a>
+<span class="sourceLineNo">1040</span><a id="line.1040">    {</a>
+<span class="sourceLineNo">1041</span><a id="line.1041">        selenium.keyPressNative(keycode);</a>
+<span class="sourceLineNo">1042</span><a id="line.1042">    }</a>
+<span class="sourceLineNo">1043</span><a id="line.1043"></a>
+<span class="sourceLineNo">1044</span><a id="line.1044">    @Override</a>
+<span class="sourceLineNo">1045</span><a id="line.1045">    public void keyUp(String locator, String keySequence)</a>
+<span class="sourceLineNo">1046</span><a id="line.1046">    {</a>
+<span class="sourceLineNo">1047</span><a id="line.1047">        selenium.keyUp(locator, keySequence);</a>
+<span class="sourceLineNo">1048</span><a id="line.1048">    }</a>
+<span class="sourceLineNo">1049</span><a id="line.1049"></a>
+<span class="sourceLineNo">1050</span><a id="line.1050">    @Override</a>
+<span class="sourceLineNo">1051</span><a id="line.1051">    public void keyUpNative(String keycode)</a>
+<span class="sourceLineNo">1052</span><a id="line.1052">    {</a>
+<span class="sourceLineNo">1053</span><a id="line.1053">        selenium.keyUpNative(keycode);</a>
+<span class="sourceLineNo">1054</span><a id="line.1054">    }</a>
+<span class="sourceLineNo">1055</span><a id="line.1055"></a>
+<span class="sourceLineNo">1056</span><a id="line.1056">    @Override</a>
+<span class="sourceLineNo">1057</span><a id="line.1057">    public void metaKeyDown()</a>
+<span class="sourceLineNo">1058</span><a id="line.1058">    {</a>
+<span class="sourceLineNo">1059</span><a id="line.1059">        selenium.metaKeyDown();</a>
+<span class="sourceLineNo">1060</span><a id="line.1060">    }</a>
+<span class="sourceLineNo">1061</span><a id="line.1061"></a>
+<span class="sourceLineNo">1062</span><a id="line.1062">    @Override</a>
+<span class="sourceLineNo">1063</span><a id="line.1063">    public void metaKeyUp()</a>
+<span class="sourceLineNo">1064</span><a id="line.1064">    {</a>
+<span class="sourceLineNo">1065</span><a id="line.1065">        selenium.metaKeyUp();</a>
+<span class="sourceLineNo">1066</span><a id="line.1066">    }</a>
+<span class="sourceLineNo">1067</span><a id="line.1067"></a>
+<span class="sourceLineNo">1068</span><a id="line.1068">    @Override</a>
+<span class="sourceLineNo">1069</span><a id="line.1069">    public void mouseDown(String locator)</a>
+<span class="sourceLineNo">1070</span><a id="line.1070">    {</a>
+<span class="sourceLineNo">1071</span><a id="line.1071">        selenium.mouseDown(locator);</a>
+<span class="sourceLineNo">1072</span><a id="line.1072">    }</a>
+<span class="sourceLineNo">1073</span><a id="line.1073"></a>
+<span class="sourceLineNo">1074</span><a id="line.1074">    @Override</a>
+<span class="sourceLineNo">1075</span><a id="line.1075">    public void mouseDownAt(String locator, String coordString)</a>
+<span class="sourceLineNo">1076</span><a id="line.1076">    {</a>
+<span class="sourceLineNo">1077</span><a id="line.1077">        selenium.mouseDownAt(locator, coordString);</a>
+<span class="sourceLineNo">1078</span><a id="line.1078">    }</a>
+<span class="sourceLineNo">1079</span><a id="line.1079"></a>
+<span class="sourceLineNo">1080</span><a id="line.1080">    @Override</a>
+<span class="sourceLineNo">1081</span><a id="line.1081">    public void mouseDownRight(String locator)</a>
+<span class="sourceLineNo">1082</span><a id="line.1082">    {</a>
+<span class="sourceLineNo">1083</span><a id="line.1083">        selenium.mouseDownRight(locator);</a>
+<span class="sourceLineNo">1084</span><a id="line.1084">    }</a>
+<span class="sourceLineNo">1085</span><a id="line.1085"></a>
+<span class="sourceLineNo">1086</span><a id="line.1086">    @Override</a>
+<span class="sourceLineNo">1087</span><a id="line.1087">    public void mouseDownRightAt(String locator, String coordString)</a>
+<span class="sourceLineNo">1088</span><a id="line.1088">    {</a>
+<span class="sourceLineNo">1089</span><a id="line.1089">        selenium.mouseDownRightAt(locator, coordString);</a>
+<span class="sourceLineNo">1090</span><a id="line.1090">    }</a>
+<span class="sourceLineNo">1091</span><a id="line.1091"></a>
+<span class="sourceLineNo">1092</span><a id="line.1092">    @Override</a>
+<span class="sourceLineNo">1093</span><a id="line.1093">    public void mouseMove(String locator)</a>
+<span class="sourceLineNo">1094</span><a id="line.1094">    {</a>
+<span class="sourceLineNo">1095</span><a id="line.1095">        selenium.mouseMove(locator);</a>
+<span class="sourceLineNo">1096</span><a id="line.1096">    }</a>
+<span class="sourceLineNo">1097</span><a id="line.1097"></a>
+<span class="sourceLineNo">1098</span><a id="line.1098">    @Override</a>
+<span class="sourceLineNo">1099</span><a id="line.1099">    public void mouseMoveAt(String locator, String coordString)</a>
+<span class="sourceLineNo">1100</span><a id="line.1100">    {</a>
+<span class="sourceLineNo">1101</span><a id="line.1101">        selenium.mouseMoveAt(locator, coordString);</a>
+<span class="sourceLineNo">1102</span><a id="line.1102">    }</a>
+<span class="sourceLineNo">1103</span><a id="line.1103"></a>
+<span class="sourceLineNo">1104</span><a id="line.1104">    @Override</a>
+<span class="sourceLineNo">1105</span><a id="line.1105">    public void mouseOut(String locator)</a>
+<span class="sourceLineNo">1106</span><a id="line.1106">    {</a>
+<span class="sourceLineNo">1107</span><a id="line.1107">        selenium.mouseOut(locator);</a>
+<span class="sourceLineNo">1108</span><a id="line.1108">    }</a>
+<span class="sourceLineNo">1109</span><a id="line.1109"></a>
+<span class="sourceLineNo">1110</span><a id="line.1110">    @Override</a>
+<span class="sourceLineNo">1111</span><a id="line.1111">    public void mouseOver(String locator)</a>
+<span class="sourceLineNo">1112</span><a id="line.1112">    {</a>
+<span class="sourceLineNo">1113</span><a id="line.1113">        selenium.mouseOver(locator);</a>
+<span class="sourceLineNo">1114</span><a id="line.1114">    }</a>
+<span class="sourceLineNo">1115</span><a id="line.1115"></a>
+<span class="sourceLineNo">1116</span><a id="line.1116">    @Override</a>
+<span class="sourceLineNo">1117</span><a id="line.1117">    public void mouseUp(String locator)</a>
+<span class="sourceLineNo">1118</span><a id="line.1118">    {</a>
+<span class="sourceLineNo">1119</span><a id="line.1119">        selenium.mouseUp(locator);</a>
+<span class="sourceLineNo">1120</span><a id="line.1120">    }</a>
+<span class="sourceLineNo">1121</span><a id="line.1121"></a>
+<span class="sourceLineNo">1122</span><a id="line.1122">    @Override</a>
+<span class="sourceLineNo">1123</span><a id="line.1123">    public void mouseUpAt(String locator, String coordString)</a>
+<span class="sourceLineNo">1124</span><a id="line.1124">    {</a>
+<span class="sourceLineNo">1125</span><a id="line.1125">        selenium.mouseUpAt(locator, coordString);</a>
+<span class="sourceLineNo">1126</span><a id="line.1126">    }</a>
+<span class="sourceLineNo">1127</span><a id="line.1127"></a>
+<span class="sourceLineNo">1128</span><a id="line.1128">    @Override</a>
+<span class="sourceLineNo">1129</span><a id="line.1129">    public void mouseUpRight(String locator)</a>
+<span class="sourceLineNo">1130</span><a id="line.1130">    {</a>
+<span class="sourceLineNo">1131</span><a id="line.1131">        selenium.mouseUpRight(locator);</a>
+<span class="sourceLineNo">1132</span><a id="line.1132">    }</a>
+<span class="sourceLineNo">1133</span><a id="line.1133"></a>
+<span class="sourceLineNo">1134</span><a id="line.1134">    @Override</a>
+<span class="sourceLineNo">1135</span><a id="line.1135">    public void mouseUpRightAt(String locator, String coordString)</a>
+<span class="sourceLineNo">1136</span><a id="line.1136">    {</a>
+<span class="sourceLineNo">1137</span><a id="line.1137">        selenium.mouseUpRightAt(locator, coordString);</a>
+<span class="sourceLineNo">1138</span><a id="line.1138">    }</a>
+<span class="sourceLineNo">1139</span><a id="line.1139"></a>
+<span class="sourceLineNo">1140</span><a id="line.1140">    @Override</a>
+<span class="sourceLineNo">1141</span><a id="line.1141">    public void open(String url)</a>
+<span class="sourceLineNo">1142</span><a id="line.1142">    {</a>
+<span class="sourceLineNo">1143</span><a id="line.1143">        selenium.open(url);</a>
+<span class="sourceLineNo">1144</span><a id="line.1144">    }</a>
+<span class="sourceLineNo">1145</span><a id="line.1145"></a>
+<span class="sourceLineNo">1146</span><a id="line.1146">    @Override</a>
+<span class="sourceLineNo">1147</span><a id="line.1147">    public void open(String url, String ignoreResponseCode)</a>
+<span class="sourceLineNo">1148</span><a id="line.1148">    {</a>
+<span class="sourceLineNo">1149</span><a id="line.1149">        selenium.open(url, ignoreResponseCode);</a>
+<span class="sourceLineNo">1150</span><a id="line.1150">    }</a>
+<span class="sourceLineNo">1151</span><a id="line.1151"></a>
+<span class="sourceLineNo">1152</span><a id="line.1152">    @Override</a>
+<span class="sourceLineNo">1153</span><a id="line.1153">    public void openWindow(String url, String windowID)</a>
+<span class="sourceLineNo">1154</span><a id="line.1154">    {</a>
+<span class="sourceLineNo">1155</span><a id="line.1155">        selenium.openWindow(url, windowID);</a>
+<span class="sourceLineNo">1156</span><a id="line.1156">    }</a>
+<span class="sourceLineNo">1157</span><a id="line.1157"></a>
+<span class="sourceLineNo">1158</span><a id="line.1158">    @Override</a>
+<span class="sourceLineNo">1159</span><a id="line.1159">    public void refresh()</a>
+<span class="sourceLineNo">1160</span><a id="line.1160">    {</a>
+<span class="sourceLineNo">1161</span><a id="line.1161">        selenium.refresh();</a>
+<span class="sourceLineNo">1162</span><a id="line.1162">    }</a>
+<span class="sourceLineNo">1163</span><a id="line.1163"></a>
+<span class="sourceLineNo">1164</span><a id="line.1164">    @Override</a>
+<span class="sourceLineNo">1165</span><a id="line.1165">    public void removeAllSelections(String locator)</a>
+<span class="sourceLineNo">1166</span><a id="line.1166">    {</a>
+<span class="sourceLineNo">1167</span><a id="line.1167">        selenium.removeAllSelections(locator);</a>
+<span class="sourceLineNo">1168</span><a id="line.1168">    }</a>
+<span class="sourceLineNo">1169</span><a id="line.1169"></a>
+<span class="sourceLineNo">1170</span><a id="line.1170">    @Override</a>
+<span class="sourceLineNo">1171</span><a id="line.1171">    public void removeScript(String scriptTagId)</a>
+<span class="sourceLineNo">1172</span><a id="line.1172">    {</a>
+<span class="sourceLineNo">1173</span><a id="line.1173">        selenium.removeScript(scriptTagId);</a>
+<span class="sourceLineNo">1174</span><a id="line.1174">    }</a>
+<span class="sourceLineNo">1175</span><a id="line.1175"></a>
+<span class="sourceLineNo">1176</span><a id="line.1176">    @Override</a>
+<span class="sourceLineNo">1177</span><a id="line.1177">    public void removeSelection(String locator, String optionLocator)</a>
+<span class="sourceLineNo">1178</span><a id="line.1178">    {</a>
+<span class="sourceLineNo">1179</span><a id="line.1179">        selenium.removeSelection(locator, optionLocator);</a>
+<span class="sourceLineNo">1180</span><a id="line.1180">    }</a>
+<span class="sourceLineNo">1181</span><a id="line.1181"></a>
+<span class="sourceLineNo">1182</span><a id="line.1182">    @Override</a>
+<span class="sourceLineNo">1183</span><a id="line.1183">    public String retrieveLastRemoteControlLogs()</a>
+<span class="sourceLineNo">1184</span><a id="line.1184">    {</a>
+<span class="sourceLineNo">1185</span><a id="line.1185">        return selenium.retrieveLastRemoteControlLogs();</a>
+<span class="sourceLineNo">1186</span><a id="line.1186">    }</a>
+<span class="sourceLineNo">1187</span><a id="line.1187"></a>
+<span class="sourceLineNo">1188</span><a id="line.1188">    @Override</a>
+<span class="sourceLineNo">1189</span><a id="line.1189">    public void rollup(String rollupName, String kwargs)</a>
+<span class="sourceLineNo">1190</span><a id="line.1190">    {</a>
+<span class="sourceLineNo">1191</span><a id="line.1191">        selenium.rollup(rollupName, kwargs);</a>
+<span class="sourceLineNo">1192</span><a id="line.1192">    }</a>
+<span class="sourceLineNo">1193</span><a id="line.1193"></a>
+<span class="sourceLineNo">1194</span><a id="line.1194">    @Override</a>
+<span class="sourceLineNo">1195</span><a id="line.1195">    public void runScript(String script)</a>
+<span class="sourceLineNo">1196</span><a id="line.1196">    {</a>
+<span class="sourceLineNo">1197</span><a id="line.1197">        selenium.runScript(script);</a>
+<span class="sourceLineNo">1198</span><a id="line.1198">    }</a>
+<span class="sourceLineNo">1199</span><a id="line.1199"></a>
+<span class="sourceLineNo">1200</span><a id="line.1200">    @Override</a>
+<span class="sourceLineNo">1201</span><a id="line.1201">    public void select(String selectLocator, String optionLocator)</a>
+<span class="sourceLineNo">1202</span><a id="line.1202">    {</a>
+<span class="sourceLineNo">1203</span><a id="line.1203">        selenium.select(selectLocator, optionLocator);</a>
+<span class="sourceLineNo">1204</span><a id="line.1204">    }</a>
+<span class="sourceLineNo">1205</span><a id="line.1205"></a>
+<span class="sourceLineNo">1206</span><a id="line.1206">    @Override</a>
+<span class="sourceLineNo">1207</span><a id="line.1207">    public void selectFrame(String locator)</a>
+<span class="sourceLineNo">1208</span><a id="line.1208">    {</a>
+<span class="sourceLineNo">1209</span><a id="line.1209">        selenium.selectFrame(locator);</a>
+<span class="sourceLineNo">1210</span><a id="line.1210">    }</a>
+<span class="sourceLineNo">1211</span><a id="line.1211"></a>
+<span class="sourceLineNo">1212</span><a id="line.1212">    @Override</a>
+<span class="sourceLineNo">1213</span><a id="line.1213">    public void selectPopUp(String windowID)</a>
+<span class="sourceLineNo">1214</span><a id="line.1214">    {</a>
+<span class="sourceLineNo">1215</span><a id="line.1215">        selenium.selectPopUp(windowID);</a>
+<span class="sourceLineNo">1216</span><a id="line.1216">    }</a>
+<span class="sourceLineNo">1217</span><a id="line.1217"></a>
+<span class="sourceLineNo">1218</span><a id="line.1218">    @Override</a>
+<span class="sourceLineNo">1219</span><a id="line.1219">    public void selectWindow(String windowID)</a>
+<span class="sourceLineNo">1220</span><a id="line.1220">    {</a>
+<span class="sourceLineNo">1221</span><a id="line.1221">        selenium.selectWindow(windowID);</a>
+<span class="sourceLineNo">1222</span><a id="line.1222">    }</a>
+<span class="sourceLineNo">1223</span><a id="line.1223"></a>
+<span class="sourceLineNo">1224</span><a id="line.1224">    @Override</a>
+<span class="sourceLineNo">1225</span><a id="line.1225">    public void setBrowserLogLevel(String logLevel)</a>
+<span class="sourceLineNo">1226</span><a id="line.1226">    {</a>
+<span class="sourceLineNo">1227</span><a id="line.1227">        selenium.setBrowserLogLevel(logLevel);</a>
+<span class="sourceLineNo">1228</span><a id="line.1228">    }</a>
+<span class="sourceLineNo">1229</span><a id="line.1229"></a>
+<span class="sourceLineNo">1230</span><a id="line.1230">    @Override</a>
+<span class="sourceLineNo">1231</span><a id="line.1231">    public void setContext(String context)</a>
+<span class="sourceLineNo">1232</span><a id="line.1232">    {</a>
+<span class="sourceLineNo">1233</span><a id="line.1233">        selenium.setContext(context);</a>
+<span class="sourceLineNo">1234</span><a id="line.1234">    }</a>
+<span class="sourceLineNo">1235</span><a id="line.1235"></a>
+<span class="sourceLineNo">1236</span><a id="line.1236">    @Override</a>
+<span class="sourceLineNo">1237</span><a id="line.1237">    public void setCursorPosition(String locator, String position)</a>
+<span class="sourceLineNo">1238</span><a id="line.1238">    {</a>
+<span class="sourceLineNo">1239</span><a id="line.1239">        selenium.setCursorPosition(locator, position);</a>
+<span class="sourceLineNo">1240</span><a id="line.1240">    }</a>
+<span class="sourceLineNo">1241</span><a id="line.1241"></a>
+<span class="sourceLineNo">1242</span><a id="line.1242">    @Override</a>
+<span class="sourceLineNo">1243</span><a id="line.1243">    public void setExtensionJs(String extensionJs)</a>
+<span class="sourceLineNo">1244</span><a id="line.1244">    {</a>
+<span class="sourceLineNo">1245</span><a id="line.1245">        selenium.setExtensionJs(extensionJs);</a>
+<span class="sourceLineNo">1246</span><a id="line.1246">    }</a>
+<span class="sourceLineNo">1247</span><a id="line.1247"></a>
+<span class="sourceLineNo">1248</span><a id="line.1248">    @Override</a>
+<span class="sourceLineNo">1249</span><a id="line.1249">    public void setMouseSpeed(String pixels)</a>
+<span class="sourceLineNo">1250</span><a id="line.1250">    {</a>
+<span class="sourceLineNo">1251</span><a id="line.1251">        selenium.setMouseSpeed(pixels);</a>
+<span class="sourceLineNo">1252</span><a id="line.1252">    }</a>
+<span class="sourceLineNo">1253</span><a id="line.1253"></a>
+<span class="sourceLineNo">1254</span><a id="line.1254">    @Override</a>
+<span class="sourceLineNo">1255</span><a id="line.1255">    public void setSpeed(String value)</a>
+<span class="sourceLineNo">1256</span><a id="line.1256">    {</a>
+<span class="sourceLineNo">1257</span><a id="line.1257">        selenium.setSpeed(value);</a>
+<span class="sourceLineNo">1258</span><a id="line.1258">    }</a>
+<span class="sourceLineNo">1259</span><a id="line.1259"></a>
+<span class="sourceLineNo">1260</span><a id="line.1260">    @Override</a>
+<span class="sourceLineNo">1261</span><a id="line.1261">    public void setTimeout(String timeout)</a>
+<span class="sourceLineNo">1262</span><a id="line.1262">    {</a>
+<span class="sourceLineNo">1263</span><a id="line.1263">        selenium.setTimeout(timeout);</a>
+<span class="sourceLineNo">1264</span><a id="line.1264">    }</a>
+<span class="sourceLineNo">1265</span><a id="line.1265"></a>
+<span class="sourceLineNo">1266</span><a id="line.1266">    @Override</a>
+<span class="sourceLineNo">1267</span><a id="line.1267">    public void shiftKeyDown()</a>
+<span class="sourceLineNo">1268</span><a id="line.1268">    {</a>
+<span class="sourceLineNo">1269</span><a id="line.1269">        selenium.shiftKeyDown();</a>
+<span class="sourceLineNo">1270</span><a id="line.1270">    }</a>
+<span class="sourceLineNo">1271</span><a id="line.1271"></a>
+<span class="sourceLineNo">1272</span><a id="line.1272">    @Override</a>
+<span class="sourceLineNo">1273</span><a id="line.1273">    public void shiftKeyUp()</a>
+<span class="sourceLineNo">1274</span><a id="line.1274">    {</a>
+<span class="sourceLineNo">1275</span><a id="line.1275">        selenium.shiftKeyUp();</a>
+<span class="sourceLineNo">1276</span><a id="line.1276">    }</a>
+<span class="sourceLineNo">1277</span><a id="line.1277"></a>
+<span class="sourceLineNo">1278</span><a id="line.1278">    @Override</a>
+<span class="sourceLineNo">1279</span><a id="line.1279">    public void showContextualBanner()</a>
+<span class="sourceLineNo">1280</span><a id="line.1280">    {</a>
+<span class="sourceLineNo">1281</span><a id="line.1281">        selenium.showContextualBanner();</a>
+<span class="sourceLineNo">1282</span><a id="line.1282">    }</a>
+<span class="sourceLineNo">1283</span><a id="line.1283"></a>
+<span class="sourceLineNo">1284</span><a id="line.1284">    @Override</a>
+<span class="sourceLineNo">1285</span><a id="line.1285">    public void showContextualBanner(String className, String methodName)</a>
+<span class="sourceLineNo">1286</span><a id="line.1286">    {</a>
+<span class="sourceLineNo">1287</span><a id="line.1287">        selenium.showContextualBanner(className, methodName);</a>
+<span class="sourceLineNo">1288</span><a id="line.1288">    }</a>
+<span class="sourceLineNo">1289</span><a id="line.1289"></a>
+<span class="sourceLineNo">1290</span><a id="line.1290">    @Override</a>
+<span class="sourceLineNo">1291</span><a id="line.1291">    public void shutDownSeleniumServer()</a>
+<span class="sourceLineNo">1292</span><a id="line.1292">    {</a>
+<span class="sourceLineNo">1293</span><a id="line.1293">        selenium.shutDownSeleniumServer();</a>
+<span class="sourceLineNo">1294</span><a id="line.1294">    }</a>
+<span class="sourceLineNo">1295</span><a id="line.1295"></a>
+<span class="sourceLineNo">1296</span><a id="line.1296">    @Override</a>
+<span class="sourceLineNo">1297</span><a id="line.1297">    public void start()</a>
+<span class="sourceLineNo">1298</span><a id="line.1298">    {</a>
+<span class="sourceLineNo">1299</span><a id="line.1299">        selenium.start();</a>
+<span class="sourceLineNo">1300</span><a id="line.1300">    }</a>
+<span class="sourceLineNo">1301</span><a id="line.1301"></a>
+<span class="sourceLineNo">1302</span><a id="line.1302">    @Override</a>
+<span class="sourceLineNo">1303</span><a id="line.1303">    public void start(Object optionsObject)</a>
+<span class="sourceLineNo">1304</span><a id="line.1304">    {</a>
+<span class="sourceLineNo">1305</span><a id="line.1305">        selenium.start(optionsObject);</a>
+<span class="sourceLineNo">1306</span><a id="line.1306">    }</a>
+<span class="sourceLineNo">1307</span><a id="line.1307"></a>
+<span class="sourceLineNo">1308</span><a id="line.1308">    @Override</a>
+<span class="sourceLineNo">1309</span><a id="line.1309">    public void start(String optionsString)</a>
+<span class="sourceLineNo">1310</span><a id="line.1310">    {</a>
+<span class="sourceLineNo">1311</span><a id="line.1311">        selenium.start(optionsString);</a>
+<span class="sourceLineNo">1312</span><a id="line.1312">    }</a>
+<span class="sourceLineNo">1313</span><a id="line.1313"></a>
+<span class="sourceLineNo">1314</span><a id="line.1314">    @Override</a>
+<span class="sourceLineNo">1315</span><a id="line.1315">    public void stop()</a>
+<span class="sourceLineNo">1316</span><a id="line.1316">    {</a>
+<span class="sourceLineNo">1317</span><a id="line.1317">        selenium.stop();</a>
+<span class="sourceLineNo">1318</span><a id="line.1318">    }</a>
+<span class="sourceLineNo">1319</span><a id="line.1319"></a>
+<span class="sourceLineNo">1320</span><a id="line.1320">    @Override</a>
+<span class="sourceLineNo">1321</span><a id="line.1321">    public void submit(String formLocator)</a>
+<span class="sourceLineNo">1322</span><a id="line.1322">    {</a>
+<span class="sourceLineNo">1323</span><a id="line.1323">        selenium.submit(formLocator);</a>
+<span class="sourceLineNo">1324</span><a id="line.1324">    }</a>
+<span class="sourceLineNo">1325</span><a id="line.1325"></a>
+<span class="sourceLineNo">1326</span><a id="line.1326">    @Override</a>
+<span class="sourceLineNo">1327</span><a id="line.1327">    public void type(String locator, String value)</a>
+<span class="sourceLineNo">1328</span><a id="line.1328">    {</a>
+<span class="sourceLineNo">1329</span><a id="line.1329">        WebElement element = webDriver.findElement(convertLocator(locator));</a>
+<span class="sourceLineNo">1330</span><a id="line.1330">        ((JavascriptExecutor) webDriver).executeScript("arguments[0].value = arguments[1];", element, value);</a>
+<span class="sourceLineNo">1331</span><a id="line.1331">    }</a>
+<span class="sourceLineNo">1332</span><a id="line.1332"></a>
+<span class="sourceLineNo">1333</span><a id="line.1333">    @Override</a>
+<span class="sourceLineNo">1334</span><a id="line.1334">    public void typeKeys(String locator, String value)</a>
+<span class="sourceLineNo">1335</span><a id="line.1335">    {</a>
+<span class="sourceLineNo">1336</span><a id="line.1336">        WebElement element = webDriver.findElement(convertLocator(locator));</a>
+<span class="sourceLineNo">1337</span><a id="line.1337">        element.sendKeys(value);</a>
+<span class="sourceLineNo">1338</span><a id="line.1338">    }</a>
+<span class="sourceLineNo">1339</span><a id="line.1339"></a>
+<span class="sourceLineNo">1340</span><a id="line.1340">    @Override</a>
+<span class="sourceLineNo">1341</span><a id="line.1341">    public void uncheck(String locator)</a>
+<span class="sourceLineNo">1342</span><a id="line.1342">    {</a>
+<span class="sourceLineNo">1343</span><a id="line.1343">        selenium.uncheck(locator);</a>
+<span class="sourceLineNo">1344</span><a id="line.1344">    }</a>
+<span class="sourceLineNo">1345</span><a id="line.1345"></a>
+<span class="sourceLineNo">1346</span><a id="line.1346">    @Override</a>
+<span class="sourceLineNo">1347</span><a id="line.1347">    public void useXpathLibrary(String libraryName)</a>
+<span class="sourceLineNo">1348</span><a id="line.1348">    {</a>
+<span class="sourceLineNo">1349</span><a id="line.1349">        selenium.useXpathLibrary(libraryName);</a>
+<span class="sourceLineNo">1350</span><a id="line.1350">    }</a>
+<span class="sourceLineNo">1351</span><a id="line.1351"></a>
+<span class="sourceLineNo">1352</span><a id="line.1352">    @Override</a>
+<span class="sourceLineNo">1353</span><a id="line.1353">    public void waitForCondition(String script, String timeout)</a>
+<span class="sourceLineNo">1354</span><a id="line.1354">    {</a>
+<span class="sourceLineNo">1355</span><a id="line.1355">        selenium.waitForCondition(script, timeout);</a>
+<span class="sourceLineNo">1356</span><a id="line.1356">    }</a>
+<span class="sourceLineNo">1357</span><a id="line.1357"></a>
+<span class="sourceLineNo">1358</span><a id="line.1358">    protected void waitForCondition(ExpectedCondition condition)</a>
+<span class="sourceLineNo">1359</span><a id="line.1359">    {</a>
+<span class="sourceLineNo">1360</span><a id="line.1360">      waitForCondition(condition, 10l);</a>
+<span class="sourceLineNo">1361</span><a id="line.1361">    }</a>
+<span class="sourceLineNo">1362</span><a id="line.1362"></a>
+<span class="sourceLineNo">1363</span><a id="line.1363">    protected void waitForCondition(ExpectedCondition condition, long timeoutSeconds)</a>
+<span class="sourceLineNo">1364</span><a id="line.1364">    {</a>
+<span class="sourceLineNo">1365</span><a id="line.1365">      WebDriverWait wait = new WebDriverWait(webDriver, timeoutSeconds);</a>
+<span class="sourceLineNo">1366</span><a id="line.1366">      wait.until(condition);</a>
+<span class="sourceLineNo">1367</span><a id="line.1367">    }</a>
+<span class="sourceLineNo">1368</span><a id="line.1368"></a>
+<span class="sourceLineNo">1369</span><a id="line.1369">    @Override</a>
+<span class="sourceLineNo">1370</span><a id="line.1370">    public void waitForFrameToLoad(String frameAddress, String timeout)</a>
+<span class="sourceLineNo">1371</span><a id="line.1371">    {</a>
+<span class="sourceLineNo">1372</span><a id="line.1372">        selenium.waitForFrameToLoad(frameAddress, timeout);</a>
+<span class="sourceLineNo">1373</span><a id="line.1373">    }</a>
+<span class="sourceLineNo">1374</span><a id="line.1374"></a>
+<span class="sourceLineNo">1375</span><a id="line.1375">    /**</a>
+<span class="sourceLineNo">1376</span><a id="line.1376">     * Waits for page  to load, then waits for initialization to finish, which is recognized by the {@code data-page-initialized} attribute</a>
+<span class="sourceLineNo">1377</span><a id="line.1377">     * being set to true on the body element. Polls at increasing intervals, for up-to 30 seconds (that's extraordinarily long, but helps sometimes</a>
+<span class="sourceLineNo">1378</span><a id="line.1378">     * when manually debugging a page that doesn't have the floating console enabled)..</a>
+<span class="sourceLineNo">1379</span><a id="line.1379">     */</a>
+<span class="sourceLineNo">1380</span><a id="line.1380">    @Override</a>
+<span class="sourceLineNo">1381</span><a id="line.1381">    public void waitForPageToLoad(String timeout)</a>
+<span class="sourceLineNo">1382</span><a id="line.1382">    {</a>
+<span class="sourceLineNo">1383</span><a id="line.1383">        selenium.waitForPageToLoad(timeout);</a>
+<span class="sourceLineNo">1384</span><a id="line.1384"></a>
+<span class="sourceLineNo">1385</span><a id="line.1385">        // In a limited number of cases, a "page" is an container error page or raw HTML content</a>
+<span class="sourceLineNo">1386</span><a id="line.1386">        // that does not include the body element and data-page-initialized element. In those cases,</a>
+<span class="sourceLineNo">1387</span><a id="line.1387">        // there will never be page initialization in the Tapestry sense and we return immediately.</a>
+<span class="sourceLineNo">1388</span><a id="line.1388">        try</a>
+<span class="sourceLineNo">1389</span><a id="line.1389">        {</a>
+<span class="sourceLineNo">1390</span><a id="line.1390">            WebElement body = webDriver.findElement(By.cssSelector("body"));</a>
+<span class="sourceLineNo">1391</span><a id="line.1391"></a>
+<span class="sourceLineNo">1392</span><a id="line.1392">            if (body.getAttribute("data-page-initialized") == null)</a>
+<span class="sourceLineNo">1393</span><a id="line.1393">            {</a>
+<span class="sourceLineNo">1394</span><a id="line.1394">                return;</a>
+<span class="sourceLineNo">1395</span><a id="line.1395">            }</a>
+<span class="sourceLineNo">1396</span><a id="line.1396">            </a>
+<span class="sourceLineNo">1397</span><a id="line.1397">            // Attempt to fix StaleElementReferenceException: The element reference of &lt;body&gt; is stale; either the element is no longer attached to the DOM, it is not in the current frame context, or the document has been refreshed</a>
+<span class="sourceLineNo">1398</span><a id="line.1398">            // waitForCondition(ExpectedConditions.attributeToBe(body, "data-page-initialized", "true"), 30);</a>
+<span class="sourceLineNo">1399</span><a id="line.1399">            waitForCssSelectorToAppear("body[data-page-initialized='true']");</a>
+<span class="sourceLineNo">1400</span><a id="line.1400">        } catch (NoSuchElementException e)</a>
+<span class="sourceLineNo">1401</span><a id="line.1401">        {</a>
+<span class="sourceLineNo">1402</span><a id="line.1402">            // no body element found, there's nothing to wait for</a>
+<span class="sourceLineNo">1403</span><a id="line.1403">        } catch (StaleElementReferenceException e) {</a>
+<span class="sourceLineNo">1404</span><a id="line.1404">            e.printStackTrace();</a>
+<span class="sourceLineNo">1405</span><a id="line.1405">            System.out.println("Continuing execution after exception above.");</a>
+<span class="sourceLineNo">1406</span><a id="line.1406">        }</a>
+<span class="sourceLineNo">1407</span><a id="line.1407">        </a>
+<span class="sourceLineNo">1408</span><a id="line.1408">    }</a>
+<span class="sourceLineNo">1409</span><a id="line.1409"></a>
+<span class="sourceLineNo">1410</span><a id="line.1410">    @Override</a>
+<span class="sourceLineNo">1411</span><a id="line.1411">    public void waitForPopUp(String windowID, String timeout)</a>
+<span class="sourceLineNo">1412</span><a id="line.1412">    {</a>
+<span class="sourceLineNo">1413</span><a id="line.1413">        selenium.waitForPopUp(windowID, timeout);</a>
+<span class="sourceLineNo">1414</span><a id="line.1414">    }</a>
+<span class="sourceLineNo">1415</span><a id="line.1415"></a>
+<span class="sourceLineNo">1416</span><a id="line.1416">    @Override</a>
+<span class="sourceLineNo">1417</span><a id="line.1417">    public void windowFocus()</a>
+<span class="sourceLineNo">1418</span><a id="line.1418">    {</a>
+<span class="sourceLineNo">1419</span><a id="line.1419">        selenium.windowFocus();</a>
+<span class="sourceLineNo">1420</span><a id="line.1420">    }</a>
+<span class="sourceLineNo">1421</span><a id="line.1421"></a>
+<span class="sourceLineNo">1422</span><a id="line.1422">    @Override</a>
+<span class="sourceLineNo">1423</span><a id="line.1423">    public void windowMaximize()</a>
+<span class="sourceLineNo">1424</span><a id="line.1424">    {</a>
+<span class="sourceLineNo">1425</span><a id="line.1425">        selenium.windowMaximize();</a>
+<span class="sourceLineNo">1426</span><a id="line.1426">    }</a>
+<span class="sourceLineNo">1427</span><a id="line.1427"></a>
+<span class="sourceLineNo">1428</span><a id="line.1428">    // ---------------------------------------------------------------------</a>
+<span class="sourceLineNo">1429</span><a id="line.1429">    // End of delegate methods</a>
+<span class="sourceLineNo">1430</span><a id="line.1430">    // ---------------------------------------------------------------------</a>
+<span class="sourceLineNo">1431</span><a id="line.1431"></a>
+<span class="sourceLineNo">1432</span><a id="line.1432"></a>
+<span class="sourceLineNo">1433</span><a id="line.1433">    public void scrollIntoView(WebElement element)</a>
+<span class="sourceLineNo">1434</span><a id="line.1434">    {</a>
+<span class="sourceLineNo">1435</span><a id="line.1435">        ((JavascriptExecutor) webDriver).executeScript("arguments[0].scrollIntoView(true);", element);</a>
+<span class="sourceLineNo">1436</span><a id="line.1436">    }</a>
+<span class="sourceLineNo">1437</span><a id="line.1437"></a>
+<span class="sourceLineNo">1438</span><a id="line.1438">    /**</a>
+<span class="sourceLineNo">1439</span><a id="line.1439">     * Formats a message from the provided arguments, which is written to System.err. In addition,</a>
+<span class="sourceLineNo">1440</span><a id="line.1440">     * captures the AUT's markup, screenshot, and a report to the output directory.</a>
+<span class="sourceLineNo">1441</span><a id="line.1441">     *</a>
+<span class="sourceLineNo">1442</span><a id="line.1442">     * @param message</a>
+<span class="sourceLineNo">1443</span><a id="line.1443">     * @param arguments</a>
+<span class="sourceLineNo">1444</span><a id="line.1444">     * @since 5.4</a>
+<span class="sourceLineNo">1445</span><a id="line.1445">     */</a>
+<span class="sourceLineNo">1446</span><a id="line.1446">    protected final void reportAndThrowAssertionError(String message, Object... arguments)</a>
+<span class="sourceLineNo">1447</span><a id="line.1447">    {</a>
+<span class="sourceLineNo">1448</span><a id="line.1448">        StringBuilder builder = new StringBuilder(5000);</a>
+<span class="sourceLineNo">1449</span><a id="line.1449"></a>
+<span class="sourceLineNo">1450</span><a id="line.1450">        String formatted = String.format(message, arguments);</a>
+<span class="sourceLineNo">1451</span><a id="line.1451"></a>
+<span class="sourceLineNo">1452</span><a id="line.1452">        builder.append(formatted);</a>
+<span class="sourceLineNo">1453</span><a id="line.1453"></a>
+<span class="sourceLineNo">1454</span><a id="line.1454">        StackTraceElement[] stackTrace = Thread.currentThread().getStackTrace();</a>
+<span class="sourceLineNo">1455</span><a id="line.1455"></a>
+<span class="sourceLineNo">1456</span><a id="line.1456">        StringBuilder buffer = new StringBuilder(5000);</a>
+<span class="sourceLineNo">1457</span><a id="line.1457"></a>
+<span class="sourceLineNo">1458</span><a id="line.1458">        boolean enabled = false;</a>
+<span class="sourceLineNo">1459</span><a id="line.1459"></a>
+<span class="sourceLineNo">1460</span><a id="line.1460">        for (StackTraceElement e : stackTrace)</a>
+<span class="sourceLineNo">1461</span><a id="line.1461">        {</a>
+<span class="sourceLineNo">1462</span><a id="line.1462">            if (enabled)</a>
+<span class="sourceLineNo">1463</span><a id="line.1463">            {</a>
+<span class="sourceLineNo">1464</span><a id="line.1464">                buffer.append("\n- ");</a>
+<span class="sourceLineNo">1465</span><a id="line.1465">                buffer.append(e);</a>
+<span class="sourceLineNo">1466</span><a id="line.1466">                continue;</a>
+<span class="sourceLineNo">1467</span><a id="line.1467">            }</a>
+<span class="sourceLineNo">1468</span><a id="line.1468"></a>
+<span class="sourceLineNo">1469</span><a id="line.1469">            if (e.getMethodName().equals("reportAndThrowAssertionError"))</a>
+<span class="sourceLineNo">1470</span><a id="line.1470">            {</a>
+<span class="sourceLineNo">1471</span><a id="line.1471">                enabled = true;</a>
+<span class="sourceLineNo">1472</span><a id="line.1472">            }</a>
+<span class="sourceLineNo">1473</span><a id="line.1473">        }</a>
+<span class="sourceLineNo">1474</span><a id="line.1474"></a>
+<span class="sourceLineNo">1475</span><a id="line.1475">        writeErrorReport(builder.toString());</a>
+<span class="sourceLineNo">1476</span><a id="line.1476"></a>
+<span class="sourceLineNo">1477</span><a id="line.1477">        throw new AssertionError(formatted);</a>
+<span class="sourceLineNo">1478</span><a id="line.1478">    }</a>
+<span class="sourceLineNo">1479</span><a id="line.1479"></a>
+<span class="sourceLineNo">1480</span><a id="line.1480">    protected final void unreachable()</a>
+<span class="sourceLineNo">1481</span><a id="line.1481">    {</a>
+<span class="sourceLineNo">1482</span><a id="line.1482">        reportAndThrowAssertionError("An unreachable statement was reached.");</a>
+<span class="sourceLineNo">1483</span><a id="line.1483">    }</a>
+<span class="sourceLineNo">1484</span><a id="line.1484"></a>
+<span class="sourceLineNo">1485</span><a id="line.1485">    /**</a>
+<span class="sourceLineNo">1486</span><a id="line.1486">     * Open the {@linkplain #getBaseURL()}, and waits for the page to load.</a>
+<span class="sourceLineNo">1487</span><a id="line.1487">     */</a>
+<span class="sourceLineNo">1488</span><a id="line.1488">    protected final void openBaseURL()</a>
+<span class="sourceLineNo">1489</span><a id="line.1489">    {</a>
+<span class="sourceLineNo">1490</span><a id="line.1490">        open(baseURL);</a>
+<span class="sourceLineNo">1491</span><a id="line.1491"></a>
+<span class="sourceLineNo">1492</span><a id="line.1492">        waitForPageToLoad();</a>
+<span class="sourceLineNo">1493</span><a id="line.1493">    }</a>
+<span class="sourceLineNo">1494</span><a id="line.1494"></a>
+<span class="sourceLineNo">1495</span><a id="line.1495">    /**</a>
+<span class="sourceLineNo">1496</span><a id="line.1496">     * Asserts the text of an element, identified by the locator.</a>
+<span class="sourceLineNo">1497</span><a id="line.1497">     *</a>
+<span class="sourceLineNo">1498</span><a id="line.1498">     * @param locator</a>
+<span class="sourceLineNo">1499</span><a id="line.1499">     *         identifies the element whose text value is to be asserted</a>
+<span class="sourceLineNo">1500</span><a id="line.1500">     * @param expected</a>
+<span class="sourceLineNo">1501</span><a id="line.1501">     *         expected value for the element's text</a>
+<span class="sourceLineNo">1502</span><a id="line.1502">     */</a>
+<span class="sourceLineNo">1503</span><a id="line.1503">    protected final void assertText(String locator, String expected)</a>
+<span class="sourceLineNo">1504</span><a id="line.1504">    {</a>
+<span class="sourceLineNo">1505</span><a id="line.1505">        String actual = null;</a>
+<span class="sourceLineNo">1506</span><a id="line.1506"></a>
+<span class="sourceLineNo">1507</span><a id="line.1507">        try</a>
+<span class="sourceLineNo">1508</span><a id="line.1508">        {</a>
+<span class="sourceLineNo">1509</span><a id="line.1509">            actual = getText(locator);</a>
+<span class="sourceLineNo">1510</span><a id="line.1510">        } catch (RuntimeException ex)</a>
+<span class="sourceLineNo">1511</span><a id="line.1511">        {</a>
+<span class="sourceLineNo">1512</span><a id="line.1512">            System.err.printf("Error accessing %s: %s, in:\n\n%s\n\n", locator, ex.getMessage(), getHtmlSource());</a>
+<span class="sourceLineNo">1513</span><a id="line.1513"></a>
+<span class="sourceLineNo">1514</span><a id="line.1514">            throw ex;</a>
+<span class="sourceLineNo">1515</span><a id="line.1515">        }</a>
+<span class="sourceLineNo">1516</span><a id="line.1516"></a>
+<span class="sourceLineNo">1517</span><a id="line.1517">        if (actual.equals(expected))</a>
+<span class="sourceLineNo">1518</span><a id="line.1518">        {</a>
+<span class="sourceLineNo">1519</span><a id="line.1519">            return;</a>
+<span class="sourceLineNo">1520</span><a id="line.1520">        }</a>
+<span class="sourceLineNo">1521</span><a id="line.1521"></a>
+<span class="sourceLineNo">1522</span><a id="line.1522">        reportAndThrowAssertionError("%s was '%s' not '%s'", locator, actual, expected);</a>
+<span class="sourceLineNo">1523</span><a id="line.1523">    }</a>
+<span class="sourceLineNo">1524</span><a id="line.1524"></a>
+<span class="sourceLineNo">1525</span><a id="line.1525">    protected final void assertTextPresent(String... text)</a>
+<span class="sourceLineNo">1526</span><a id="line.1526">    {</a>
+<span class="sourceLineNo">1527</span><a id="line.1527">        for (String item : text)</a>
+<span class="sourceLineNo">1528</span><a id="line.1528">        {</a>
+<span class="sourceLineNo">1529</span><a id="line.1529">            if (isTextPresent(item))</a>
+<span class="sourceLineNo">1530</span><a id="line.1530">            {</a>
+<span class="sourceLineNo">1531</span><a id="line.1531">                continue;</a>
+<span class="sourceLineNo">1532</span><a id="line.1532">            }</a>
+<span class="sourceLineNo">1533</span><a id="line.1533"></a>
+<span class="sourceLineNo">1534</span><a id="line.1534">            reportAndThrowAssertionError("Page did not contain '" + item + "'.");</a>
+<span class="sourceLineNo">1535</span><a id="line.1535">        }</a>
+<span class="sourceLineNo">1536</span><a id="line.1536">    }</a>
+<span class="sourceLineNo">1537</span><a id="line.1537"></a>
+<span class="sourceLineNo">1538</span><a id="line.1538">    /**</a>
+<span class="sourceLineNo">1539</span><a id="line.1539">     * Assets that each string provided is present somewhere in the current document.</a>
+<span class="sourceLineNo">1540</span><a id="line.1540">     *</a>
+<span class="sourceLineNo">1541</span><a id="line.1541">     * @param expected</a>
+<span class="sourceLineNo">1542</span><a id="line.1542">     *         string expected to be present</a>
+<span class="sourceLineNo">1543</span><a id="line.1543">     */</a>
+<span class="sourceLineNo">1544</span><a id="line.1544">    protected final void assertSourcePresent(String... expected)</a>
+<span class="sourceLineNo">1545</span><a id="line.1545">    {</a>
+<span class="sourceLineNo">1546</span><a id="line.1546">        String source = getHtmlSource();</a>
+<span class="sourceLineNo">1547</span><a id="line.1547"></a>
+<span class="sourceLineNo">1548</span><a id="line.1548">        for (String snippet : expected)</a>
+<span class="sourceLineNo">1549</span><a id="line.1549">        {</a>
+<span class="sourceLineNo">1550</span><a id="line.1550">            if (source.contains(snippet))</a>
+<span class="sourceLineNo">1551</span><a id="line.1551">            {</a>
+<span class="sourceLineNo">1552</span><a id="line.1552">                continue;</a>
+<span class="sourceLineNo">1553</span><a id="line.1553">            }</a>
+<span class="sourceLineNo">1554</span><a id="line.1554"></a>
+<span class="sourceLineNo">1555</span><a id="line.1555">            reportAndThrowAssertionError("Page did not contain source '" + snippet + "'.");</a>
+<span class="sourceLineNo">1556</span><a id="line.1556">        }</a>
+<span class="sourceLineNo">1557</span><a id="line.1557">    }</a>
+<span class="sourceLineNo">1558</span><a id="line.1558"></a>
+<span class="sourceLineNo">1559</span><a id="line.1559">    /**</a>
+<span class="sourceLineNo">1560</span><a id="line.1560">     * Click a link identified by a locator, then wait for the resulting page to load.</a>
+<span class="sourceLineNo">1561</span><a id="line.1561">     * This is not useful for Ajax updates, just normal full-page refreshes.</a>
+<span class="sourceLineNo">1562</span><a id="line.1562">     *</a>
+<span class="sourceLineNo">1563</span><a id="line.1563">     * @param locator</a>
+<span class="sourceLineNo">1564</span><a id="line.1564">     *         identifies the link to click</a>
+<span class="sourceLineNo">1565</span><a id="line.1565">     */</a>
+<span class="sourceLineNo">1566</span><a id="line.1566">    protected final void clickAndWait(String locator)</a>
+<span class="sourceLineNo">1567</span><a id="line.1567">    {</a>
+<span class="sourceLineNo">1568</span><a id="line.1568">        click(locator);</a>
+<span class="sourceLineNo">1569</span><a id="line.1569">        waitForPageToLoad();</a>
+<span class="sourceLineNo">1570</span><a id="line.1570">    }</a>
+<span class="sourceLineNo">1571</span><a id="line.1571"></a>
+<span class="sourceLineNo">1572</span><a id="line.1572">    /**</a>
+<span class="sourceLineNo">1573</span><a id="line.1573">     * Waits for the page to load (up to 15 seconds). This is invoked after clicking on an element</a>
+<span class="sourceLineNo">1574</span><a id="line.1574">     * that forces a full page refresh.</a>
+<span class="sourceLineNo">1575</span><a id="line.1575">     */</a>
+<span class="sourceLineNo">1576</span><a id="line.1576">    protected final void waitForPageToLoad()</a>
+<span class="sourceLineNo">1577</span><a id="line.1577">    {</a>
+<span class="sourceLineNo">1578</span><a id="line.1578">        waitForPageToLoad(PAGE_LOAD_TIMEOUT);</a>
+<span class="sourceLineNo">1579</span><a id="line.1579">    }</a>
+<span class="sourceLineNo">1580</span><a id="line.1580"></a>
+<span class="sourceLineNo">1581</span><a id="line.1581">    /**</a>
+<span class="sourceLineNo">1582</span><a id="line.1582">     * Used when the locator identifies an attribute, not an element.</a>
+<span class="sourceLineNo">1583</span><a id="line.1583">     *</a>
+<span class="sourceLineNo">1584</span><a id="line.1584">     * @param locator</a>
+<span class="sourceLineNo">1585</span><a id="line.1585">     *         identifies the attribute whose value is to be asserted</a>
+<span class="sourceLineNo">1586</span><a id="line.1586">     * @param expected</a>
+<span class="sourceLineNo">1587</span><a id="line.1587">     *         expected value for the attribute</a>
+<span class="sourceLineNo">1588</span><a id="line.1588">     */</a>
+<span class="sourceLineNo">1589</span><a id="line.1589">    protected final void assertAttribute(String locator, String expected)</a>
+<span class="sourceLineNo">1590</span><a id="line.1590">    {</a>
+<span class="sourceLineNo">1591</span><a id="line.1591">        String actual = null;</a>
+<span class="sourceLineNo">1592</span><a id="line.1592"></a>
+<span class="sourceLineNo">1593</span><a id="line.1593">        try</a>
+<span class="sourceLineNo">1594</span><a id="line.1594">        {</a>
+<span class="sourceLineNo">1595</span><a id="line.1595">            actual = getAttribute(locator);</a>
+<span class="sourceLineNo">1596</span><a id="line.1596">        } catch (RuntimeException ex)</a>
+<span class="sourceLineNo">1597</span><a id="line.1597">        {</a>
+<span class="sourceLineNo">1598</span><a id="line.1598"></a>
+<span class="sourceLineNo">1599</span><a id="line.1599">            reportAndThrowAssertionError("Error accessing %s: %s", locator, ex.getMessage());</a>
+<span class="sourceLineNo">1600</span><a id="line.1600">        }</a>
+<span class="sourceLineNo">1601</span><a id="line.1601"></a>
+<span class="sourceLineNo">1602</span><a id="line.1602">        if (actual.equals(expected))</a>
+<span class="sourceLineNo">1603</span><a id="line.1603">        {</a>
+<span class="sourceLineNo">1604</span><a id="line.1604">            return;</a>
+<span class="sourceLineNo">1605</span><a id="line.1605">        }</a>
+<span class="sourceLineNo">1606</span><a id="line.1606"></a>
+<span class="sourceLineNo">1607</span><a id="line.1607">        reportAndThrowAssertionError("%s was '%s' not '%s'", locator, actual, expected);</a>
+<span class="sourceLineNo">1608</span><a id="line.1608">    }</a>
+<span class="sourceLineNo">1609</span><a id="line.1609"></a>
+<span class="sourceLineNo">1610</span><a id="line.1610">    /**</a>
+<span class="sourceLineNo">1611</span><a id="line.1611">     * Assets that the value in the field matches the expectation</a>
+<span class="sourceLineNo">1612</span><a id="line.1612">     *</a>
+<span class="sourceLineNo">1613</span><a id="line.1613">     * @param locator</a>
+<span class="sourceLineNo">1614</span><a id="line.1614">     *         identifies the field</a>
+<span class="sourceLineNo">1615</span><a id="line.1615">     * @param expected</a>
+<span class="sourceLineNo">1616</span><a id="line.1616">     *         expected value for the field</a>
+<span class="sourceLineNo">1617</span><a id="line.1617">     * @since 5.3</a>
+<span class="sourceLineNo">1618</span><a id="line.1618">     */</a>
+<span class="sourceLineNo">1619</span><a id="line.1619">    protected final void assertFieldValue(String locator, String expected)</a>
+<span class="sourceLineNo">1620</span><a id="line.1620">    {</a>
+<span class="sourceLineNo">1621</span><a id="line.1621">        try</a>
+<span class="sourceLineNo">1622</span><a id="line.1622">        {</a>
+<span class="sourceLineNo">1623</span><a id="line.1623">            assertEquals(getValue(locator), expected);</a>
+<span class="sourceLineNo">1624</span><a id="line.1624">        } catch (AssertionError ex)</a>
+<span class="sourceLineNo">1625</span><a id="line.1625">        {</a>
+<span class="sourceLineNo">1626</span><a id="line.1626">            reportAndThrowAssertionError("Failure accessing %s: %s", locator, ex);</a>
+<span class="sourceLineNo">1627</span><a id="line.1627">        }</a>
+<span class="sourceLineNo">1628</span><a id="line.1628">    }</a>
+<span class="sourceLineNo">1629</span><a id="line.1629"></a>
+<span class="sourceLineNo">1630</span><a id="line.1630">    /**</a>
+<span class="sourceLineNo">1631</span><a id="line.1631">     * Opens the base URL, then clicks through a series of links to get to a desired application</a>
+<span class="sourceLineNo">1632</span><a id="line.1632">     * state.</a>
+<span class="sourceLineNo">1633</span><a id="line.1633">     *</a>
+<span class="sourceLineNo">1634</span><a id="line.1634">     * @since 5.3</a>
+<span class="sourceLineNo">1635</span><a id="line.1635">     */</a>
+<span class="sourceLineNo">1636</span><a id="line.1636">    protected final void openLinks(String... linkText)</a>
+<span class="sourceLineNo">1637</span><a id="line.1637">    {</a>
+<span class="sourceLineNo">1638</span><a id="line.1638">        openBaseURL();</a>
+<span class="sourceLineNo">1639</span><a id="line.1639">        </a>
+<span class="sourceLineNo">1640</span><a id="line.1640">        if (getTitle().toLowerCase().contains("service unavailable")) {</a>
+<span class="sourceLineNo">1641</span><a id="line.1641">            throw new RuntimeException("Webapp didn't start correctly. HTML contents: " + getHtmlSource());</a>
+<span class="sourceLineNo">1642</span><a id="line.1642">        }</a>
+<span class="sourceLineNo">1643</span><a id="line.1643"></a>
+<span class="sourceLineNo">1644</span><a id="line.1644">        for (String text : linkText)</a>
+<span class="sourceLineNo">1645</span><a id="line.1645">        {</a>
+<span class="sourceLineNo">1646</span><a id="line.1646">            clickAndWait("link=" + text);</a>
+<span class="sourceLineNo">1647</span><a id="line.1647">        }</a>
+<span class="sourceLineNo">1648</span><a id="line.1648">    }</a>
+<span class="sourceLineNo">1649</span><a id="line.1649"></a>
+<span class="sourceLineNo">1650</span><a id="line.1650">    /**</a>
+<span class="sourceLineNo">1651</span><a id="line.1651">     * Sleeps for the indicated number of seconds.</a>
+<span class="sourceLineNo">1652</span><a id="line.1652">     *</a>
+<span class="sourceLineNo">1653</span><a id="line.1653">     * @since 5.3</a>
+<span class="sourceLineNo">1654</span><a id="line.1654">     */</a>
+<span class="sourceLineNo">1655</span><a id="line.1655">    protected final void sleep(long millis)</a>
+<span class="sourceLineNo">1656</span><a id="line.1656">    {</a>
+<span class="sourceLineNo">1657</span><a id="line.1657">        try</a>
+<span class="sourceLineNo">1658</span><a id="line.1658">        {</a>
+<span class="sourceLineNo">1659</span><a id="line.1659">            Thread.sleep(millis);</a>
+<span class="sourceLineNo">1660</span><a id="line.1660">        } catch (InterruptedException ex)</a>
+<span class="sourceLineNo">1661</span><a id="line.1661">        {</a>
+<span class="sourceLineNo">1662</span><a id="line.1662">            // Ignore.</a>
+<span class="sourceLineNo">1663</span><a id="line.1663">        }</a>
+<span class="sourceLineNo">1664</span><a id="line.1664">    }</a>
+<span class="sourceLineNo">1665</span><a id="line.1665"></a>
+<span class="sourceLineNo">1666</span><a id="line.1666">    /**</a>
+<span class="sourceLineNo">1667</span><a id="line.1667">     * Waits for the element with the given client-side id to be present in the DOM (</a>
+<span class="sourceLineNo">1668</span><a id="line.1668">     * does not assure that the element is visible).</a>
+<span class="sourceLineNo">1669</span><a id="line.1669">     *</a>
+<span class="sourceLineNo">1670</span><a id="line.1670">     * @param elementId</a>
+<span class="sourceLineNo">1671</span><a id="line.1671">     *         identifies the element</a>
+<span class="sourceLineNo">1672</span><a id="line.1672">     * @since 5.3</a>
+<span class="sourceLineNo">1673</span><a id="line.1673">     */</a>
+<span class="sourceLineNo">1674</span><a id="line.1674">    protected final void waitForElementToAppear(String elementId)</a>
+<span class="sourceLineNo">1675</span><a id="line.1675">    {</a>
+<span class="sourceLineNo">1676</span><a id="line.1676"></a>
+<span class="sourceLineNo">1677</span><a id="line.1677">        String condition = String.format("selenium.browserbot.getCurrentWindow().document.getElementById(\"%s\")", elementId);</a>
+<span class="sourceLineNo">1678</span><a id="line.1678"></a>
+<span class="sourceLineNo">1679</span><a id="line.1679">        waitForCondition(condition, PAGE_LOAD_TIMEOUT);</a>
+<span class="sourceLineNo">1680</span><a id="line.1680">    }</a>
+<span class="sourceLineNo">1681</span><a id="line.1681">    </a>
+<span class="sourceLineNo">1682</span><a id="line.1682">    /**</a>
+<span class="sourceLineNo">1683</span><a id="line.1683">     * Waits for an element with a given CSS selector to appear.</a>
+<span class="sourceLineNo">1684</span><a id="line.1684">     *</a>
+<span class="sourceLineNo">1685</span><a id="line.1685">     * @param selector</a>
+<span class="sourceLineNo">1686</span><a id="line.1686">     *         the CSS selector to wait.</a>
+<span class="sourceLineNo">1687</span><a id="line.1687">     * @since 5.5</a>
+<span class="sourceLineNo">1688</span><a id="line.1688">     */</a>
+<span class="sourceLineNo">1689</span><a id="line.1689">    protected final void waitForCssSelectorToAppear(String selector)</a>
+<span class="sourceLineNo">1690</span><a id="line.1690">    {</a>
+<span class="sourceLineNo">1691</span><a id="line.1691"></a>
+<span class="sourceLineNo">1692</span><a id="line.1692">        String condition = String.format("selenium.browserbot.getCurrentWindow().document.querySelector(\"%s\")", selector);</a>
+<span class="sourceLineNo">1693</span><a id="line.1693"></a>
+<span class="sourceLineNo">1694</span><a id="line.1694">        waitForCondition(condition, PAGE_LOAD_TIMEOUT);</a>
+<span class="sourceLineNo">1695</span><a id="line.1695">    }</a>
+<span class="sourceLineNo">1696</span><a id="line.1696"></a>
+<span class="sourceLineNo">1697</span><a id="line.1697">    /**</a>
+<span class="sourceLineNo">1698</span><a id="line.1698">     * Waits for the element to be removed from the DOM.</a>
+<span class="sourceLineNo">1699</span><a id="line.1699">     *</a>
+<span class="sourceLineNo">1700</span><a id="line.1700">     *</a>
+<span class="sourceLineNo">1701</span><a id="line.1701">     * This implementation depends on window being extended with testSupport.isNotVisible().</a>
+<span class="sourceLineNo">1702</span><a id="line.1702">     *</a>
+<span class="sourceLineNo">1703</span><a id="line.1703">     * @param elementId</a>
+<span class="sourceLineNo">1704</span><a id="line.1704">     *         client-side id of element</a>
+<span class="sourceLineNo">1705</span><a id="line.1705">     * @since 5.3</a>
+<span class="sourceLineNo">1706</span><a id="line.1706">     * @deprecated Deprecated in 5.4 with no replacement</a>
+<span class="sourceLineNo">1707</span><a id="line.1707">     */</a>
+<span class="sourceLineNo">1708</span><a id="line.1708">    protected final void waitForElementToDisappear(String elementId)</a>
+<span class="sourceLineNo">1709</span><a id="line.1709">    {</a>
+<span class="sourceLineNo">1710</span><a id="line.1710">        String condition = String.format("selenium.browserbot.getCurrentWindow().testSupport.doesNotExist(\"%s\")", elementId);</a>
+<span class="sourceLineNo">1711</span><a id="line.1711"></a>
+<span class="sourceLineNo">1712</span><a id="line.1712">        waitForCondition(condition, PAGE_LOAD_TIMEOUT);</a>
+<span class="sourceLineNo">1713</span><a id="line.1713">    }</a>
+<span class="sourceLineNo">1714</span><a id="line.1714"></a>
+<span class="sourceLineNo">1715</span><a id="line.1715">    /**</a>
+<span class="sourceLineNo">1716</span><a id="line.1716">     * Waits for the element specified by the selector to become visible</a>
+<span class="sourceLineNo">1717</span><a id="line.1717">     * Note that waitForElementToAppear waits for the element to be present in the dom, visible or not. waitForVisible</a>
+<span class="sourceLineNo">1718</span><a id="line.1718">     * waits for an element that already exists in the dom to become visible.</a>
+<span class="sourceLineNo">1719</span><a id="line.1719">     *</a>
+<span class="sourceLineNo">1720</span><a id="line.1720">     * @param selector</a>
+<span class="sourceLineNo">1721</span><a id="line.1721">     *         element selector</a>
+<span class="sourceLineNo">1722</span><a id="line.1722">     * @since 5.3</a>
+<span class="sourceLineNo">1723</span><a id="line.1723">     */</a>
+<span class="sourceLineNo">1724</span><a id="line.1724">    protected final void waitForVisible(String selector)</a>
+<span class="sourceLineNo">1725</span><a id="line.1725">    {</a>
+<span class="sourceLineNo">1726</span><a id="line.1726">        waitForCondition(ExpectedConditions.visibilityOfElementLocated(convertLocator(selector)));</a>
+<span class="sourceLineNo">1727</span><a id="line.1727">    }</a>
+<span class="sourceLineNo">1728</span><a id="line.1728"></a>
+<span class="sourceLineNo">1729</span><a id="line.1729">    /**</a>
+<span class="sourceLineNo">1730</span><a id="line.1730">     * Waits for the element specified by the selector to become invisible</a>
+<span class="sourceLineNo">1731</span><a id="line.1731">     * Note that waitForElementToDisappear waits for the element to be absent from the dom, visible or not. waitForInvisible</a>
+<span class="sourceLineNo">1732</span><a id="line.1732">     * waits for an existing element to become invisible.</a>
+<span class="sourceLineNo">1733</span><a id="line.1733">     *</a>
+<span class="sourceLineNo">1734</span><a id="line.1734">     * @param selector</a>
+<span class="sourceLineNo">1735</span><a id="line.1735">     *         element selector</a>
+<span class="sourceLineNo">1736</span><a id="line.1736">     * @since 5.3</a>
+<span class="sourceLineNo">1737</span><a id="line.1737">     */</a>
+<span class="sourceLineNo">1738</span><a id="line.1738">    protected final void waitForInvisible(String selector)</a>
+<span class="sourceLineNo">1739</span><a id="line.1739">    {</a>
+<span class="sourceLineNo">1740</span><a id="line.1740">        waitForCondition(ExpectedConditions.invisibilityOfElementLocated(convertLocator(selector)));</a>
+<span class="sourceLineNo">1741</span><a id="line.1741">    }</a>
+<span class="sourceLineNo">1742</span><a id="line.1742"></a>
+<span class="sourceLineNo">1743</span><a id="line.1743">    /**</a>
+<span class="sourceLineNo">1744</span><a id="line.1744">     * Asserts that the current page's title matches the expected value.</a>
+<span class="sourceLineNo">1745</span><a id="line.1745">     *</a>
+<span class="sourceLineNo">1746</span><a id="line.1746">     * @param expected</a>
+<span class="sourceLineNo">1747</span><a id="line.1747">     *         value for title</a>
+<span class="sourceLineNo">1748</span><a id="line.1748">     * @since 5.3</a>
+<span class="sourceLineNo">1749</span><a id="line.1749">     */</a>
+<span class="sourceLineNo">1750</span><a id="line.1750">    protected final void assertTitle(String expected)</a>
+<span class="sourceLineNo">1751</span><a id="line.1751">    {</a>
+<span class="sourceLineNo">1752</span><a id="line.1752">        try</a>
+<span class="sourceLineNo">1753</span><a id="line.1753">        {</a>
+<span class="sourceLineNo">1754</span><a id="line.1754">            assertEquals(getTitle(), expected);</a>
+<span class="sourceLineNo">1755</span><a id="line.1755">        } catch (AssertionError ex)</a>
+<span class="sourceLineNo">1756</span><a id="line.1756">        {</a>
+<span class="sourceLineNo">1757</span><a id="line.1757">            reportAndThrowAssertionError("Unexpected title: %s", ex);</a>
+<span class="sourceLineNo">1758</span><a id="line.1758"></a>
+<span class="sourceLineNo">1759</span><a id="line.1759">            throw ex;</a>
+<span class="sourceLineNo">1760</span><a id="line.1760">        }</a>
+<span class="sourceLineNo">1761</span><a id="line.1761">    }</a>
+<span class="sourceLineNo">1762</span><a id="line.1762"></a>
+<span class="sourceLineNo">1763</span><a id="line.1763">    /**</a>
+<span class="sourceLineNo">1764</span><a id="line.1764">     * Waits until all active XHR requests are completed.</a>
+<span class="sourceLineNo">1765</span><a id="line.1765">     *</a>
+<span class="sourceLineNo">1766</span><a id="line.1766">     * @param timeout</a>
+<span class="sourceLineNo">1767</span><a id="line.1767">     *         timeout to wait for (no longer used)</a>
+<span class="sourceLineNo">1768</span><a id="line.1768">     * @since 5.3</a>
+<span class="sourceLineNo">1769</span><a id="line.1769">     * @deprecated Deprecated in 5.4 in favor of the version without a timeout</a>
+<span class="sourceLineNo">1770</span><a id="line.1770">     */</a>
+<span class="sourceLineNo">1771</span><a id="line.1771">    protected final void waitForAjaxRequestsToComplete(String timeout)</a>
+<span class="sourceLineNo">1772</span><a id="line.1772">    {</a>
+<span class="sourceLineNo">1773</span><a id="line.1773">        waitForAjaxRequestsToComplete();</a>
+<span class="sourceLineNo">1774</span><a id="line.1774">    }</a>
+<span class="sourceLineNo">1775</span><a id="line.1775"></a>
+<span class="sourceLineNo">1776</span><a id="line.1776"></a>
+<span class="sourceLineNo">1777</span><a id="line.1777">    /**</a>
+<span class="sourceLineNo">1778</span><a id="line.1778">     * Waits until all active XHR requests (as noted by the t5/core/dom module)</a>
+<span class="sourceLineNo">1779</span><a id="line.1779">     * have completed.</a>
+<span class="sourceLineNo">1780</span><a id="line.1780">     *</a>
+<span class="sourceLineNo">1781</span><a id="line.1781">     * @since 5.4</a>
+<span class="sourceLineNo">1782</span><a id="line.1782">     */</a>
+<span class="sourceLineNo">1783</span><a id="line.1783">    protected final void waitForAjaxRequestsToComplete()</a>
+<span class="sourceLineNo">1784</span><a id="line.1784">    {</a>
+<span class="sourceLineNo">1785</span><a id="line.1785">        // Ugly but necessary. Give the Ajax operation sufficient time to execute normally, then start</a>
+<span class="sourceLineNo">1786</span><a id="line.1786">        // polling to see if it has complete.</a>
+<span class="sourceLineNo">1787</span><a id="line.1787">        sleep(250);</a>
+<span class="sourceLineNo">1788</span><a id="line.1788"></a>
+<span class="sourceLineNo">1789</span><a id="line.1789">        // The t5/core/dom module tracks how many Ajax requests are active</a>
+<span class="sourceLineNo">1790</span><a id="line.1790">        // and body[data-ajax-active] as appropriate.</a>
+<span class="sourceLineNo">1791</span><a id="line.1791"></a>
+<span class="sourceLineNo">1792</span><a id="line.1792">        for (int i = 0; i &lt; 10; i++)</a>
+<span class="sourceLineNo">1793</span><a id="line.1793">        {</a>
+<span class="sourceLineNo">1794</span><a id="line.1794">            if (i &gt; 0)</a>
+<span class="sourceLineNo">1795</span><a id="line.1795">            {</a>
+<span class="sourceLineNo">1796</span><a id="line.1796">                sleep(100);</a>
+<span class="sourceLineNo">1797</span><a id="line.1797">            }</a>
+<span class="sourceLineNo">1798</span><a id="line.1798"></a>
+<span class="sourceLineNo">1799</span><a id="line.1799">            if (getCssCount("body[data-ajax-active='0']").equals(1))</a>
+<span class="sourceLineNo">1800</span><a id="line.1800">            {</a>
+<span class="sourceLineNo">1801</span><a id="line.1801">                return;</a>
+<span class="sourceLineNo">1802</span><a id="line.1802">            }</a>
+<span class="sourceLineNo">1803</span><a id="line.1803">        }</a>
+<span class="sourceLineNo">1804</span><a id="line.1804"></a>
+<span class="sourceLineNo">1805</span><a id="line.1805">        reportAndThrowAssertionError("Body 'data-ajax-active' attribute never reverted to '0'.");</a>
+<span class="sourceLineNo">1806</span><a id="line.1806">    }</a>
+<span class="sourceLineNo">1807</span><a id="line.1807"></a>
+<span class="sourceLineNo">1808</span><a id="line.1808">    @Override</a>
+<span class="sourceLineNo">1809</span><a id="line.1809">    public Number getCssCount(String str)</a>
+<span class="sourceLineNo">1810</span><a id="line.1810">    {</a>
+<span class="sourceLineNo">1811</span><a id="line.1811">        return selenium.getCssCount(str);</a>
+<span class="sourceLineNo">1812</span><a id="line.1812">    }</a>
+<span class="sourceLineNo">1813</span><a id="line.1813"></a>
+<span class="sourceLineNo">1814</span><a id="line.1814">    protected static By convertLocator(String locator)</a>
+<span class="sourceLineNo">1815</span><a id="line.1815">    {</a>
+<span class="sourceLineNo">1816</span><a id="line.1816">        if (locator.startsWith("link="))</a>
+<span class="sourceLineNo">1817</span><a id="line.1817">        {</a>
+<span class="sourceLineNo">1818</span><a id="line.1818">            return By.linkText(locator.substring(5));</a>
+<span class="sourceLineNo">1819</span><a id="line.1819">        }</a>
+<span class="sourceLineNo">1820</span><a id="line.1820">        else if (locator.startsWith("css="))</a>
+<span class="sourceLineNo">1821</span><a id="line.1821">        {</a>
+<span class="sourceLineNo">1822</span><a id="line.1822">            return By.cssSelector(locator.substring(4));</a>
+<span class="sourceLineNo">1823</span><a id="line.1823">        }</a>
+<span class="sourceLineNo">1824</span><a id="line.1824">        else if (locator.startsWith("xpath="))</a>
+<span class="sourceLineNo">1825</span><a id="line.1825">        {</a>
+<span class="sourceLineNo">1826</span><a id="line.1826">            return By.xpath(locator.substring(6));</a>
+<span class="sourceLineNo">1827</span><a id="line.1827">        }</a>
+<span class="sourceLineNo">1828</span><a id="line.1828">        else if (locator.startsWith("id="))</a>
+<span class="sourceLineNo">1829</span><a id="line.1829">        {</a>
+<span class="sourceLineNo">1830</span><a id="line.1830">            return By.id(locator.substring(3));</a>
+<span class="sourceLineNo">1831</span><a id="line.1831">        }</a>
+<span class="sourceLineNo">1832</span><a id="line.1832">        else if (locator.startsWith("//"))</a>
+<span class="sourceLineNo">1833</span><a id="line.1833">        {</a>
+<span class="sourceLineNo">1834</span><a id="line.1834">            return By.xpath(locator);</a>
+<span class="sourceLineNo">1835</span><a id="line.1835">        }</a>
+<span class="sourceLineNo">1836</span><a id="line.1836">        else</a>
+<span class="sourceLineNo">1837</span><a id="line.1837">        {</a>
+<span class="sourceLineNo">1838</span><a id="line.1838">            return By.id(locator);</a>
+<span class="sourceLineNo">1839</span><a id="line.1839">        }</a>
+<span class="sourceLineNo">1840</span><a id="line.1840">    }</a>
+<span class="sourceLineNo">1841</span><a id="line.1841">}</a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</pre>
+</div>
+</main>
+</body>
+</html>

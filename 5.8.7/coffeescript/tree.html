@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+  <title>tree.coffee</title>
+  <meta http-equiv="content-type" content="text/html; charset=UTF-8">
+  <meta name="viewport" content="width=device-width, target-densitydpi=160dpi, initial-scale=1.0; maximum-scale=1.0; user-scalable=0;">
+  <link rel="stylesheet" media="all" href="docco.css" />
+</head>
+<body>
+  <div id="container">
+    <div id="background"></div>
+    
+      <ul id="jump_to">
+        <li>
+          <a class="large" href="javascript:void(0);">Jump To &hellip;</a>
+          <a class="small" href="javascript:void(0);">+</a>
+          <div id="jump_wrapper">
+          <div id="jump_page_wrapper">
+            <div id="jump_page">
+              
+                
+                <a class="source" href="beanvalidator-validation.html">beanvalidator-validation.coffee</a>
+              
+                
+                <a class="source" href="t5-core-dom-jquery.html">
+                  t5-core-dom-jquery.coffee
+                </a>
+              
+                
+                <a class="source" href="t5-core-dom-prototype.html">
+                  t5-core-dom-prototype.coffee
+                </a>
+              
+                
+                <a class="source" href="ajax.html">
+                  ajax.coffee
+                </a>
+              
+                
+                <a class="source" href="ajaxformloop.html">
+                  ajaxformloop.coffee
+                </a>
+              
+                
+                <a class="source" href="alert.html">
+                  alert.coffee
+                </a>
+              
+                
+                <a class="source" href="autocomplete.html">
+                  autocomplete.coffee
+                </a>
+              
+                
+                <a class="source" href="bootstrap.html">
+                  bootstrap.coffee
+                </a>
+              
+                
+                <a class="source" href="confirm-click.html">
+                  confirm-click.coffee
+                </a>
+              
+                
+                <a class="source" href="console.html">
+                  console.coffee
+                </a>
+              
+                
+                <a class="source" href="datefield.html">
+                  datefield.coffee
+                </a>
+              
+                
+                <a class="source" href="events.html">
+                  events.coffee
+                </a>
+              
+                
+                <a class="source" href="exception-display.html">
+                  exception-display.coffee
+                </a>
+              
+                
+                <a class="source" href="exception-frame.html">
+                  exception-frame.coffee
+                </a>
+              
+                
+                <a class="source" href="fields.html">
+                  fields.coffee
+                </a>
+              
+                
+                <a class="source" href="form-fragment.html">
+                  form-fragment.coffee
+                </a>
+              
+                
+                <a class="source" href="forms.html">
+                  forms.coffee
+                </a>
+              
+                
+                <a class="source" href="init.html">
+                  init.coffee
+                </a>
+              
+                
+                <a class="source" href="localdate.html">
+                  localdate.coffee
+                </a>
+              
+                
+                <a class="source" href="messages.html">
+                  messages.coffee
+                </a>
+              
+                
+                <a class="source" href="moment.html">
+                  moment.coffee
+                </a>
+              
+                
+                <a class="source" href="pageinit.html">
+                  pageinit.coffee
+                </a>
+              
+                
+                <a class="source" href="palette.html">
+                  palette.coffee
+                </a>
+              
+                
+                <a class="source" href="select.html">
+                  select.coffee
+                </a>
+              
+                
+                <a class="source" href="time-interval.html">
+                  time-interval.coffee
+                </a>
+              
+                
+                <a class="source" href="tree.html">
+                  tree.coffee
+                </a>
+              
+                
+                <a class="source" href="utils.html">
+                  utils.coffee
+                </a>
+              
+                
+                <a class="source" href="validation.html">
+                  validation.coffee
+                </a>
+              
+                
+                <a class="source" href="zone-refresh.html">
+                  zone-refresh.coffee
+                </a>
+              
+                
+                <a class="source" href="zone.html">
+                  zone.coffee
+                </a>
+              
+            </div>
+          </div>
+        </li>
+      </ul>
+    
+    <ul class="sections">
+        
+          <li id="title">
+              <div class="annotation">
+                  <h1>tree.coffee</h1>
+              </div>
+          </li>
+        
+        
+        
+        <li id="section-1">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-1">&#182;</a>
+              </div>
+              <p>Copyright 2012, 2013 The Apache Software Foundation</p>
+<p>Licensed under the Apache License, Version 2.0 (the “License”);
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at</p>
+<pre><code>http:<span class="hljs-comment">#www.apache.org/licenses/LICENSE-2.0</span></code></pre>
+<p>Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an “AS IS” BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.</p>
+
+            </div>
+            
+        </li>
+        
+        
+        <li id="section-2">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-2">&#182;</a>
+              </div>
+              <h2 id="t5coretree">t5/core/tree</h2>
+<p>Handlers to support to the core/Tree Tapestry component.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>define [<span class="hljs-string">&quot;./dom&quot;</span>, <span class="hljs-string">&quot;./ajax&quot;</span>, <span class="hljs-string">&quot;./zone&quot;</span>],
+  <span class="hljs-function"><span class="hljs-params">(dom, ajax)</span> -&gt;</span>
+    TREE = <span class="hljs-string">&quot;[data-component-type=&#x27;core/Tree&#x27;]&quot;</span>
+    NODE_ID = <span class="hljs-string">&quot;data-node-id&quot;</span>
+    SELECTOR = <span class="hljs-string">&quot;<span class="hljs-subst">#{TREE}</span> [<span class="hljs-subst">#{NODE_ID}</span>]&quot;</span>
+
+    LOADING = <span class="hljs-string">&quot;tree-children-loading&quot;</span>
+    LOADED = <span class="hljs-string">&quot;tree-children-loaded&quot;</span>
+    EXPANDED = <span class="hljs-string">&quot;tree-expanded&quot;</span>
+    SELECTED = <span class="hljs-string">&quot;selected-leaf-node&quot;</span>
+<span class="hljs-function">
+    <span class="hljs-title">send</span> = <span class="hljs-params">(node, action, success)</span> -&gt;</span>
+      container = node.findParent TREE
+      url = container.attr <span class="hljs-string">&quot;data-tree-action-url&quot;</span>
+
+      ajax url,
+        data:
+          <span class="hljs-string">&quot;t:action&quot;</span>: action
+          <span class="hljs-string">&quot;t:nodeid&quot;</span>: node.attr NODE_ID
+        success: success
+<span class="hljs-function">
+    <span class="hljs-title">loadChildren</span> = <span class="hljs-params">(node)</span> -&gt;</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-3">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-3">&#182;</a>
+              </div>
+              <p>Ignore duplicate requests to load the children.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>      <span class="hljs-keyword">return</span> <span class="hljs-keyword">if</span> node.meta LOADING
+
+      node.meta LOADING, <span class="hljs-literal">true</span>
+
+      node.addClass <span class="hljs-string">&quot;empty-node&quot;</span>
+      node.update <span class="hljs-string">&quot;&lt;span class=&#x27;tree-ajax-wait&#x27;/&gt;&quot;</span>
+
+      send node, <span class="hljs-string">&quot;expand&quot;</span>, <span class="hljs-function"><span class="hljs-params">(response)</span> -&gt;</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-4">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-4">&#182;</a>
+              </div>
+              <p>Remove the Ajax spinner and  mark the node as expanded (it will have a “-“
+icon instead of a “+” icon)</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>        node.update(<span class="hljs-string">&quot;&quot;</span>).addClass(EXPANDED).removeClass(<span class="hljs-string">&quot;empty-node&quot;</span>)
+
+        label = node.findParent(<span class="hljs-string">&quot;li&quot;</span>).findFirst(<span class="hljs-string">&quot;.tree-label&quot;</span>)
+
+        label.insertAfter response.json.content
+
+        node.meta LOADING, <span class="hljs-literal">false</span>
+        node.meta LOADED, <span class="hljs-literal">true</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-5">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-5">&#182;</a>
+              </div>
+              <p>toggles a folder in the tree between expanded and collapsed (once data for the folder
+has been loaded).</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre><span class="hljs-function">    <span class="hljs-title">toggle</span> = <span class="hljs-params">(node)</span> -&gt;</span>
+      sublist = node.findParent(<span class="hljs-string">&quot;li&quot;</span>).findFirst(<span class="hljs-string">&quot;ul&quot;</span>)
+
+      <span class="hljs-keyword">if</span> node.hasClass EXPANDED
+        node.removeClass EXPANDED
+        sublist.hide()
+        send node, <span class="hljs-string">&quot;markCollapsed&quot;</span>
+        <span class="hljs-keyword">return</span>
+
+      node.addClass EXPANDED
+      sublist.show()
+      send node, <span class="hljs-string">&quot;markExpanded&quot;</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-6">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-6">&#182;</a>
+              </div>
+              <p>The handler is triggered on the <code>&lt;span data-node-id=&#39;&#39;&gt;</code> directly inside the <code>&lt;li&gt;</code>.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre><span class="hljs-function">    <span class="hljs-title">clickHandler</span> = -&gt;</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-7">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-7">&#182;</a>
+              </div>
+              <p>Ignore clicks on leaf nodes, and on folders that are known to be empty.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>      <span class="hljs-keyword">if</span> (@parent().hasClass <span class="hljs-string">&quot;leaf-node&quot;</span>) <span class="hljs-keyword">or</span> (@hasClass <span class="hljs-string">&quot;empty-node&quot;</span>)
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span></pre></div></div>
+            
+        </li>
+        
+        
+        <li id="section-8">
+            <div class="annotation">
+              
+              <div class="pilwrap ">
+                <a class="pilcrow" href="#section-8">&#182;</a>
+              </div>
+              <p>If not already loaded then fire off the Ajax request to load the content.</p>
+
+            </div>
+            
+            <div class="content"><div class='highlight'><pre>      <span class="hljs-keyword">if</span> (@meta LOADED) <span class="hljs-keyword">or</span> (@hasClass EXPANDED)
+        toggle <span class="hljs-built_in">this</span>
+      <span class="hljs-keyword">else</span>
+        loadChildren <span class="hljs-built_in">this</span>
+
+      <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>
+<span class="hljs-function">
+    <span class="hljs-title">toggleSelection</span> = -&gt;</span>
+
+      selected = @hasClass SELECTED
+
+      node = @findParent(<span class="hljs-string">&quot;li&quot;</span>).findFirst(<span class="hljs-string">&quot;[<span class="hljs-subst">#{NODE_ID}</span>]&quot;</span>)
+
+      <span class="hljs-keyword">if</span> selected
+        @removeClass SELECTED
+        send node, <span class="hljs-string">&quot;deselect&quot;</span>
+      <span class="hljs-keyword">else</span>
+        @addClass SELECTED
+        send node, <span class="hljs-string">&quot;select&quot;</span>
+
+      <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>
+
+    dom.onDocument <span class="hljs-string">&quot;click&quot;</span>, SELECTOR, clickHandler
+
+    dom.onDocument <span class="hljs-string">&quot;click&quot;</span>,
+      <span class="hljs-string">&quot;<span class="hljs-subst">#{TREE}</span>[data-tree-node-selection-enabled] LI.leaf-node &gt; .tree-label&quot;</span>,
+      toggleSelection
+
+
+    <span class="hljs-keyword">return</span> <span class="hljs-literal">null</span></pre></div></div>
+            
+        </li>
+        
+    </ul>
+  </div>
+</body>
+</html>

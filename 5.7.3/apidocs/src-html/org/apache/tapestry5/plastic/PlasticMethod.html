@@ -1,0 +1,208 @@
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+<title>Source code</title>
+<link rel="stylesheet" type="text/css" href="../../../../../stylesheet7.css" title="Style">
+</head>
+<body>
+<main role="main">
+<div class="sourceContainer">
+<pre><span class="sourceLineNo">001</span><a id="line.1">// Licensed under the Apache License, Version 2.0 (the "License");</a>
+<span class="sourceLineNo">002</span><a id="line.2">// you may not use this file except in compliance with the License.</a>
+<span class="sourceLineNo">003</span><a id="line.3">// You may obtain a copy of the License at</a>
+<span class="sourceLineNo">004</span><a id="line.4">//</a>
+<span class="sourceLineNo">005</span><a id="line.5">// http://www.apache.org/licenses/LICENSE-2.0</a>
+<span class="sourceLineNo">006</span><a id="line.6">//</a>
+<span class="sourceLineNo">007</span><a id="line.7">// Unless required by applicable law or agreed to in writing, software</a>
+<span class="sourceLineNo">008</span><a id="line.8">// distributed under the License is distributed on an "AS IS" BASIS,</a>
+<span class="sourceLineNo">009</span><a id="line.9">// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.</a>
+<span class="sourceLineNo">010</span><a id="line.10">// See the License for the specific language governing permissions and</a>
+<span class="sourceLineNo">011</span><a id="line.11">// limitations under the License.</a>
+<span class="sourceLineNo">012</span><a id="line.12"></a>
+<span class="sourceLineNo">013</span><a id="line.13">package org.apache.tapestry5.plastic;</a>
+<span class="sourceLineNo">014</span><a id="line.14"></a>
+<span class="sourceLineNo">015</span><a id="line.15">import java.util.List;</a>
+<span class="sourceLineNo">016</span><a id="line.16"></a>
+<span class="sourceLineNo">017</span><a id="line.17">/**</a>
+<span class="sourceLineNo">018</span><a id="line.18"> * A method of a {@linkplain PlasticClass transformed class}.</a>
+<span class="sourceLineNo">019</span><a id="line.19"> *</a>
+<span class="sourceLineNo">020</span><a id="line.20"> * No methods of this object should be invoked after the class transformation is</a>
+<span class="sourceLineNo">021</span><a id="line.21"> * {@linkplain PlasticClassTransformation#createInstantiator() completed}.</a>
+<span class="sourceLineNo">022</span><a id="line.22"> */</a>
+<span class="sourceLineNo">023</span><a id="line.23">public interface PlasticMethod extends AnnotationAccess</a>
+<span class="sourceLineNo">024</span><a id="line.24">{</a>
+<span class="sourceLineNo">025</span><a id="line.25">    /**</a>
+<span class="sourceLineNo">026</span><a id="line.26">     * Returns the PlasticClass containing this method.</a>
+<span class="sourceLineNo">027</span><a id="line.27">     */</a>
+<span class="sourceLineNo">028</span><a id="line.28">    PlasticClass getPlasticClass();</a>
+<span class="sourceLineNo">029</span><a id="line.29"></a>
+<span class="sourceLineNo">030</span><a id="line.30">    /**</a>
+<span class="sourceLineNo">031</span><a id="line.31">     * Returns a representation of the method's name, return value, argument types, etc.</a>
+<span class="sourceLineNo">032</span><a id="line.32">     */</a>
+<span class="sourceLineNo">033</span><a id="line.33">    MethodDescription getDescription();</a>
+<span class="sourceLineNo">034</span><a id="line.34"></a>
+<span class="sourceLineNo">035</span><a id="line.35">    /**</a>
+<span class="sourceLineNo">036</span><a id="line.36">     * Returns a handle that can be used to invoke a method of a transformed class instance.</a>
+<span class="sourceLineNo">037</span><a id="line.37">     */</a>
+<span class="sourceLineNo">038</span><a id="line.38">    MethodHandle getHandle();</a>
+<span class="sourceLineNo">039</span><a id="line.39"></a>
+<span class="sourceLineNo">040</span><a id="line.40">    /**</a>
+<span class="sourceLineNo">041</span><a id="line.41">     * Clears the instructions for this method, and creates a new empty InstructionBuilder so that the implementation of</a>
+<span class="sourceLineNo">042</span><a id="line.42">     * the method can be specified. This may be considered a kind of last resort when no other approach is sufficient.</a>
+<span class="sourceLineNo">043</span><a id="line.43">     *</a>
+<span class="sourceLineNo">044</span><a id="line.44">     * If the method is currently abstract, it will have its abstract flag cleared.</a>
+<span class="sourceLineNo">045</span><a id="line.45">     *</a>
+<span class="sourceLineNo">046</span><a id="line.46">     * If the method has advice, the advice is &lt;em&gt;not&lt;/em&gt; lost but will instead wrap around the new method</a>
+<span class="sourceLineNo">047</span><a id="line.47">     * implementation.</a>
+<span class="sourceLineNo">048</span><a id="line.48">     *</a>
+<span class="sourceLineNo">049</span><a id="line.49">     * @param callback</a>
+<span class="sourceLineNo">050</span><a id="line.50">     *         passed the InstructionBuilder so that an implementation of the method can be created</a>
+<span class="sourceLineNo">051</span><a id="line.51">     * @return this method, for further configuration</a>
+<span class="sourceLineNo">052</span><a id="line.52">     */</a>
+<span class="sourceLineNo">053</span><a id="line.53">    PlasticMethod changeImplementation(InstructionBuilderCallback callback);</a>
+<span class="sourceLineNo">054</span><a id="line.54"></a>
+<span class="sourceLineNo">055</span><a id="line.55">    /**</a>
+<span class="sourceLineNo">056</span><a id="line.56">     * Adds advice to the method. Adding advice implicitly rewrites the implementation of the method (this occurs</a>
+<span class="sourceLineNo">057</span><a id="line.57">     * inside at the end of the class transformation). When the method is invoked, control will flow</a>
+<span class="sourceLineNo">058</span><a id="line.58">     * through the MethodAdvice &lt;em&gt;in the order they are added&lt;/em&gt;. Each piece of advice will receive the</a>
+<span class="sourceLineNo">059</span><a id="line.59">     * {@link MethodInvocation} and should invoke {@link MethodInvocation#proceed()} to pass control to the next piece</a>
+<span class="sourceLineNo">060</span><a id="line.60">     * of advice (and ultimately, to the actual method invocation).</a>
+<span class="sourceLineNo">061</span><a id="line.61">     *</a>
+<span class="sourceLineNo">062</span><a id="line.62">     * If a method implementation is changed, using {@link #changeImplementation(InstructionBuilderCallback)}, that</a>
+<span class="sourceLineNo">063</span><a id="line.63">     * change will be honored, but the logic will only be invoked at the end of the chain of MethodAdvice. Internally, a</a>
+<span class="sourceLineNo">064</span><a id="line.64">     * new method is created with the same parameters, exceptions, return type and implementation (bytecode) as the</a>
+<span class="sourceLineNo">065</span><a id="line.65">     * advised method, &lt;em&gt;then&lt;/em&gt; the advised method's implementation is changed.</a>
+<span class="sourceLineNo">066</span><a id="line.66">     *</a>
+<span class="sourceLineNo">067</span><a id="line.67">     * Note additionally that a recursive method invocation will still invoke the MethodAdvice chain on each recursive</a>
+<span class="sourceLineNo">068</span><a id="line.68">     * call (this is an intended side-effect of copying the exact bytecode of the method implementation.</a>
+<span class="sourceLineNo">069</span><a id="line.69">     *</a>
+<span class="sourceLineNo">070</span><a id="line.70">     * @param advice</a>
+<span class="sourceLineNo">071</span><a id="line.71">     *         advice to add to the method</a>
+<span class="sourceLineNo">072</span><a id="line.72">     * @return this method, for further configuration</a>
+<span class="sourceLineNo">073</span><a id="line.73">     */</a>
+<span class="sourceLineNo">074</span><a id="line.74">    PlasticMethod addAdvice(MethodAdvice advice);</a>
+<span class="sourceLineNo">075</span><a id="line.75"></a>
+<span class="sourceLineNo">076</span><a id="line.76">    /**</a>
+<span class="sourceLineNo">077</span><a id="line.77">     * Changes the implementation of the method to delegate to the provided field. The field must implement the</a>
+<span class="sourceLineNo">078</span><a id="line.78">     * correct interface (or extend the correct class). The original implementation of the method is lost,</a>
+<span class="sourceLineNo">079</span><a id="line.79">     * though (as with {@link #changeImplementation(InstructionBuilderCallback)}), method advice is retained.</a>
+<span class="sourceLineNo">080</span><a id="line.80">     *</a>
+<span class="sourceLineNo">081</span><a id="line.81">     * @param field</a>
+<span class="sourceLineNo">082</span><a id="line.82">     *         to delegate to</a>
+<span class="sourceLineNo">083</span><a id="line.83">     * @return this method, for further configuration</a>
+<span class="sourceLineNo">084</span><a id="line.84">     */</a>
+<span class="sourceLineNo">085</span><a id="line.85">    PlasticMethod delegateTo(PlasticField field);</a>
+<span class="sourceLineNo">086</span><a id="line.86"></a>
+<span class="sourceLineNo">087</span><a id="line.87">    /**</a>
+<span class="sourceLineNo">088</span><a id="line.88">     * Much like {@link #delegateTo(PlasticField)}, but the object to delegate to</a>
+<span class="sourceLineNo">089</span><a id="line.89">     * is dynamically computed by another method of the class. The method should take no parameters</a>
+<span class="sourceLineNo">090</span><a id="line.90">     * and must not return null, or throw any exceptions not compatible with the method being proxied.</a>
+<span class="sourceLineNo">091</span><a id="line.91">     *</a>
+<span class="sourceLineNo">092</span><a id="line.92">     * @param method</a>
+<span class="sourceLineNo">093</span><a id="line.93">     *         to provide the dynamic delegate</a>
+<span class="sourceLineNo">094</span><a id="line.94">     * @return this method, for further configuration</a>
+<span class="sourceLineNo">095</span><a id="line.95">     */</a>
+<span class="sourceLineNo">096</span><a id="line.96">    PlasticMethod delegateTo(PlasticMethod method);</a>
+<span class="sourceLineNo">097</span><a id="line.97"></a>
+<span class="sourceLineNo">098</span><a id="line.98">    /**</a>
+<span class="sourceLineNo">099</span><a id="line.99">     * Returns access to the parameters of the method and, in particular,</a>
+<span class="sourceLineNo">100</span><a id="line.100">     * the visible annotations on those parameters.</a>
+<span class="sourceLineNo">101</span><a id="line.101">     */</a>
+<span class="sourceLineNo">102</span><a id="line.102">    List&lt;MethodParameter&gt; getParameters();</a>
+<span class="sourceLineNo">103</span><a id="line.103"></a>
+<span class="sourceLineNo">104</span><a id="line.104">    /**</a>
+<span class="sourceLineNo">105</span><a id="line.105">     * Returns true if the method is an override of a method from the parent class.</a>
+<span class="sourceLineNo">106</span><a id="line.106">     *</a>
+<span class="sourceLineNo">107</span><a id="line.107">     * @return true if the parent class contains a method with the name signature</a>
+<span class="sourceLineNo">108</span><a id="line.108">     */</a>
+<span class="sourceLineNo">109</span><a id="line.109">    boolean isOverride();</a>
+<span class="sourceLineNo">110</span><a id="line.110"></a>
+<span class="sourceLineNo">111</span><a id="line.111">    /**</a>
+<span class="sourceLineNo">112</span><a id="line.112">     * Returns true if the method is abstract.</a>
+<span class="sourceLineNo">113</span><a id="line.113">     *</a>
+<span class="sourceLineNo">114</span><a id="line.114">     * @since 5.4</a>
+<span class="sourceLineNo">115</span><a id="line.115">     */</a>
+<span class="sourceLineNo">116</span><a id="line.116">    boolean isAbstract();</a>
+<span class="sourceLineNo">117</span><a id="line.117"></a>
+<span class="sourceLineNo">118</span><a id="line.118">    /**</a>
+<span class="sourceLineNo">119</span><a id="line.119">     * Returns a short identifier for the method that includes the class name, the method name,</a>
+<span class="sourceLineNo">120</span><a id="line.120">     * and the types of all parameters. This is often used when producing debugging output</a>
+<span class="sourceLineNo">121</span><a id="line.121">     * about the method.</a>
+<span class="sourceLineNo">122</span><a id="line.122">     *</a>
+<span class="sourceLineNo">123</span><a id="line.123">     * @return short identifier</a>
+<span class="sourceLineNo">124</span><a id="line.124">     * @see org.apache.tapestry5.plastic.MethodDescription#toShortString()</a>
+<span class="sourceLineNo">125</span><a id="line.125">     */</a>
+<span class="sourceLineNo">126</span><a id="line.126">    String getMethodIdentifier();</a>
+<span class="sourceLineNo">127</span><a id="line.127"></a>
+<span class="sourceLineNo">128</span><a id="line.128">    /**</a>
+<span class="sourceLineNo">129</span><a id="line.129">     * Returns true if this method is type void.</a>
+<span class="sourceLineNo">130</span><a id="line.130">     *</a>
+<span class="sourceLineNo">131</span><a id="line.131">     * @return true for void methods.</a>
+<span class="sourceLineNo">132</span><a id="line.132">     */</a>
+<span class="sourceLineNo">133</span><a id="line.133">    boolean isVoid();</a>
+<span class="sourceLineNo">134</span><a id="line.134">}</a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</pre>
+</div>
+</main>
+</body>
+</html>
